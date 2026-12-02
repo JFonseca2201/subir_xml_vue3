@@ -192,7 +192,11 @@ const refresh = () => {
 
 // Métricas computadas y filtros
 const totalPurchasedInPage = computed(() => {
-  return list_invoices.value.reduce((acc, i) => acc + (parseFloat(i.total) || 0), 0)
+  return list_invoices.value.reduce((acc, i) => {
+    const effectiveTotal = i.is_shared ? (i.workshop_total ?? i.total) : i.total
+
+    return acc + (parseFloat(effectiveTotal) || 0)
+  }, 0)
 })
 
 const processedInvoicesCount = computed(() => {
@@ -473,8 +477,16 @@ onActivated(() => {
                   :title="invoice.supplier?.name">
                   {{ invoice.supplier?.name || 'Proveedor no registrado' }}
                 </div>
-                <div v-if="invoice.supplier?.ruc" class="text-caption text-medium-emphasis font-mono">
-                  RUC: {{ invoice.supplier.ruc }}
+                <div class="d-flex align-center gap-1.5 flex-wrap mt-0.5">
+                  <span v-if="invoice.supplier?.ruc || invoice.supplier?.tax_id"
+                    class="text-caption text-medium-emphasis font-mono">
+                    RUC: {{ invoice.supplier.ruc || invoice.supplier.tax_id }}
+                  </span>
+                  <VChip v-if="invoice.is_shared" size="x-small" color="primary" variant="tonal"
+                    class="font-weight-bold px-1.5" style="height: 18px; font-size: 0.65rem;">
+                    <VIcon icon="ri-group-line" size="11" class="me-1" />
+                    Compartida
+                  </VChip>
                 </div>
               </div>
             </div>
@@ -485,24 +497,33 @@ onActivated(() => {
                 <div class="text-caption text-medium-emphasis font-weight-medium" style="font-size: 0.7rem;">
                   Subtotal
                 </div>
-                <div class="font-mono font-weight-medium text-body-2 text-high-emphasis">
-                  ${{ Number(invoice.subtotal || 0).toFixed(2) }}
+                <div class="font-mono font-weight-bold text-body-2 text-high-emphasis">
+                  ${{ Number(invoice.is_shared ? (invoice.workshop_subtotal ?? invoice.subtotal) : (invoice.subtotal || 0)).toFixed(2) }}
+                </div>
+                <div v-if="invoice.is_shared" class="font-mono text-medium-emphasis" style="font-size: 0.65rem; line-height: 1.15;">
+                  Orig: ${{ Number(invoice.original_subtotal ?? invoice.subtotal ?? 0).toFixed(2) }}
                 </div>
               </div>
               <div>
                 <div class="text-caption text-medium-emphasis font-weight-medium" style="font-size: 0.7rem;">
                   IVA
                 </div>
-                <div class="font-mono font-weight-medium text-body-2 text-medium-emphasis">
-                  ${{ Number(invoice.tax || 0).toFixed(2) }}
+                <div class="font-mono font-weight-bold text-body-2 text-medium-emphasis">
+                  ${{ Number(invoice.is_shared ? (invoice.workshop_tax ?? invoice.tax) : (invoice.tax || 0)).toFixed(2) }}
+                </div>
+                <div v-if="invoice.is_shared" class="font-mono text-medium-emphasis" style="font-size: 0.65rem; line-height: 1.15;">
+                  Orig: ${{ Number(invoice.original_tax ?? invoice.tax ?? 0).toFixed(2) }}
                 </div>
               </div>
               <div class="text-right">
                 <div class="text-caption text-medium-emphasis font-weight-medium" style="font-size: 0.7rem;">
-                  Total Factura
+                  {{ invoice.is_shared ? 'Total Taller' : 'Total Factura' }}
                 </div>
                 <div class="font-mono font-weight-bold text-body-1 text-success">
-                  ${{ Number(invoice.total || 0).toFixed(2) }}
+                  ${{ Number(invoice.is_shared ? (invoice.workshop_total ?? invoice.total) : (invoice.total || 0)).toFixed(2) }}
+                </div>
+                <div v-if="invoice.is_shared" class="font-mono text-medium-emphasis" style="font-size: 0.65rem; line-height: 1.15;">
+                  Orig: ${{ Number(invoice.original_total ?? invoice.total ?? 0).toFixed(2) }}
                 </div>
               </div>
             </div>
@@ -617,8 +638,17 @@ onActivated(() => {
                         style="max-width: 260px;" :title="invoice.supplier?.name || 'Proveedor no registrado'">
                         {{ invoice.supplier?.name || 'Proveedor no registrado' }}
                       </div>
-                      <div v-if="invoice.supplier?.ruc" class="text-caption text-medium-emphasis font-mono">
-                        RUC: {{ invoice.supplier.ruc }}
+                      <div class="d-flex align-center gap-1.5 flex-wrap mt-0.5">
+                        <span v-if="invoice.supplier?.ruc || invoice.supplier?.tax_id"
+                          class="text-caption text-medium-emphasis font-mono">
+                          RUC: {{ invoice.supplier.ruc || invoice.supplier.tax_id }}
+                        </span>
+                        <VChip v-if="invoice.is_shared" size="x-small" color="primary" variant="tonal"
+                          class="font-weight-bold" style="height: 18px; font-size: 0.65rem;"
+                          title="Factura compartida entre el taller y terceros">
+                          <VIcon icon="ri-group-line" size="11" class="me-1" />
+                          Compartida
+                        </VChip>
                       </div>
                     </div>
                   </div>
@@ -659,22 +689,52 @@ onActivated(() => {
                 </td>
 
                 <!-- Subtotal -->
-                <td class="text-right py-3">
-                  <span class="font-mono font-weight-medium text-body-2 text-high-emphasis">
+                <td class="text-right py-3" style="white-space: nowrap;">
+                  <div v-if="invoice.is_shared" class="d-flex flex-column align-end" style="line-height: 1.2;">
+                    <span class="font-mono font-weight-bold text-body-1 text-high-emphasis"
+                      title="Subtotal correspondiente a lo comprado para el taller">
+                      ${{ Number(invoice.workshop_subtotal ?? invoice.subtotal ?? 0).toFixed(2) }}
+                    </span>
+                    <span class="font-mono text-medium-emphasis" style="font-size: 0.7rem;"
+                      title="Subtotal completo de la factura original">
+                      Orig: ${{ Number(invoice.original_subtotal ?? invoice.subtotal ?? 0).toFixed(2) }}
+                    </span>
+                  </div>
+                  <span v-else class="font-mono font-weight-medium text-body-2 text-high-emphasis">
                     ${{ Number(invoice.subtotal || 0).toFixed(2) }}
                   </span>
                 </td>
 
                 <!-- IVA -->
-                <td class="text-right py-3">
-                  <span class="font-mono font-weight-medium text-body-2 text-medium-emphasis">
+                <td class="text-right py-3" style="white-space: nowrap;">
+                  <div v-if="invoice.is_shared" class="d-flex flex-column align-end" style="line-height: 1.2;">
+                    <span class="font-mono font-weight-bold text-body-1 text-high-emphasis"
+                      title="IVA correspondiente a lo comprado para el taller">
+                      ${{ Number(invoice.workshop_tax ?? invoice.tax ?? 0).toFixed(2) }}
+                    </span>
+                    <span class="font-mono text-medium-emphasis" style="font-size: 0.7rem;"
+                      title="IVA completo de la factura original">
+                      Orig: ${{ Number(invoice.original_tax ?? invoice.tax ?? 0).toFixed(2) }}
+                    </span>
+                  </div>
+                  <span v-else class="font-mono font-weight-medium text-body-2 text-medium-emphasis">
                     ${{ Number(invoice.tax || 0).toFixed(2) }}
                   </span>
                 </td>
 
                 <!-- Total -->
-                <td class="text-right py-3">
-                  <span class="font-mono font-weight-bold text-body-1 text-success">
+                <td class="text-right py-3" style="white-space: nowrap;">
+                  <div v-if="invoice.is_shared" class="d-flex flex-column align-end" style="line-height: 1.2;">
+                    <span class="font-mono font-weight-bold text-body-1 text-success"
+                      title="Total correspondiente a lo comprado para el taller">
+                      ${{ Number(invoice.workshop_total ?? invoice.total ?? 0).toFixed(2) }}
+                    </span>
+                    <span class="font-mono text-medium-emphasis" style="font-size: 0.7rem;"
+                      title="Total completo de la factura original">
+                      Orig: ${{ Number(invoice.original_total ?? invoice.total ?? 0).toFixed(2) }}
+                    </span>
+                  </div>
+                  <span v-else class="font-mono font-weight-bold text-body-1 text-success">
                     ${{ Number(invoice.total || 0).toFixed(2) }}
                   </span>
                 </td>
