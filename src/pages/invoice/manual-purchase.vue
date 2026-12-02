@@ -1357,6 +1357,7 @@ const submitPurchase = async () => {
         tax: formData.value.document_type === 'sale_note' ? 0 : (Number(item.tax) || 0),
         total: Number(item.total) || 0,
         selected_for_inventory: isWorkshop,
+        is_for_colleague: !isWorkshop,
         item_type: isWorkshop ? rawType : 2,
         usage_type: isWorkshop ? usageType : 'workshop_consumable',
         product_categorie_id: isProduct ? item.product_categorie_id : null,

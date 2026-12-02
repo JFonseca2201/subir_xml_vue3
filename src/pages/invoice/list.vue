@@ -8,6 +8,7 @@ import { $api } from '@/utils/api'
 import InvoiceDeleteDialog from '@/components/inventory/invoices/InvoiceDeleteDialog.vue'
 import InvoiceProcessDialog from '@/components/inventory/invoices/InvoiceProcessDialog.vue'
 import InvoiceShowDialog from '@/components/inventory/invoices/InvoiceShowDialog.vue'
+import InvoicePdfPreviewDialog from '@/components/inventory/invoices/InvoicePdfPreviewDialog.vue'
 
 const invoiceSelected = ref(null)
 const currentPage = ref(1)
@@ -33,7 +34,9 @@ const isSearching = ref(false)
 const isInvoiceShowDialogVisible = ref(false)
 const isInvoiceDeleteDialogVisible = ref(false)
 const isInvoiceProcessDialogVisible = ref(false)
+const isInvoicePdfPreviewVisible = ref(false)
 const invoiceToProcess = ref(null)
+const invoiceForPdf = ref(null)
 
 let invoiceAbortController = null
 
@@ -132,6 +135,11 @@ const showItem = ShowInvoice => {
 const processInvoice = invoice => {
   invoiceToProcess.value = invoice
   isInvoiceProcessDialogVisible.value = true
+}
+
+const openInvoicePdf = invoice => {
+  invoiceForPdf.value = invoice
+  isInvoicePdfPreviewVisible.value = true
 }
 
 const onProcessSuccess = invoiceId => {
@@ -446,6 +454,8 @@ onActivated(() => {
               <div class="d-flex align-center gap-1 flex-shrink-0 listing-item-actions">
                 <VBtn v-if="!invoice.invoice_process || invoice.invoice_process === 2" size="small" color="success"
                   variant="tonal" icon="ri-check-line" title="Procesar Factura" @click="processInvoice(invoice)" />
+                <VBtn size="small" color="success" variant="tonal" icon="ri-file-check-line"
+                  title="Ver y Descargar PDF de Compra (SRI)" @click="openInvoicePdf(invoice)" />
                 <VBtn size="small" color="info" variant="tonal" icon="ri-eye-line" title="Ver Ficha"
                   @click="showItem(invoice)" />
                 <VBtn size="small" color="error" variant="tonal" icon="ri-delete-bin-line" title="Eliminar Factura"
@@ -681,11 +691,13 @@ onActivated(() => {
                 <!-- Acciones -->
                 <td class="text-center py-3">
                   <div class="d-flex justify-center align-center gap-1">
-                    <!-- Procesar Factura -->
-                    <VBtn v-if="!invoice.invoice_process || invoice.invoice_process === 2" size="small" color="success"
+                    <!-- Procesar Factura (si está pendiente) -->
+                    <VBtn v-if="!invoice.invoice_process || invoice.invoice_process === 2" size="small" color="warning"
                       variant="tonal" icon="ri-check-line" title="Procesar Factura" @click="processInvoice(invoice)" />
-                    <VBtn v-else size="small" color="success" variant="tonal" icon="ri-file-check-line"
-                      title="Factura Procesada" disabled />
+
+                    <!-- Ver / Descargar PDF de Compra (Formato SRI - Solo Gastos del Taller) -->
+                    <VBtn size="small" color="success" variant="tonal" icon="ri-file-check-line"
+                      title="Ver y Descargar PDF de Compra (SRI)" @click="openInvoicePdf(invoice)" />
 
                     <!-- Ver Detalle -->
                     <VBtn size="small" color="info" variant="tonal" icon="ri-eye-line" title="Ver Factura"
@@ -724,5 +736,6 @@ onActivated(() => {
       :invoice-selected="invoiceSelected" @delete-invoice-success="onDeleteSuccess" />
     <InvoiceProcessDialog v-if="isInvoiceProcessDialogVisible" v-model:isDialogVisible="isInvoiceProcessDialogVisible"
       :invoice="invoiceToProcess" @process-success="onProcessSuccess" />
+    <InvoicePdfPreviewDialog v-model:isDialogVisible="isInvoicePdfPreviewVisible" :invoice="invoiceForPdf" />
   </div>
 </template>

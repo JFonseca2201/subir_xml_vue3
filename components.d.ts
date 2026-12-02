@@ -90,6 +90,7 @@ declare module 'vue' {
     InvoiceDeleteDialog: typeof import('./src/components/inventory/invoices/InvoiceDeleteDialog.vue')['default']
     InvoiceEditDialog: typeof import('./src/components/inventory/invoices/InvoiceEditDialog.vue')['default']
     InvoiceItems: typeof import('./src/components/InvoiceItems.vue')['default']
+    InvoicePdfPreviewDialog: typeof import('./src/components/inventory/invoices/InvoicePdfPreviewDialog.vue')['default']
     InvoiceProcessDialog: typeof import('./src/components/inventory/invoices/InvoiceProcessDialog.vue')['default']
     InvoiceShowDialog: typeof import('./src/components/inventory/invoices/InvoiceShowDialog.vue')['default']
     MaintenanceRemindersDrawer: typeof import('./src/components/maintenance/MaintenanceRemindersDrawer.vue')['default']
