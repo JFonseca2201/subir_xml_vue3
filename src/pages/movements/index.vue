@@ -9,6 +9,10 @@ import ExpenseDialog from '@/components/inventory/finances-records/ExpenseDialog
 import DeleteDialog from '@/components/inventory/finances-records/DeleteDialog.vue'
 import AttachReceiptsDialog from '@/components/common/AttachReceiptsDialog.vue'
 import MovementReceiptNoteDialog from '@/components/inventory/finances-records/MovementReceiptNoteDialog.vue'
+import InvoicePdfPreviewDialog from '@/components/inventory/invoices/InvoicePdfPreviewDialog.vue'
+import InvoiceShowDialog from '@/components/inventory/invoices/InvoiceShowDialog.vue'
+import SaleViewDialog from '@/components/inventory/sales/SaleViewDialog.vue'
+import WorkOrderViewDialog from '@/components/dialogs/WorkOrderViewDialog.vue'
 import AporteCreateDialog from '@/components/inventory/aportes/AporteCreateDialog.vue'
 import AporteEditDialog from '@/components/inventory/aportes/AporteEditDialog.vue'
 import TransferDialog from '@/components/inventory/finances-records/TransferDialog.vue'
@@ -26,6 +30,45 @@ const editingAporte = ref(null)
 const showTransferDialog = ref(false)
 const isSavingIncome = ref(false)
 const isSavingExpense = ref(false)
+
+// Diálogos de factura de compra (PDF SRI / Detalle), venta y OT
+const isPurchasePdfDialogVisible = ref(false)
+const selectedPurchaseInvoiceForPdf = ref(null)
+const isInvoiceShowDialogVisible = ref(false)
+const selectedInvoiceForShow = ref(null)
+const isSaleViewDialogVisible = ref(false)
+const selectedSaleData = ref(null)
+const isWorkOrderDialogVisible = ref(false)
+const selectedWorkOrderId = ref(null)
+
+const openPurchasePdfDialog = invoice => {
+  if (!invoice?.id) return
+  selectedPurchaseInvoiceForPdf.value = invoice
+  isPurchasePdfDialogVisible.value = true
+}
+
+const openInvoiceDetailFromNote = invoiceOrId => {
+  const inv = typeof invoiceOrId === 'object' && invoiceOrId !== null ? invoiceOrId : { id: invoiceOrId }
+  selectedInvoiceForShow.value = inv
+  isInvoiceShowDialogVisible.value = true
+}
+
+const openSaleDetailFromNote = async saleOrId => {
+  try {
+    const saleId = typeof saleOrId === 'object' && saleOrId !== null ? saleOrId.id : saleOrId
+    const res = await $api(`sales/${saleId}`)
+    selectedSaleData.value = res.data || res
+    isSaleViewDialogVisible.value = true
+  } catch (e) {
+    console.error('Error al cargar detalle de venta:', e)
+    showNotification('No se pudo cargar la venta completa', 'error')
+  }
+}
+
+const openWorkOrderDetailFromNote = woOrId => {
+  selectedWorkOrderId.value = typeof woOrId === 'object' && woOrId !== null ? woOrId.id : woOrId
+  isWorkOrderDialogVisible.value = true
+}
 
 // Datos reactivos
 const movements = ref([])
@@ -484,20 +527,20 @@ const getFinanceRecordId = movement => {
 const editMovement = movement => {
   // Si el movimiento corresponde a un Aporte de Socio, abrir el diálogo especializado de aporte
   const isAporte = (movement.movable_type && movement.movable_type.includes('Aporte')) ||
-                   (movement.metadata && movement.metadata.aporte_id) ||
-                   movement.module === 'Aporte Socio'
+    (movement.metadata && movement.metadata.aporte_id) ||
+    movement.module === 'Aporte Socio'
 
   if (isAporte) {
-    const rawPartnerId = movement.metadata?.partner_id 
-      ?? movement.movable?.partner_id 
-      ?? movement.movable?.partner?.id 
+    const rawPartnerId = movement.metadata?.partner_id
+      ?? movement.movable?.partner_id
+      ?? movement.movable?.partner?.id
       ?? null
     const partnerId = rawPartnerId !== null && rawPartnerId !== undefined ? Number(rawPartnerId) : null
 
-    const partnerName = movement.metadata?.partner_name 
-      ?? movement.movable?.partner?.name 
-      ?? movement.movable?.partner_nombre 
-      ?? movement.clientName 
+    const partnerName = movement.metadata?.partner_name
+      ?? movement.movable?.partner?.name
+      ?? movement.movable?.partner_nombre
+      ?? movement.clientName
       ?? null
 
     editingAporte.value = {
@@ -1497,6 +1540,10 @@ onActivated(() => {
                 </div>
 
                 <div class="d-flex align-center gap-1 ms-auto listing-item-actions">
+                  <!-- Ver PDF Factura de Compra (SRI) si aplica -->
+                  <VBtn v-if="movement.purchase_invoice?.id" icon="ri-file-check-line" size="small" variant="tonal"
+                    color="success" class="rounded-lg" title="Ver y Descargar Factura de Compra (PDF SRI)"
+                    @click="openPurchasePdfDialog(movement.purchase_invoice)" />
                   <!-- Ver Nota de Movimiento -->
                   <VBtn icon="ri-file-text-line" size="small" variant="tonal" color="secondary" class="rounded-lg"
                     title="Ver Nota" @click="openMovementNoteDialog(movement)" />
@@ -1741,6 +1788,8 @@ onActivated(() => {
               <!-- 9. Acciones -->
               <td class="py-3 text-center" style="white-space: nowrap;">
                 <div class="d-flex align-center justify-center gap-1">
+
+
                   <!-- Botón Principal: Ver Nota y Comprobantes -->
                   <VBtn title="Ver Nota y Comprobantes" size="small" variant="tonal" color="info" icon="ri-eye-line"
                     @click="openMovementNoteDialog(movement)" />
@@ -1750,9 +1799,14 @@ onActivated(() => {
                     icon="ri-more-2-line" title="Más opciones">
                     <VIcon icon="ri-more-2-line" size="18" />
                     <VMenu activator="parent" transition="slide-y-transition" align="end" location="bottom end">
-                      <VList density="compact" elevation="4" class="py-1 rounded-lg border" min-width="200">
+                      <VList density="compact" elevation="4" class="py-1 rounded-lg border" min-width="220">
+                        <VListItem v-if="movement.purchase_invoice?.id" prepend-icon="ri-file-pdf-2-line"
+                          title="Ver Factura Compra (SRI)" class="text-success text-body-2 font-weight-medium"
+                          @click="openPurchasePdfDialog(movement.purchase_invoice)" />
+
                         <VListItem :disabled="generatingSingleId === movement.id" prepend-icon="ri-file-pdf-line"
-                          title="Descargar PDF" class="text-info text-body-2" @click="generateSinglePDF(movement)" />
+                          title="Descargar Nota PDF" class="text-info text-body-2"
+                          @click="generateSinglePDF(movement)" />
 
                         <VListItem prepend-icon="ri-attachment-2" title="Adjuntar Comprobante"
                           class="text-secondary text-body-2" @click="openAttachDialog(movement)" />
@@ -1809,7 +1863,23 @@ onActivated(() => {
 
     <!-- Diálogo de Nota de Movimiento y Comprobantes -->
     <MovementReceiptNoteDialog v-if="selectedMovementForNote" v-model="isMovementNoteDialogVisible"
-      :movement="selectedMovementForNote" :accounts="accounts" @updated="() => loadMovements(false)" />
+      :movement="selectedMovementForNote" :accounts="accounts" @updated="() => loadMovements(false)"
+      @view-invoice="openInvoiceDetailFromNote" @view-sale="openSaleDetailFromNote"
+      @view-work-order="openWorkOrderDetailFromNote" />
+
+    <!-- Visor PDF de Factura de Compra (Formato SRI · Solo Taller) -->
+    <InvoicePdfPreviewDialog v-model:is-dialog-visible="isPurchasePdfDialogVisible"
+      :invoice="selectedPurchaseInvoiceForPdf" />
+
+    <!-- Diálogos Especializados de Detalle Completo -->
+    <InvoiceShowDialog v-if="isInvoiceShowDialogVisible" v-model:is-dialog-visible="isInvoiceShowDialogVisible"
+      :invoice-selected="selectedInvoiceForShow" />
+
+    <SaleViewDialog v-if="isSaleViewDialogVisible" v-model:is-dialog-visible="isSaleViewDialogVisible"
+      :sale-data="selectedSaleData" />
+
+    <WorkOrderViewDialog v-if="isWorkOrderDialogVisible" v-model:is-dialog-visible="isWorkOrderDialogVisible"
+      :work-order-id="selectedWorkOrderId" />
 
     <!-- Diálogo de Gestión de Comprobantes Adjuntos -->
     <AttachReceiptsDialog v-if="selectedMovementReceipt" :is-dialog-visible="isReceiptsDialogVisible"

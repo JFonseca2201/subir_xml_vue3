@@ -3,6 +3,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { $api, getApiBaseUrl } from '@/utils/api'
 import { useGlobalToast } from '@/composables/useGlobalToast'
 import ReceiptUploader from '@/components/common/ReceiptUploader.vue'
+import InvoicePdfPreviewDialog from '@/components/inventory/invoices/InvoicePdfPreviewDialog.vue'
 
 const props = defineProps({
   modelValue: {
@@ -34,6 +35,7 @@ const isDownloadingPdf = ref(false)
 // Estados de carga de ítems y detalle completo del movimiento
 const isLoadingDetail = ref(false)
 const detailData = ref(null)
+const isInvoicePdfPreviewVisible = ref(false)
 
 const items = computed(() => detailData.value?.items || [])
 const party = computed(() => detailData.value?.party || null)
@@ -75,16 +77,38 @@ const openFullSource = () => {
   }
 }
 
-const getItemTypeBadge = item => {
-  if (item.is_service || Number(item.item_type) === 2) {
-    return { label: 'Servicio', color: 'primary', icon: 'ri-customer-service-2-line' }
+const openInvoicePdfPreview = () => {
+  if (sourceType.value === 'invoice' && (sourceData.value?.id || sourceId.value)) {
+    isInvoicePdfPreviewVisible.value = true
   }
-  if (item.usage_type === 'workshop_consumable') {
+}
+
+const invoiceObjectForPdf = computed(() => {
+  if (sourceType.value !== 'invoice') return null
+  const sd = sourceData.value || {}
+
+  return {
+    id: sd.id || sourceId.value,
+    invoice_number: sd.invoice_number || docNumber.value,
+    document_type: sd.document_type || 'invoice',
+    supplier: sd.supplier || (party.value ? { name: party.value.name, ruc: party.value.document } : null),
+  }
+})
+
+const getItemTypeBadge = item => {
+  if (item.usage_type === 'workshop_consumable' || item.usage_type === 'expense') {
     return { label: 'Gasto Taller', color: 'warning', icon: 'ri-tools-line' }
   }
-  if (item.usage_type === 'workshop_stock_unit') {
+  if (item.usage_type === 'workshop_stock_unit' || Number(item.item_type) === 3) {
     return { label: 'Insumo Envase', color: 'info', icon: 'ri-box-3-line' }
   }
+  if (item.is_service || (sourceType.value !== 'invoice' && Number(item.item_type) === 2)) {
+    return { label: 'Servicio', color: 'primary', icon: 'ri-customer-service-2-line' }
+  }
+  if (sourceType.value === 'invoice' && Number(item.item_type) === 2) {
+    return { label: 'Gasto Taller', color: 'warning', icon: 'ri-tools-line' }
+  }
+
   return { label: 'Producto', color: 'success', icon: 'ri-shopping-cart-2-line' }
 }
 
@@ -812,15 +836,25 @@ watch(
                 <VChip v-if="items.length > 0" size="x-small" color="primary" variant="tonal" class="font-weight-bold">
                   {{ items.length }} ítem(s)
                 </VChip>
+                <VChip v-if="totals?.is_shared" size="x-small" color="warning" variant="tonal" class="font-weight-bold">
+                  <VIcon icon="ri-group-line" size="11" class="me-1" />
+                  Compartida · Solo Taller
+                </VChip>
               </div>
             </div>
 
             <!-- Botones de Acción para Ver Detalle Completo en Dialog Especializado -->
-            <div v-if="sourceType === 'sale' || sourceType === 'invoice' || sourceType === 'work_order'">
-              <VBtn size="small" variant="flat" color="primary" prepend-icon="ri-external-link-line"
+            <div v-if="sourceType === 'sale' || sourceType === 'invoice' || sourceType === 'work_order'"
+              class="d-flex align-center gap-2 flex-wrap">
+              <VBtn v-if="sourceType === 'invoice'" size="small" variant="flat" color="success"
+                prepend-icon="ri-file-pdf-2-line" class="font-weight-semibold text-none"
+                @click="openInvoicePdfPreview">
+                Ver Factura PDF (SRI)
+              </VBtn>
+              <VBtn size="small" variant="tonal" color="primary" prepend-icon="ri-external-link-line"
                 class="font-weight-semibold text-none" @click="openFullSource">
                 <span v-if="sourceType === 'sale'">Ver Venta Completa</span>
-                <span v-else-if="sourceType === 'invoice'">Ver Factura Proveedor</span>
+                <span v-else-if="sourceType === 'invoice'">Ver Detalle</span>
                 <span v-else-if="sourceType === 'work_order'">Ver Orden de Trabajo</span>
               </VBtn>
             </div>
@@ -896,7 +930,11 @@ watch(
                 </tr>
                 <tr class="bg-slate-100 font-weight-bold">
                   <td colspan="4" class="border-0 text-caption font-weight-bold text-slate-600 text-uppercase">
-                    Total {{ sourceType === 'sale' ? 'Venta' : (sourceType === 'invoice' ? 'Compra' : '') }}
+                    Total {{ sourceType === 'sale' ? 'Venta' : (sourceType === 'invoice' ? (totals.is_shared ? 'Compra Taller' : 'Compra') : '') }}
+                    <span v-if="totals.is_shared && totals.original_total > 0"
+                      class="text-medium-emphasis font-weight-medium text-none ms-2">
+                      (Factura original: {{ formatCurrency(totals.original_total) }})
+                    </span>
                   </td>
                   <td class="text-right text-caption font-weight-bold text-slate-800">TOTAL:</td>
                   <td class="text-right text-subtitle-2 font-weight-black text-primary">{{ formatCurrency(totals.total
@@ -1047,21 +1085,30 @@ watch(
       <VDivider />
 
       <!-- Footer Fijo de Acciones -->
-      <VCardActions class="pa-4 d-flex justify-space-between align-center">
-
-        <VBtn variant="elevated" color="primary" prepend-icon="ri-file-pdf-2-line" size="small"
-          class="font-weight-bold rounded-lg flex-grow-1 flex-sm-grow-0" :loading="isDownloadingPdf"
-          @click="downloadMovementPdf">
-          Descargar Nota PDF
-        </VBtn>
+      <VCardActions class="pa-4 d-flex justify-space-between align-center flex-wrap gap-2">
+        <div class="d-flex align-center gap-2 flex-wrap">
+          <VBtn v-if="sourceType === 'invoice'" variant="flat" color="success" prepend-icon="ri-file-pdf-2-line"
+            size="small" class="font-weight-bold rounded-lg text-none" @click="openInvoicePdfPreview">
+            Ver Factura SRI (PDF)
+          </VBtn>
+          <VBtn variant="elevated" color="primary" prepend-icon="ri-file-pdf-2-line" size="small"
+            class="font-weight-bold rounded-lg text-none" :loading="isDownloadingPdf"
+            @click="downloadMovementPdf">
+            Descargar Nota PDF
+          </VBtn>
+        </div>
         <VBtn variant="outlined" color="secondary" class="rounded-lg px-6 font-weight-medium w-100 w-sm-auto"
           prepend-icon="ri-close-line" @click="closeDialog">
           Cerrar
         </VBtn>
-
-
       </VCardActions>
     </VCard>
+
+    <!-- Visor PDF de Factura de Compra (Formato SRI · Solo Taller) -->
+    <InvoicePdfPreviewDialog
+      v-model:is-dialog-visible="isInvoicePdfPreviewVisible"
+      :invoice="invoiceObjectForPdf"
+    />
 
     <!-- Lightbox / Modal de Foto en Pantalla Completa -->
     <VDialog v-model="isLightboxOpen" max-width="720" scrollable class="photo-viewer-dialog">
