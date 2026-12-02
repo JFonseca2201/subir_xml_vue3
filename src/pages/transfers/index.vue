@@ -2,10 +2,11 @@
 import { ref, onMounted, onActivated, computed } from 'vue'
 import { useLoaderStore } from '@/stores/loader'
 import { useGlobalToast } from '@/composables/useGlobalToast'
-import { $api } from '@/utils/api'
+import { $api, getApiBaseUrl } from '@/utils/api'
 import { useRouter } from 'vue-router'
 import TransferDialog from '@/components/inventory/finances-records/TransferDialog.vue'
 import MovementReceiptNoteDialog from '@/components/inventory/finances-records/MovementReceiptNoteDialog.vue'
+import AttachReceiptsDialog from '@/components/common/AttachReceiptsDialog.vue'
 
 import { usePermissions } from '@/composables/usePermissions'
 
@@ -38,6 +39,62 @@ const transferToDelete = ref(null)
 const showNoteDialog = ref(false)
 const selectedTransferForNote = ref(null)
 
+// Gestión de Comprobantes Adjuntos y Visor Lightbox (igual que en Ingresos y Egresos)
+const isReceiptsDialogVisible = ref(false)
+const selectedTransferReceipt = ref(null)
+const isPhotoViewerVisible = ref(false)
+const currentPhotoList = ref([])
+const currentPhotoIndex = ref(0)
+const currentPhotoTransfer = ref(null)
+const isDownloading = ref(false)
+
+const getTransferAttachments = transfer => {
+  const atts = transfer?.resolved_attachments || transfer?.attachments || []
+
+  return Array.isArray(atts) ? atts : []
+}
+
+const getAttachmentUrl = att => {
+  if (!att) return ''
+
+  let rawPath = ''
+  if (typeof att === 'object' && att !== null) {
+    rawPath = att.file_path || att.url || ''
+  } else {
+    rawPath = String(att)
+  }
+
+  if (!rawPath) return ''
+
+  let cleanPath = rawPath
+  if (cleanPath.includes('/storage/')) {
+    cleanPath = cleanPath.substring(cleanPath.indexOf('/storage/') + '/storage/'.length)
+  } else {
+    cleanPath = cleanPath.replace(/^\/?storage\/?/, '')
+  }
+
+  cleanPath = cleanPath.replace(/^https?:\/\/[^\/]+\/storage\//, '')
+  cleanPath = cleanPath.replace(/^\/+/, '')
+
+  const apiBase = getApiBaseUrl().replace(/\/api\/?$/, '')
+  const encodedSegments = cleanPath.split('/').map(segment => encodeURIComponent(decodeURIComponent(segment))).join('/')
+
+  return `${apiBase}/storage/${encodedSegments}`
+}
+
+const hasImageAttachment = transfer => {
+  const atts = getTransferAttachments(transfer)
+
+  return atts.some(att => att.is_image || (att.mime_type && att.mime_type.startsWith('image/')) || /\.(jpg|jpeg|png|webp|gif)$/i.test(att.file_name || att.file_path || ''))
+}
+
+const getFirstImageUrl = transfer => {
+  const atts = getTransferAttachments(transfer)
+  const imgAtt = atts.find(att => att.is_image || (att.mime_type && att.mime_type.startsWith('image/')) || /\.(jpg|jpeg|png|webp|gif)$/i.test(att.file_name || att.file_path || ''))
+
+  return imgAtt ? getAttachmentUrl(imgAtt) : ''
+}
+
 const openNoteDialog = transfer => {
   const fromAcc = transfer.source_account || accounts.value.find(a => String(a.id) === String(transfer.from_account_id || transfer.source_account_id))
   const toAcc = transfer.destination_account || accounts.value.find(a => String(a.id) === String(transfer.to_account_id || transfer.destination_account_id))
@@ -56,13 +113,84 @@ const openNoteDialog = transfer => {
     to_account_id: toAcc?.id || transfer.to_account_id || transfer.destination_account_id,
     from_account_name: fromAcc?.bank_name || fromAcc?.name,
     to_account_name: toAcc?.bank_name || toAcc?.name,
-    resolved_attachments: transfer.attachments || transfer.resolved_attachments || [],
+    resolved_attachments: transfer.resolved_attachments || transfer.attachments || [],
   }
   showNoteDialog.value = true
 }
 
 const openAttachDialog = transfer => {
-  openNoteDialog(transfer)
+  if (!transfer) return
+  selectedTransferReceipt.value = transfer
+  isReceiptsDialogVisible.value = true
+}
+
+const previewTransferPhoto = (transfer, index = 0) => {
+  const atts = getTransferAttachments(transfer)
+  if (!atts || atts.length === 0) {
+    openAttachDialog(transfer)
+
+    return
+  }
+  currentPhotoTransfer.value = transfer
+  currentPhotoList.value = atts
+  currentPhotoIndex.value = index >= 0 && index < atts.length ? index : 0
+  isPhotoViewerVisible.value = true
+}
+
+const currentActivePhoto = computed(() => {
+  if (!currentPhotoList.value || currentPhotoList.value.length === 0) return null
+
+  return currentPhotoList.value[currentPhotoIndex.value] || currentPhotoList.value[0]
+})
+
+const isCurrentPhotoAnImage = computed(() => {
+  const photo = currentActivePhoto.value
+  if (!photo) return false
+
+  return photo.is_image || (photo.mime_type && photo.mime_type.startsWith('image/')) || /\.(jpg|jpeg|png|webp|gif)$/i.test(photo.file_name || photo.file_path || '')
+})
+
+const downloadAttachment = async att => {
+  if (!att) return
+  isDownloading.value = true
+  try {
+    const url = getAttachmentUrl(att)
+    const fileName = att.file_name || att.original_name || 'comprobante'
+
+    const response = await fetch(url)
+    if (!response.ok) throw new Error('Error al descargar archivo')
+    const blob = await response.blob()
+    const blobUrl = window.URL.createObjectURL(blob)
+    const a = document.createElement('a')
+
+    a.href = blobUrl
+    a.download = fileName
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    window.URL.revokeObjectURL(blobUrl)
+    showNotification('Descarga completada', 'success')
+  } catch (error) {
+    const a = document.createElement('a')
+
+    a.href = getAttachmentUrl(att)
+    a.download = att.file_name || 'comprobante'
+    a.target = '_blank'
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+  } finally {
+    isDownloading.value = false
+  }
+}
+
+const downloadFirstAttachment = transfer => {
+  const atts = getTransferAttachments(transfer)
+  if (atts && atts.length > 0) {
+    downloadAttachment(atts[0])
+  } else {
+    openAttachDialog(transfer)
+  }
 }
 
 // Filtros y búsqueda
@@ -621,12 +749,22 @@ onActivated(() => {
           <!-- Comprobante si existe -->
           <div v-if="hasAttachments(transfer)"
             class="d-flex align-center gap-2 mb-2 pa-2 rounded-lg bg-slate-50 border">
-            <VIcon icon="ri-attachment-2" size="16" color="primary" />
+            <div v-if="hasImageAttachment(transfer)"
+              class="position-relative cursor-pointer attachment-thumb-wrapper"
+              title="Clic para ver foto en tamaño completo" @click="previewTransferPhoto(transfer)">
+              <VAvatar size="34" rounded="lg" class="border elevation-1 attachment-thumbnail">
+                <VImg :src="getFirstImageUrl(transfer)" cover />
+              </VAvatar>
+              <span v-if="getAttachmentsCount(transfer) > 1" class="attachment-count-badge">
+                +{{ getAttachmentsCount(transfer) - 1 }}
+              </span>
+            </div>
+            <VIcon v-else icon="ri-file-text-line" size="18" color="primary" />
             <span class="text-caption font-weight-medium text-medium-emphasis">
               {{ getAttachmentsCount(transfer) }} {{ getAttachmentsCount(transfer) === 1 ? 'comprobante adjunto' :
                 'comprobantes adjuntos' }}
             </span>
-            <VBtn size="x-small" variant="tonal" color="primary" class="ms-auto" @click="openNoteDialog(transfer)">
+            <VBtn size="x-small" variant="tonal" color="primary" class="ms-auto" @click="previewTransferPhoto(transfer)">
               Ver
             </VBtn>
           </div>
@@ -661,23 +799,23 @@ onActivated(() => {
         <VTable hover class="transfers-modern-table overflow-x-auto">
           <thead>
             <tr class="bg-grey-lighten-5">
-              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 140px; white-space: nowrap;">
+              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 145px; white-space: nowrap;">
                 Documento
               </th>
-              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 120px; white-space: nowrap;">
-                Fecha
-              </th>
-
-              <th class="text-left font-weight-bold text-uppercase py-3" style="min-width: 200px;">
+              <th class="text-left font-weight-bold text-uppercase py-3" style="min-width: 190px;">
                 Descripción
               </th>
-              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 250px; white-space: nowrap;">
-                Cuenta (Origen → Destino)
+              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 165px; white-space: nowrap;">
+                Cuenta Origen
+              </th>
+              <th class="text-center py-3 px-1" style="width: 34px;" aria-label="Dirección" />
+              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 165px; white-space: nowrap;">
+                Cuenta Destino
               </th>
               <th class="text-center font-weight-bold text-uppercase py-3" style="width: 120px; white-space: nowrap;">
                 Comprobante
               </th>
-              <th class="text-right font-weight-bold text-uppercase py-3" style="width: 130px; white-space: nowrap;">
+              <th class="text-right font-weight-bold text-uppercase py-3" style="width: 125px; white-space: nowrap;">
                 Monto
               </th>
               <th class="text-center font-weight-bold text-uppercase py-3" style="width: 110px; white-space: nowrap;">
@@ -690,17 +828,20 @@ onActivated(() => {
           <tbody v-if="loading">
             <tr v-for="n in 5" :key="'skel-tr-' + n" class="skeleton-row align-middle">
               <td class="py-4">
-                <div class="shimmer-line" style="width: 90px; height: 16px;" />
+                <div class="shimmer-line mb-1" style="width: 95px; height: 16px;" />
+                <div class="shimmer-line" style="width: 75px; height: 11px;" />
               </td>
               <td class="py-4">
-                <div class="shimmer-line" style="width: 85px; height: 14px;" />
-              </td>
-
-              <td class="py-4">
-                <div class="shimmer-line mb-1.5" style="width: 180px; height: 16px;" />
+                <div class="shimmer-line" style="width: 180px; height: 16px;" />
               </td>
               <td class="py-4">
-                <div class="shimmer-line" style="width: 190px; height: 16px;" />
+                <div class="shimmer-line" style="width: 120px; height: 16px;" />
+              </td>
+              <td class="py-4 text-center px-1">
+                <div class="shimmer-line mx-auto" style="width: 16px; height: 14px;" />
+              </td>
+              <td class="py-4">
+                <div class="shimmer-line" style="width: 120px; height: 16px;" />
               </td>
               <td class="py-4 text-center">
                 <div class="shimmer-chip mx-auto" style="width: 70px; height: 26px;" />
@@ -737,28 +878,25 @@ onActivated(() => {
           <!-- Datos reales (Una sola fila por transferencia, plana) -->
           <tbody v-else>
             <tr v-for="transfer in paginatedTransfers" :key="transfer.id" class="transfer-table-row">
-              <!-- 1. Documento -->
+              <!-- 1. Documento + Fecha pequeña debajo -->
               <td class="py-3" style="white-space: nowrap;">
-                <div class="d-flex align-center gap-1.5 cursor-pointer"
+                <div class="d-flex flex-column cursor-pointer"
                   title="Clic para ver nota completa y comprobantes" @click="openNoteDialog(transfer)">
-                  <VIcon icon="ri-file-text-line" size="14" class="text-medium-emphasis flex-shrink-0" />
-                  <span class="font-weight-bold text-body-2 font-mono text-high-emphasis">
-                    {{ getTransferDocNumber(transfer) }}
-                  </span>
+                  <div class="d-flex align-center gap-1.5">
+                    <VIcon icon="ri-file-text-line" size="14" class="text-medium-emphasis flex-shrink-0" />
+                    <span class="font-weight-bold text-body-2 font-mono text-high-emphasis">
+                      {{ getTransferDocNumber(transfer) }}
+                    </span>
+                  </div>
+                  <div class="d-flex align-center gap-1 text-caption text-medium-emphasis mt-0.5"
+                    style="font-size: 0.72rem; line-height: 1.2;">
+                    <VIcon icon="ri-calendar-line" size="11" class="text-slate-400 flex-shrink-0" />
+                    <span>{{ formatDate(transfer.transfer_date || transfer.created_at) }}</span>
+                  </div>
                 </div>
               </td>
 
-              <!-- 2. Fecha -->
-              <td class="py-3" style="white-space: nowrap;">
-                <div class="d-flex align-center gap-1.5 text-body-2 font-weight-medium text-high-emphasis">
-                  <VIcon icon="ri-calendar-line" size="14" class="text-slate-400 flex-shrink-0" />
-                  <span>{{ formatDate(transfer.transfer_date || transfer.created_at) }}</span>
-                </div>
-              </td>
-
-
-
-              <!-- 4. Descripción -->
+              <!-- 2. Descripción -->
               <td class="py-3">
                 <div class="cursor-pointer text-left font-weight-medium text-body-2 text-high-emphasis line-clamp-2"
                   title="Clic para ver nota completa y comprobantes" @click="openNoteDialog(transfer)">
@@ -766,7 +904,7 @@ onActivated(() => {
                 </div>
               </td>
 
-              <!-- 5. Cuenta (Origen → Destino) -->
+              <!-- 3. Cuenta Origen -->
               <td class="py-3" style="white-space: nowrap;">
                 <div class="d-flex align-center gap-2">
                   <VAvatar size="26" color="secondary" variant="tonal" rounded="lg" class="flex-shrink-0">
@@ -776,7 +914,21 @@ onActivated(() => {
                   <span class="text-body-2 font-weight-medium text-high-emphasis">
                     {{ cleanAccountName(getAccountName(transfer.source_account)) }}
                   </span>
-                  <VIcon icon="ri-arrow-right-line" size="13" class="text-slate-400 flex-shrink-0" />
+                </div>
+              </td>
+
+              <!-- 4. Flecha (sin encabezado) -->
+              <td class="py-3 text-center px-1" style="white-space: nowrap;">
+                <VIcon icon="ri-arrow-right-line" size="16" class="text-slate-400" />
+              </td>
+
+              <!-- 5. Cuenta Destino -->
+              <td class="py-3" style="white-space: nowrap;">
+                <div class="d-flex align-center gap-2">
+                  <VAvatar size="26" color="primary" variant="tonal" rounded="lg" class="flex-shrink-0">
+                    <VIcon size="14"
+                      :icon="getAccountName(transfer.destination_account).toLowerCase().includes('efectivo') || getAccountName(transfer.destination_account).toLowerCase().includes('caja') ? 'ri-money-dollar-circle-line' : 'ri-bank-line'" />
+                  </VAvatar>
                   <span class="text-body-2 font-weight-bold text-primary">
                     {{ cleanAccountName(getAccountName(transfer.destination_account)) }}
                   </span>
@@ -785,17 +937,32 @@ onActivated(() => {
 
               <!-- 6. Comprobante -->
               <td class="py-3 text-center" style="white-space: nowrap;">
-                <div v-if="hasAttachments(transfer)" class="d-flex align-center justify-center">
-                  <VBtn size="small" variant="tonal" color="primary" prepend-icon="ri-attachment-2"
-                    class="font-weight-medium rounded-pill px-2.5 text-caption" title="Ver comprobante(s)"
-                    @click="openNoteDialog(transfer)">
-                    <span>{{ getAttachmentsCount(transfer) }} {{ getAttachmentsCount(transfer) === 1 ? 'adjunto' :
-                      'adjuntos' }}</span>
-                  </VBtn>
+                <div v-if="hasAttachments(transfer)" class="d-flex align-center justify-center gap-1">
+                  <!-- Miniatura interactiva de foto -->
+                  <div v-if="hasImageAttachment(transfer)"
+                    class="position-relative cursor-pointer attachment-thumb-wrapper"
+                    title="Clic para ver foto en tamaño completo" @click="previewTransferPhoto(transfer)">
+                    <VAvatar size="34" rounded="lg" class="border elevation-1 attachment-thumbnail">
+                      <VImg :src="getFirstImageUrl(transfer)" cover />
+                    </VAvatar>
+                    <span v-if="getAttachmentsCount(transfer) > 1" class="attachment-count-badge">
+                      +{{ getAttachmentsCount(transfer) - 1 }}
+                    </span>
+                  </div>
+
+                  <!-- Icono si solo es PDF o documento -->
+                  <VBtn v-else size="small" variant="tonal" color="primary" icon="ri-file-text-line"
+                    title="Ver documento adjunto" @click="previewTransferPhoto(transfer)" />
+
+                  <!-- Botón rápido de descarga directa -->
+                  <VBtn title="Descargar Foto / Comprobante" size="x-small" variant="text" color="secondary"
+                    icon="ri-download-2-line" @click.stop="downloadFirstAttachment(transfer)" />
                 </div>
+
+                <!-- Si no tiene comprobante aún -->
                 <div v-else class="d-flex justify-center align-center">
-                  <VBtn size="x-small" variant="tonal" color="secondary" class="font-weight-medium rounded-pill px-2"
-                    prepend-icon="ri-attachment-2" title="Adjuntar comprobante" @click="openAttachDialog(transfer)">
+                  <VBtn size="x-small" variant="tonal" color="primary" class="font-weight-medium rounded-pill px-2.5"
+                    prepend-icon="ri-attachment-2" title="Adjuntar foto o comprobante" @click="openAttachDialog(transfer)">
                     <span>Adjuntar</span>
                   </VBtn>
                 </div>
@@ -862,6 +1029,114 @@ onActivated(() => {
   <!-- Modal Ver Nota de Transferencia -->
   <MovementReceiptNoteDialog v-model="showNoteDialog" :movement="selectedTransferForNote" :accounts="accounts"
     @updated="loadTransfers" />
+
+  <!-- Diálogo de Gestión de Comprobantes Adjuntos -->
+  <AttachReceiptsDialog v-if="selectedTransferReceipt" :is-dialog-visible="isReceiptsDialogVisible"
+    attachable-type="internal_transfer" :attachable-id="selectedTransferReceipt.id"
+    :title="`Comprobantes de ${selectedTransferReceipt.description || getTransferDocNumber(selectedTransferReceipt)}`"
+    :identifier="getTransferDocNumber(selectedTransferReceipt)" :party-name="selectedTransferReceipt.description"
+    @update:is-dialog-visible="val => { isReceiptsDialogVisible = val; if (!val) selectedTransferReceipt = null; }"
+    @updated="loadTransfers" />
+
+  <!-- Lightbox / Visor de Fotos en Pantalla Completa con Descarga -->
+  <VDialog v-model="isPhotoViewerVisible" max-width="920" scrollable class="photo-viewer-dialog">
+    <VCard class="rounded-xl overflow-hidden elevation-10">
+      <!-- Header del Visor Primary -->
+      <VCardTitle
+        class="d-flex align-center justify-space-between bg-primary text-white pa-3 pa-sm-4 flex-none gap-2">
+        <div class="d-flex align-center gap-2 gap-sm-3 overflow-hidden me-1" style="min-width: 0; flex: 1 1 auto;">
+          <VAvatar color="white" variant="tonal" size="36" rounded="lg" class="flex-shrink-0">
+            <VIcon icon="ri-image-line" color="white" size="20" />
+          </VAvatar>
+          <div style="min-width: 0;" class="overflow-hidden">
+            <div class="text-subtitle-1 font-weight-bold text-white leading-tight text-truncate">
+              {{ currentActivePhoto?.file_name || 'Comprobante de Pago' }}
+            </div>
+            <div class="text-caption text-white opacity-80 text-truncate">
+              Archivo {{ currentPhotoIndex + 1 }} de {{ currentPhotoList.length }}
+              <span v-if="currentPhotoTransfer"> • {{ getTransferDocNumber(currentPhotoTransfer) }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="d-flex align-center gap-1 gap-sm-2 flex-shrink-0">
+          <VBtn color="white" variant="tonal" size="small" class="font-weight-medium text-white me-1"
+            :loading="isDownloading" @click="downloadAttachment(currentActivePhoto)">
+            <VIcon icon="ri-download-2-line" :class="{ 'me-sm-1': true }" />
+            <span class="d-none d-sm-inline">Descargar</span>
+          </VBtn>
+          <VBtn icon="ri-close-line" variant="text" color="white" size="small"
+            @click="isPhotoViewerVisible = false" />
+        </div>
+      </VCardTitle>
+
+      <!-- Cuerpo del Visor -->
+      <VCardText class="pa-2 pa-sm-4 d-flex align-center justify-center position-relative"
+        style="min-height: 380px; max-height: 75vh; overflow: auto; background: rgba(var(--v-theme-on-surface), 0.04);">
+        <!-- Navegación Anterior -->
+        <VBtn v-if="currentPhotoList.length > 1" icon="ri-arrow-left-s-line" variant="elevated" color="primary"
+          class="position-absolute elevation-4" style="left: 12px; z-index: 10;" :disabled="currentPhotoIndex === 0"
+          @click="currentPhotoIndex--" />
+
+        <!-- Visualización de Imagen -->
+        <div v-if="isCurrentPhotoAnImage" class="d-flex align-center justify-center w-100 h-100 pa-2">
+          <img :src="getAttachmentUrl(currentActivePhoto)" :alt="currentActivePhoto?.file_name || 'Comprobante'"
+            class="img-fluid rounded-xl elevation-4 border"
+            style="max-width: 100%; max-height: 68vh; object-fit: contain; background: transparent;">
+        </div>
+
+        <!-- Visualización si es PDF -->
+        <div v-else class="d-flex flex-column align-center justify-center pa-4 pa-sm-8 text-center">
+          <VAvatar color="error" size="64" variant="tonal" class="mb-3">
+            <VIcon icon="ri-file-pdf-2-line" size="36" />
+          </VAvatar>
+          <div class="text-subtitle-1 font-weight-bold mb-1 text-high-emphasis text-truncate"
+            style="max-width: 280px;">
+            Documento PDF
+          </div>
+          <div class="text-caption text-medium-emphasis mb-4 text-truncate" style="max-width: 280px;">
+            {{ currentActivePhoto?.file_name }}
+          </div>
+          <div class="d-flex flex-column flex-sm-row gap-2 w-100 justify-center" style="max-width: 320px;">
+            <VBtn color="primary" variant="elevated" prepend-icon="ri-external-link-line" target="_blank"
+              :href="getAttachmentUrl(currentActivePhoto)" size="small">
+              Abrir PDF en pestaña
+            </VBtn>
+            <VBtn color="success" variant="tonal" prepend-icon="ri-download-2-line" size="small"
+              @click="downloadAttachment(currentActivePhoto)">
+              Descargar PDF
+            </VBtn>
+          </div>
+        </div>
+
+        <!-- Navegación Siguiente -->
+        <VBtn v-if="currentPhotoList.length > 1" icon="ri-arrow-right-s-line" variant="elevated" color="primary"
+          class="position-absolute elevation-4" style="right: 12px; z-index: 10;"
+          :disabled="currentPhotoIndex === currentPhotoList.length - 1" @click="currentPhotoIndex++" />
+      </VCardText>
+
+      <!-- Footer del Visor -->
+      <VCardActions
+        class="pa-3 pa-sm-4 bg-surface border-t d-flex flex-column flex-sm-row justify-space-between align-stretch align-sm-center flex-none gap-2">
+        <div
+          class="text-caption text-medium-emphasis font-weight-medium text-center text-sm-start order-1 order-sm-0">
+          <span v-if="currentActivePhoto?.file_size">
+            Tamaño: {{ (currentActivePhoto.file_size / 1024).toFixed(1) }} KB
+          </span>
+        </div>
+        <div class="photo-viewer-buttons d-flex flex-column flex-sm-row gap-2 order-0 order-sm-1">
+          <VBtn variant="elevated" color="primary" size="small" prepend-icon="ri-attachment-2"
+            class="font-weight-medium"
+            @click="() => { isPhotoViewerVisible = false; openAttachDialog(currentPhotoTransfer); }">
+            Gestionar Adjuntos
+          </VBtn>
+          <VBtn variant="outlined" prepend-icon="ri-close-line" color="secondary" size="small"
+            class="font-weight-medium px-4" @click="isPhotoViewerVisible = false">
+            Cerrar
+          </VBtn>
+        </div>
+      </VCardActions>
+    </VCard>
+  </VDialog>
 
   <!-- Modal de transferencias -->
   <TransferDialog v-model="showTransferDialog" :transfer-data="editingTransfer" @transferred="onTransferred" />

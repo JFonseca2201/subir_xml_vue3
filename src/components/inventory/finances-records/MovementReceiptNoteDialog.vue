@@ -667,171 +667,246 @@ watch(
 </script>
 
 <template>
-  <VDialog :model-value="props.modelValue" max-width="850" scrollable persistent @update:model-value="closeDialog">
-    <VCard class="rounded-xl overflow-hidden elevation-12 d-flex flex-column" style="max-height: 90vh;">
-      <!-- Header Banner Primary -->
-      <VCardTitle class="pa-3 pa-sm-4 bg-primary text-white d-flex align-center justify-space-between flex-none gap-2">
-        <div class="d-flex align-center gap-2 gap-sm-3 overflow-hidden me-1" style="min-width: 0; flex: 1 1 auto;">
-          <VAvatar color="white" variant="tonal" size="38" rounded="lg" class="flex-shrink-0">
-            <VIcon :icon="typeIcon" color="white" size="22" />
-          </VAvatar>
-          <div style="min-width: 0;" class="overflow-hidden">
-            <div class="text-subtitle-1 font-weight-bold text-white leading-tight text-truncate">
-              {{ typeTitle }}
+  <VDialog :model-value="props.modelValue" max-width="820" scrollable persistent @update:model-value="closeDialog">
+    <VCard class="movement-note-dialog-card rounded-xl overflow-hidden elevation-12 d-flex flex-column"
+      style="max-height: 92vh;">
+      <!-- Header Banner Gradiente (Acorde al sistema) -->
+      <div class="note-dialog-header flex-none">
+        <div class="d-flex align-start justify-space-between gap-3">
+          <div class="d-flex align-center gap-3 min-w-0">
+            <div class="note-header-avatar flex-shrink-0">
+              <VIcon :icon="typeIcon" color="white" size="24" />
             </div>
-            <div class="text-caption text-white opacity-80 text-truncate" style="font-size: 11px;">
-              {{ docNumber }} • {{ formattedDate }}
-            </div>
-          </div>
-        </div>
-        <div class="d-flex align-center gap-1 flex-shrink-0">
-          <VBtn color="white" variant="tonal" size="small" class="font-weight-medium text-none me-1"
-            :loading="isDownloadingPdf" @click="downloadMovementPdf">
-            <VIcon icon="ri-printer-line" class="me-sm-1" />
-            <span class="d-none d-sm-inline">Imprimir PDF</span>
-          </VBtn>
-          <VBtn icon="ri-close-line" variant="text" size="small" color="white" @click="closeDialog" />
-        </div>
-      </VCardTitle>
-
-      <!-- Contenido Principal con Scroll -->
-      <VCardText class="pa-5 overflow-y-auto" style="flex: 1 1 auto; max-height: calc(90vh - 140px);">
-        <!-- 1. Hero Box: Monto & Estado -->
-        <VCard variant="outlined" class="pa-4 rounded-xl mb-5 border-light"
-          style="background: linear-gradient(135deg, rgba(var(--v-theme-primary), 0.04) 0%, rgba(var(--v-theme-surface), 1) 100%);">
-          <div class="d-flex flex-wrap align-center justify-space-between gap-4">
-            <div>
-              <div class="text-caption text-medium-emphasis text-uppercase font-weight-bold tracking-wide mb-1">
-                Monto Registrado
-              </div>
-              <div class="text-h4 font-weight-black tracking-tight"
-                :class="movementType === 'income' ? 'text-success' : (movementType === 'expense' ? 'text-error' : 'text-info')">
-                {{ movementType === 'income' ? '+' : (movementType === 'expense' ? '-' : '') }}{{
-                  formatCurrency(props.movement?.amount) }}
-              </div>
-            </div>
-
-            <div class="d-flex flex-column align-end gap-1">
-              <div class="status-pill-clean"
-                :class="movementType === 'income' ? 'status-paid' : (movementType === 'expense' ? 'status-pending' : 'status-transfer')">
-                <span class="status-dot" />
-                <span>{{ movementType === 'income' ? 'Ingreso' : (movementType === 'expense' ? 'Egreso' :
-                  'Transferencia') }}</span>
-              </div>
-              <span class="text-caption text-medium-emphasis">
-                {{ formattedDate }}
-              </span>
-            </div>
-          </div>
-        </VCard>
-
-        <!-- 2. Tarjeta de Datos y Desglose de la Transacción -->
-        <VCard variant="flat" class="rounded-xl border pa-4 mb-5 bg-grey-lighten-5">
-          <div class="text-subtitle-2 font-weight-bold text-high-emphasis mb-3 d-flex align-center gap-1">
-            <VIcon icon="ri-file-list-3-line" color="primary" size="18" />
-            Detalles de la Transacción
-          </div>
-
-          <VRow dense>
-            <!-- Concepto / Descripción -->
-            <VCol cols="12" class="mb-2">
-              <div class="text-caption text-medium-emphasis font-weight-medium">
-                Concepto / Descripción
-              </div>
-              <div class="text-body-1 font-weight-semibold text-high-emphasis">
-                {{ props.movement?.description || 'Sin descripción' }}
-              </div>
-            </VCol>
-
-            <!-- Cliente o Proveedor (si existe) -->
-            <VCol v-if="party" cols="12" sm="6" class="mb-2">
-              <div class="text-caption text-medium-emphasis font-weight-medium">
-                {{ party.type === 'supplier' ? 'Proveedor' : (party.type === 'partner' ? 'Socio' : 'Cliente') }}
-              </div>
-              <div class="text-body-2 font-weight-bold text-high-emphasis d-flex align-center gap-1">
-                <VIcon
-                  :icon="party.type === 'supplier' ? 'ri-truck-line' : (party.type === 'partner' ? 'ri-hand-coin-line' : 'ri-user-line')"
-                  size="16" color="primary" />
-                <span class="text-truncate">{{ party.name }}</span>
-              </div>
-              <div v-if="party.document" class="text-caption text-slate-500 font-mono">
-                Doc: {{ party.document }} <span v-if="party.phone">• Tel: {{ party.phone }}</span>
-              </div>
-            </VCol>
-
-            <!-- Vehículo si existe -->
-            <VCol v-if="vehicle" cols="12" sm="6" class="mb-2">
-              <div class="text-caption text-medium-emphasis font-weight-medium">
-                Vehículo Asociado
-              </div>
-              <div class="text-body-2 font-weight-bold text-high-emphasis d-flex align-center gap-1">
-                <VIcon icon="ri-car-line" size="16" color="indigo" />
-                <span class="font-mono text-uppercase">{{ vehicle.license_plate }}</span>
-                <span v-if="vehicle.brand || vehicle.model" class="text-caption text-slate-500 font-weight-normal">
-                  ({{ [vehicle.brand, vehicle.model].filter(Boolean).join(' ') }})
+            <div class="min-w-0">
+              <h3 class="text-h6 font-weight-bold text-white mb-0 leading-tight text-truncate">
+                {{ typeTitle }}
+              </h3>
+              <div class="d-flex flex-wrap align-center gap-1.5 mt-1.5">
+                <span class="note-glass-pill font-mono">
+                  <VIcon icon="ri-hashtag" size="12" class="me-1 opacity-80" />
+                  {{ docNumber }}
+                </span>
+                <span class="note-glass-pill">
+                  <VIcon icon="ri-calendar-event-line" size="12" class="me-1 opacity-80" />
+                  {{ formattedDate }}
+                </span>
+                <span v-if="props.movement?.id" class="note-glass-pill font-mono opacity-90">
+                  ID #{{ props.movement.id }}
                 </span>
               </div>
-            </VCol>
+            </div>
+          </div>
 
-            <!-- Cuentas -->
-            <VCol cols="12" sm="6" class="mb-2">
-              <div class="text-caption text-medium-emphasis font-weight-medium">
-                {{ movementType === 'transfer' ? 'Cuentas (Origen ➔ Destino)' : (movementType === 'income' ?
-                  'Cuenta Destino' : 'Cuenta Origen') }}
-              </div>
-              <div class="text-body-2 font-weight-bold d-flex align-center gap-1 text-primary">
-                <VIcon icon="ri-bank-line" size="16" />
-                {{ accountInfo.single }}
-              </div>
-            </VCol>
+          <div class="d-flex align-center gap-1.5 flex-shrink-0">
+            <VBtn color="white" variant="tonal" size="small"
+              class="note-header-pdf-btn font-weight-semibold text-none rounded-lg"
+              :loading="isDownloadingPdf" @click="downloadMovementPdf">
+              <VIcon icon="ri-printer-line" size="15" class="me-sm-1" />
+              <span class="d-none d-sm-inline">Imprimir PDF</span>
+            </VBtn>
+            <VBtn icon="ri-close-line" variant="text" size="small" class="note-header-close-btn"
+              @click="closeDialog" />
+          </div>
+        </div>
+      </div>
 
-            <!-- Método de Pago -->
-            <VCol cols="12" sm="6" class="mb-2">
-              <div class="text-caption text-medium-emphasis font-weight-medium">
-                Método de Pago
+      <!-- Contenido Principal con Scroll -->
+      <VCardText class="pa-4 pa-sm-5 overflow-y-auto note-dialog-body" style="flex: 1 1 auto;">
+        <!-- 1. TARJETA HERO UNIFICADA: Monto, Concepto y Flujo / Datos Clave -->
+        <VCard variant="flat" class="note-hero-card rounded-xl border mb-5 overflow-hidden bg-surface">
+          <!-- Franja Superior: Monto + Estado -->
+          <div class="note-hero-top pa-4 pa-sm-5" :class="`hero-accent-${movementType}`">
+            <div class="d-flex flex-wrap align-center justify-space-between gap-3">
+              <div class="min-w-0">
+                <div class="text-caption font-weight-bold text-uppercase tracking-wider text-medium-emphasis mb-1">
+                  {{ movementType === 'transfer' ? 'Monto Transferido' : (movementType === 'income' ? 'Monto Ingresado' : 'Monto Egresado') }}
+                </div>
+                <div class="note-hero-amount font-mono font-weight-black"
+                  :class="movementType === 'income' ? 'text-success' : (movementType === 'expense' ? 'text-error' : 'text-primary')">
+                  {{ movementType === 'income' ? '+' : (movementType === 'expense' ? '-' : '') }}{{
+                    formatCurrency(transferInfo?.amount || props.movement?.amount) }}
+                </div>
               </div>
-              <div class="text-body-2 font-weight-medium text-high-emphasis d-flex align-center gap-1">
-                <VIcon icon="ri-secure-payment-line" size="16" color="secondary" />
-                {{ paymentMethod }}
-              </div>
-            </VCol>
 
-            <!-- Código / Número de Documento -->
-            <VCol cols="12" sm="6">
-              <div class="text-caption text-medium-emphasis font-weight-medium">
-                Número de Factura / OT / Código
+              <div class="d-flex flex-column align-end gap-2 flex-shrink-0">
+                <div class="status-pill-clean"
+                  :class="movementType === 'income' ? 'status-paid' : (movementType === 'expense' ? 'status-pending' : 'status-transfer')">
+                  <span class="status-dot" />
+                  <span>{{ movementType === 'income' ? 'Ingreso' : (movementType === 'expense' ? 'Egreso' : 'Transferencia') }}</span>
+                </div>
+                <div class="method-pill-subtle">
+                  <VIcon icon="ri-secure-payment-line" size="13" />
+                  <span>{{ paymentMethod }}</span>
+                </div>
               </div>
-              <div class="text-body-2 font-weight-bold font-mono text-grey-darken-3">
-                {{ docNumber }}
-              </div>
-            </VCol>
+            </div>
 
-            <!-- ID del Registro en Sistema -->
-            <VCol cols="12" sm="6">
-              <div class="text-caption text-medium-emphasis font-weight-medium">
-                ID de Registro
+            <!-- Bloque claro y dedicado para Concepto / Descripción -->
+            <div class="note-description-box mt-4">
+              <div class="note-description-label">
+                <VIcon icon="ri-file-text-line" size="12" class="me-1" />
+                Concepto / Descripción
               </div>
-              <div class="text-body-2 text-medium-emphasis font-mono">
-                #{{ props.movement?.id || '-' }}
+              <div class="note-description-text">
+                {{ props.movement?.description || 'Sin descripción registrada' }}
               </div>
-            </VCol>
-          </VRow>
+            </div>
+          </div>
+
+          <VDivider />
+
+          <!-- MODO TRANSFERENCIA: Caja Unificada Origen | Destino (Estilo Bancario Limpio) -->
+          <div v-if="movementType === 'transfer' || transferInfo" class="pa-4 pa-sm-5 bg-surface">
+            <div class="transfer-split-box">
+              <!-- Cuenta Origen (Salida) -->
+              <div class="transfer-split-side side-origin">
+                <div class="d-flex align-center justify-space-between gap-2 mb-2">
+                  <span class="node-direction-tag tag-out">
+                    <VIcon icon="ri-arrow-right-up-line" size="11" />
+                    Cuenta Origen · Salida
+                  </span>
+                  <VAvatar size="28" color="error" variant="tonal" rounded="lg">
+                    <VIcon
+                      :icon="(transferInfo?.from_account || accountInfo.from || '').toLowerCase().includes('caja') || (transferInfo?.from_account || accountInfo.from || '').toLowerCase().includes('efectivo') ? 'ri-money-dollar-circle-line' : 'ri-bank-line'"
+                      size="15" />
+                  </VAvatar>
+                </div>
+                <div class="text-subtitle-1 font-weight-bold text-high-emphasis text-truncate"
+                  :title="transferInfo?.from_account || accountInfo.from || 'Cuenta Origen'">
+                  {{ transferInfo?.from_account || accountInfo.from || 'Cuenta Origen' }}
+                </div>
+              </div>
+
+              <!-- Separador sutil con indicador minimalista -->
+              <div class="transfer-split-divider" aria-hidden="true">
+                <span class="split-chevron-pill">
+                  <VIcon icon="ri-arrow-right-s-line" size="18" />
+                </span>
+              </div>
+
+              <!-- Cuenta Destino (Entrada) -->
+              <div class="transfer-split-side side-destination">
+                <div class="d-flex align-center justify-space-between gap-2 mb-2">
+                  <span class="node-direction-tag tag-in">
+                    <VIcon icon="ri-arrow-right-down-line" size="11" />
+                    Cuenta Destino · Entrada
+                  </span>
+                  <VAvatar size="28" color="success" variant="tonal" rounded="lg">
+                    <VIcon
+                      :icon="(transferInfo?.to_account || accountInfo.to || '').toLowerCase().includes('caja') || (transferInfo?.to_account || accountInfo.to || '').toLowerCase().includes('efectivo') ? 'ri-money-dollar-circle-line' : 'ri-bank-line'"
+                      size="15" />
+                  </VAvatar>
+                </div>
+                <div class="text-subtitle-1 font-weight-bold text-primary text-truncate"
+                  :title="transferInfo?.to_account || accountInfo.to || 'Cuenta Destino'">
+                  {{ transferInfo?.to_account || accountInfo.to || 'Cuenta Destino' }}
+                </div>
+              </div>
+            </div>
+
+            <!-- Metadatos compactos de la transferencia -->
+            <div v-if="transferInfo?.user_name || transferInfo?.reference_number"
+              class="d-flex flex-wrap align-center gap-4 mt-3.5 pt-3 border-t text-caption text-medium-emphasis">
+              <div v-if="transferInfo?.user_name" class="d-flex align-center gap-1.5">
+                <VIcon icon="ri-user-3-line" size="14" color="primary" />
+                <span>Registrado por: <strong class="text-high-emphasis">{{ transferInfo.user_name }}</strong></span>
+              </div>
+              <div v-if="transferInfo?.reference_number" class="d-flex align-center gap-1.5">
+                <VIcon icon="ri-hashtag" size="14" color="primary" />
+                <span>Referencia: <strong class="text-high-emphasis font-mono">{{ transferInfo.reference_number }}</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- MODO INGRESO / EGRESO: Grid limpio de metadatos -->
+          <div v-else class="pa-4 bg-surface">
+            <VRow dense class="row-gap-2">
+              <!-- Cliente / Proveedor / Socio -->
+              <VCol v-if="party" cols="12" sm="6">
+                <div class="meta-tile">
+                  <VAvatar size="32" color="primary" variant="tonal" rounded="lg" class="flex-shrink-0">
+                    <VIcon
+                      :icon="party.type === 'supplier' ? 'ri-truck-line' : (party.type === 'partner' ? 'ri-hand-coin-line' : 'ri-user-3-line')"
+                      size="16" />
+                  </VAvatar>
+                  <div class="min-w-0">
+                    <div class="meta-tile-label">
+                      {{ party.type === 'supplier' ? 'Proveedor' : (party.type === 'partner' ? 'Socio' : 'Cliente') }}
+                    </div>
+                    <div class="meta-tile-value text-truncate" :title="party.name">{{ party.name }}</div>
+                    <div v-if="party.document" class="text-caption text-medium-emphasis font-mono" style="font-size: 0.7rem;">
+                      {{ party.document }} <span v-if="party.phone && party.phone !== '-'">• {{ party.phone }}</span>
+                    </div>
+                  </div>
+                </div>
+              </VCol>
+
+              <!-- Cuenta -->
+              <VCol cols="12" sm="6">
+                <div class="meta-tile">
+                  <VAvatar size="32" :color="movementType === 'income' ? 'success' : 'error'" variant="tonal"
+                    rounded="lg" class="flex-shrink-0">
+                    <VIcon icon="ri-bank-line" size="16" />
+                  </VAvatar>
+                  <div class="min-w-0">
+                    <div class="meta-tile-label">
+                      {{ movementType === 'income' ? 'Cuenta Destino' : 'Cuenta Origen' }}
+                    </div>
+                    <div class="meta-tile-value text-primary text-truncate">{{ accountInfo.single }}</div>
+                  </div>
+                </div>
+              </VCol>
+
+              <!-- Vehículo si existe -->
+              <VCol v-if="vehicle" cols="12" sm="6">
+                <div class="meta-tile">
+                  <VAvatar size="32" color="indigo" variant="tonal" rounded="lg" class="flex-shrink-0">
+                    <VIcon icon="ri-car-line" size="16" />
+                  </VAvatar>
+                  <div class="min-w-0">
+                    <div class="meta-tile-label">Vehículo Asociado</div>
+                    <div class="meta-tile-value d-flex align-center gap-1.5 flex-wrap">
+                      <span class="font-mono text-uppercase">{{ vehicle.license_plate }}</span>
+                      <span v-if="vehicle.brand || vehicle.model" class="text-caption text-medium-emphasis font-weight-normal">
+                        ({{ [vehicle.brand, vehicle.model].filter(Boolean).join(' ') }})
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </VCol>
+
+              <!-- Documento -->
+              <VCol cols="12" sm="6">
+                <div class="meta-tile">
+                  <VAvatar size="32" color="secondary" variant="tonal" rounded="lg" class="flex-shrink-0">
+                    <VIcon icon="ri-file-text-line" size="16" />
+                  </VAvatar>
+                  <div class="min-w-0">
+                    <div class="meta-tile-label">Comprobante / OT / Código</div>
+                    <div class="meta-tile-value font-mono">{{ docNumber }}</div>
+                  </div>
+                </div>
+              </VCol>
+            </VRow>
+          </div>
         </VCard>
 
-        <!-- 3. Sección de Productos / Ítems de la Operación -->
-        <VCard variant="flat" class="rounded-xl border pa-4 mb-5 bg-white">
+        <!-- 2. Sección de Productos / Ítems (Solo para Ventas, Compras, OTs o cuando hay ítems; oculta en Transferencias) -->
+        <VCard
+          v-if="movementType !== 'transfer' && !transferInfo && (isLoadingDetail || items.length > 0 || sourceType === 'sale' || sourceType === 'invoice' || sourceType === 'work_order')"
+          variant="flat" class="rounded-xl border pa-4 mb-5 bg-surface">
           <div class="d-flex align-center justify-space-between flex-wrap gap-2 mb-3">
             <div class="d-flex align-center gap-2">
-              <VAvatar size="30" color="primary" variant="tonal" rounded="lg">
-                <VIcon icon="ri-shopping-bag-3-line" size="18" />
+              <VAvatar size="32" color="primary" variant="tonal" rounded="lg">
+                <VIcon
+                  :icon="sourceType === 'work_order' ? 'ri-tools-line' : (sourceType === 'invoice' ? 'ri-receipt-line' : 'ri-shopping-bag-3-line')"
+                  size="18" />
               </VAvatar>
-              <div class="d-flex align-center gap-2">
+              <div class="d-flex align-center gap-2 flex-wrap">
                 <span class="text-subtitle-2 font-weight-bold text-high-emphasis">
                   {{ sourceType === 'sale' ? 'Productos y Servicios Vendidos' : (sourceType === 'invoice'
                     ? 'Productos e Insumos Comprados' : (sourceType === 'work_order'
-                      ? 'Servicios y Repuestos Asignados' : (sourceType
-                        === 'internal_transfer' ? 'Detalle de Transferencia Bancaria' : 'Ítems y Conceptos de la Operación')))
-                  }}
+                      ? 'Servicios y Repuestos Asignados' : 'Ítems y Conceptos de la Operación')) }}
                 </span>
                 <VChip v-if="items.length > 0" size="x-small" color="primary" variant="tonal" class="font-weight-bold">
                   {{ items.length }} ítem(s)
@@ -847,12 +922,12 @@ watch(
             <div v-if="sourceType === 'sale' || sourceType === 'invoice' || sourceType === 'work_order'"
               class="d-flex align-center gap-2 flex-wrap">
               <VBtn v-if="sourceType === 'invoice'" size="small" variant="flat" color="success"
-                prepend-icon="ri-file-pdf-2-line" class="font-weight-semibold text-none"
+                prepend-icon="ri-file-pdf-2-line" class="font-weight-semibold text-none rounded-lg"
                 @click="openInvoicePdfPreview">
                 Ver Factura PDF (SRI)
               </VBtn>
               <VBtn size="small" variant="tonal" color="primary" prepend-icon="ri-external-link-line"
-                class="font-weight-semibold text-none" @click="openFullSource">
+                class="font-weight-semibold text-none rounded-lg" @click="openFullSource">
                 <span v-if="sourceType === 'sale'">Ver Venta Completa</span>
                 <span v-else-if="sourceType === 'invoice'">Ver Detalle</span>
                 <span v-else-if="sourceType === 'work_order'">Ver Orden de Trabajo</span>
@@ -863,7 +938,7 @@ watch(
           <!-- Loading Skeleton -->
           <div v-if="isLoadingDetail" class="py-4 text-center">
             <VProgressCircular indeterminate size="28" width="3" color="primary" class="mb-2" />
-            <div class="text-caption text-medium-emphasis">Cargando productos de la operación...</div>
+            <div class="text-caption text-medium-emphasis">Cargando detalle de la operación...</div>
           </div>
 
           <!-- Tabla de Productos / Ítems -->
@@ -943,162 +1018,125 @@ watch(
               </tfoot>
             </VTable>
           </div>
-
-          <!-- Si es Transferencia Interna -->
-          <div v-else-if="transferInfo || movementType === 'transfer'" class="pa-4 bg-slate-50 rounded-xl border">
-            <div class="d-flex align-center justify-space-between flex-wrap gap-3">
-              <div class="d-flex align-center gap-3 flex-grow-1">
-                <div class="account-card-box pa-2.5 rounded-lg bg-white border text-center flex-grow-1"
-                  style="min-width: 140px;">
-                  <div class="text-caption text-medium-emphasis font-weight-medium">Cuenta Origen (Salida)</div>
-                  <div class="font-weight-bold text-slate-800 text-body-2 mt-0.5">
-                    <VIcon icon="ri-bank-line" size="14" color="error" class="me-1" />
-                    {{ transferInfo?.from_account || accountInfo.from || 'Cuenta Origen' }}
-                  </div>
-                </div>
-                <VAvatar size="32" color="primary" variant="tonal" rounded="circle" class="shrink-0">
-                  <VIcon icon="ri-arrow-right-line" size="18" />
-                </VAvatar>
-                <div class="account-card-box pa-2.5 rounded-lg bg-white border text-center flex-grow-1"
-                  style="min-width: 140px;">
-                  <div class="text-caption text-medium-emphasis font-weight-medium">Cuenta Destino (Entrada)</div>
-                  <div class="font-weight-bold text-slate-800 text-body-2 mt-0.5">
-                    <VIcon icon="ri-bank-line" size="14" color="success" class="me-1" />
-                    {{ transferInfo?.to_account || accountInfo.to || 'Cuenta Destino' }}
-                  </div>
-                </div>
-              </div>
-              <div class="text-right ms-auto shrink-0 ps-3">
-                <div class="text-caption text-medium-emphasis font-weight-medium">Monto Transferido</div>
-                <div class="text-h6 font-weight-black text-info">{{ formatCurrency(transferInfo?.amount ||
-                  props.movement?.amount) }}</div>
-              </div>
-            </div>
-            <div v-if="transferInfo?.reference_number" class="mt-3 text-caption text-slate-600">
-              <VIcon icon="ri-hashtag" size="14" class="me-1 text-slate-400" />
-              <strong>N° de Referencia:</strong> <span class="font-mono font-weight-semibold">{{
-                transferInfo.reference_number }}</span>
-            </div>
-            <div v-if="transferInfo?.user_name" class="mt-1 text-caption text-slate-600">
-              <VIcon icon="ri-user-line" size="14" class="me-1 text-slate-400" />
-              <strong>Registrado por:</strong> {{ transferInfo.user_name }}
-            </div>
-          </div>
-
-          <!-- Sin productos comerciales asociados -->
-          <div v-else class="pa-4 text-center text-slate-500 bg-slate-50 rounded-xl border border-dashed">
-            <VIcon icon="ri-information-line" size="22" class="mb-1 text-slate-400" />
-            <div class="text-caption font-weight-medium">
-              Movimiento financiero directo sin lista de productos comerciales asociada.
-            </div>
-          </div>
         </VCard>
 
-        <!-- 4. Sección de Comprobantes de Respaldo -->
-        <div class="mb-2">
-          <div class="d-flex align-center justify-space-between mb-3">
+        <!-- 3. Sección de Comprobantes de Respaldo -->
+        <VCard variant="flat" class="rounded-xl border pa-4 bg-surface">
+          <div class="d-flex align-center justify-space-between flex-wrap gap-2 mb-3">
             <div class="d-flex align-center gap-2">
-              <VIcon icon="ri-attachment-2" color="primary" size="20" />
-              <span class="text-subtitle-1 font-weight-bold text-high-emphasis">
+              <VAvatar size="30" color="primary" variant="tonal" rounded="lg">
+                <VIcon icon="ri-attachment-2" size="17" />
+              </VAvatar>
+              <span class="text-subtitle-2 font-weight-bold text-high-emphasis">
                 Comprobantes de Respaldo
               </span>
               <VChip size="x-small" color="primary" variant="tonal" class="font-weight-bold">
-                {{ attachments.length }} archivo(s)
+                {{ attachments.length }} {{ attachments.length === 1 ? 'archivo' : 'archivos' }}
               </VChip>
             </div>
           </div>
 
           <!-- Estado Cargando Adjuntos -->
-          <div v-if="isLoadingAttachments" class="py-3">
+          <div v-if="isLoadingAttachments" class="py-2">
             <VRow dense>
               <VCol cols="6" sm="4">
-                <VSkeletonLoader type="card" height="130" class="rounded-xl" />
+                <VSkeletonLoader type="card" height="145" class="rounded-xl" />
               </VCol>
               <VCol cols="6" sm="4">
-                <VSkeletonLoader type="card" height="130" class="rounded-xl" />
+                <VSkeletonLoader type="card" height="145" class="rounded-xl" />
               </VCol>
             </VRow>
           </div>
 
           <!-- Estado Sin Adjuntos -->
           <div v-else-if="attachments.length === 0"
-            class="pa-6 text-center rounded-xl border border-dashed text-medium-emphasis bg-grey-lighten-5">
+            class="pa-6 text-center rounded-xl border border-dashed text-medium-emphasis note-empty-attachments">
             <VAvatar color="secondary" variant="tonal" size="44" class="mb-2">
-              <VIcon icon="ri-file-cloud-line" size="24" />
+              <VIcon icon="ri-file-cloud-line" size="22" />
             </VAvatar>
-            <div class="text-subtitle-2 font-weight-medium">
-              No hay comprobantes adjuntos para este registro
+            <div class="text-body-2 font-weight-semibold text-high-emphasis">
+              Sin comprobantes adjuntos
+            </div>
+            <div class="text-caption text-medium-emphasis mt-0.5">
+              No se han cargado respaldos de imagen o PDF para este registro.
             </div>
           </div>
 
           <!-- Galería de Comprobantes Adjuntos -->
           <div v-else class="d-flex flex-wrap gap-3">
-            <VCard v-for="(att, idx) in attachments" :key="att.id || idx" variant="outlined"
-              class="rounded-xl overflow-hidden border position-relative attachment-card elevation-1"
-              style="width: 100%; max-width: 220px;">
-              <!-- Miniatura para Imagen -->
-              <div v-if="isImageFile(att)" class="position-relative cursor-pointer bg-grey-900"
-                style="height: 140px; overflow: hidden;" @click="openLightbox(idx)">
-                <img :src="getFullUrl(att.file_path || att.url)" :alt="att.file_name" class="w-100 h-100 object-cover"
-                  style="object-fit: cover;">
-                <div class="image-hover-overlay d-flex align-center justify-center">
-                  <VIcon icon="ri-zoom-in-line" color="white" size="24" />
+            <VCard v-for="(att, idx) in attachments" :key="att.id || idx" variant="flat"
+              class="rounded-xl overflow-hidden border position-relative attachment-card bg-surface"
+              style="width: 100%; max-width: 235px;">
+              <!-- Miniatura para Imagen (contain para que el recibo no se recorte) -->
+              <div v-if="isImageFile(att)"
+                class="position-relative cursor-pointer attachment-preview-canvas d-flex align-center justify-center"
+                @click="openLightbox(idx)">
+                <img :src="getFullUrl(att.file_path || att.url)" :alt="att.file_name"
+                  class="attachment-preview-img">
+                <div class="image-hover-overlay d-flex align-center justify-center gap-1">
+                  <VChip size="small" color="white" variant="flat" class="font-weight-bold text-primary elevation-2">
+                    <VIcon icon="ri-zoom-in-line" size="15" class="me-1" />
+                    Ampliar
+                  </VChip>
                 </div>
               </div>
 
               <!-- Miniatura para PDF -->
-              <div v-else class="d-flex flex-column align-center justify-center bg-grey-100 pa-4 cursor-pointer"
-                style="height: 140px;" @click="openLightbox(idx)">
-                <VIcon icon="ri-file-pdf-2-fill" size="44" color="error" class="mb-1" />
-                <span class="text-caption font-weight-bold text-truncate w-100 text-center">
-                  PDF
+              <div v-else
+                class="d-flex flex-column align-center justify-center attachment-preview-canvas pa-4 cursor-pointer"
+                @click="openLightbox(idx)">
+                <VAvatar size="54" color="error" variant="tonal" rounded="xl" class="mb-1.5">
+                  <VIcon icon="ri-file-pdf-2-fill" size="30" />
+                </VAvatar>
+                <span class="text-caption font-weight-bold text-high-emphasis">
+                  Documento PDF
                 </span>
               </div>
 
-              <!-- Info & Acciones del Card (Solo Ver y Descargar) -->
-              <div class="pa-2.5 bg-surface">
-                <div class="text-caption font-weight-bold text-truncate" :title="att.file_name">
+              <!-- Info & Acciones del Card -->
+              <div class="pa-3 border-t bg-surface">
+                <div class="text-caption font-weight-bold text-high-emphasis text-truncate" :title="att.file_name">
                   {{ att.file_name || 'Comprobante' }}
                 </div>
-                <div class="text-caption text-disabled mb-2" style="font-size: 10px;">
-                  {{ att.file_size ? `${(att.file_size / 1024).toFixed(0)} KB` : 'Archivo' }}
+                <div class="text-caption text-medium-emphasis mb-2.5" style="font-size: 0.7rem;">
+                  {{ att.file_size ? `${(att.file_size / 1024).toFixed(0)} KB` : 'Archivo adjunto' }}
                 </div>
 
-                <div class="d-flex align-center justify-space-between">
+                <div class="d-flex align-center justify-space-between gap-1">
                   <VBtn size="x-small" variant="tonal" color="primary" prepend-icon="ri-eye-line"
-                    class="font-weight-medium" @click="openLightbox(idx)">
+                    class="font-weight-semibold rounded-lg text-none px-2.5" @click="openLightbox(idx)">
                     Ver
                   </VBtn>
                   <div class="d-flex align-center gap-1">
-                    <VBtn size="x-small" variant="text" color="secondary" icon="ri-download-2-line"
-                      title="Descargar archivo" @click.stop="downloadSingleAttachment(att)" />
-                    <VBtn size="x-small" variant="text" color="error" icon="ri-delete-bin-line"
-                      title="Eliminar comprobante" @click.stop="openDeleteConfirm(att)" />
+                    <VBtn size="x-small" variant="tonal" color="secondary" icon="ri-download-2-line"
+                      class="rounded-lg" title="Descargar archivo" @click.stop="downloadSingleAttachment(att)" />
+                    <VBtn size="x-small" variant="tonal" color="error" icon="ri-delete-bin-line"
+                      class="rounded-lg" title="Eliminar comprobante" @click.stop="openDeleteConfirm(att)" />
                   </div>
                 </div>
               </div>
             </VCard>
           </div>
-        </div>
+        </VCard>
       </VCardText>
 
       <VDivider />
 
       <!-- Footer Fijo de Acciones -->
-      <VCardActions class="pa-4 d-flex justify-space-between align-center flex-wrap gap-2">
+      <VCardActions class="pa-4 bg-surface d-flex justify-space-between align-center flex-wrap gap-2">
         <div class="d-flex align-center gap-2 flex-wrap">
           <VBtn v-if="sourceType === 'invoice'" variant="flat" color="success" prepend-icon="ri-file-pdf-2-line"
-            size="small" class="font-weight-bold rounded-lg text-none" @click="openInvoicePdfPreview">
+            size="small" class="font-weight-bold rounded-lg text-none" height="36" @click="openInvoicePdfPreview">
             Ver Factura SRI (PDF)
           </VBtn>
-          <VBtn variant="elevated" color="primary" prepend-icon="ri-file-pdf-2-line" size="small"
-            class="font-weight-bold rounded-lg text-none" :loading="isDownloadingPdf"
+          <VBtn variant="flat" color="primary" prepend-icon="ri-download-2-line" size="small"
+            class="font-weight-bold rounded-lg text-none" height="36" :loading="isDownloadingPdf"
             @click="downloadMovementPdf">
             Descargar Nota PDF
           </VBtn>
         </div>
-        <VBtn variant="outlined" color="secondary" class="rounded-lg px-6 font-weight-medium w-100 w-sm-auto"
-          prepend-icon="ri-close-line" @click="closeDialog">
+        <VBtn variant="outlined" color="secondary" class="rounded-lg px-5 font-weight-medium text-none w-100 w-sm-auto"
+          height="36" prepend-icon="ri-close-line" @click="closeDialog">
           Cerrar
         </VBtn>
       </VCardActions>
@@ -1271,22 +1309,281 @@ watch(
 </template>
 
 <style scoped lang="scss">
-.attachment-card {
-  transition: all 0.2s ease-in-out;
+.note-dialog-header {
+  background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+  color: #ffffff;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 4px 16px rgba(79, 70, 229, 0.18);
 }
 
-.attachment-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08) !important;
+.note-header-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.note-glass-pill {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 9999px;
+  padding: 2px 9px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #ffffff;
+  line-height: 1.35;
+}
+
+.note-header-pdf-btn {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  color: #ffffff !important;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.28) !important;
+  }
+}
+
+.note-header-close-btn {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-radius: 8px !important;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.28) !important;
+  }
+}
+
+.note-dialog-body {
+  background-color: rgba(var(--v-theme-on-surface), 0.02);
+}
+
+.note-hero-card {
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.note-hero-top {
+  &.hero-accent-transfer {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.07) 0%, rgba(59, 130, 246, 0.03) 60%, transparent 100%);
+  }
+
+  &.hero-accent-income {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(16, 185, 129, 0.02) 60%, transparent 100%);
+  }
+
+  &.hero-accent-expense {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.07) 0%, rgba(239, 68, 68, 0.02) 60%, transparent 100%);
+  }
+}
+
+.note-hero-amount {
+  font-size: 2rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.method-pill-subtle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(var(--v-theme-on-surface), 0.72);
+  background: rgba(var(--v-theme-on-surface), 0.05);
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
+}
+
+.note-description-box {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(var(--v-theme-surface), 0.85);
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
+}
+
+.note-description-label {
+  display: flex;
+  align-items: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgba(var(--v-theme-on-surface), 0.55);
+  margin-bottom: 3px;
+}
+
+.note-description-text {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: rgba(var(--v-theme-on-surface), 0.9);
+  line-height: 1.35;
+}
+
+// Caja unificada Origen | Destino (Estilo Bancario Minimalista)
+.transfer-split-box {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  align-items: stretch;
+  border-radius: 12px;
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.1);
+  background: rgba(var(--v-theme-surface), 1);
+  overflow: visible;
+  position: relative;
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1px auto;
+  }
+}
+
+.transfer-split-side {
+  padding: 14px 18px;
+  min-width: 0;
+
+  &.side-origin {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.025) 0%, transparent 100%);
+    border-radius: 12px 0 0 12px;
+    padding-right: 26px;
+
+    @media (max-width: 600px) {
+      border-radius: 12px 12px 0 0;
+      padding-right: 18px;
+      padding-bottom: 20px;
+    }
+  }
+
+  &.side-destination {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.035) 0%, transparent 100%);
+    border-radius: 0 12px 12px 0;
+    padding-left: 26px;
+
+    @media (max-width: 600px) {
+      border-radius: 0 0 12px 12px;
+      padding-left: 18px;
+      padding-top: 20px;
+    }
+  }
+}
+
+.transfer-split-divider {
+  position: relative;
+  background: rgba(var(--v-theme-on-surface), 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.split-chevron-pill {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgb(var(--v-theme-surface));
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.14);
+  color: rgba(var(--v-theme-on-surface), 0.65);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+
+  @media (max-width: 600px) {
+    transform: rotate(90deg);
+  }
+}
+
+.node-direction-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 6px;
+
+  &.tag-out {
+    background: rgba(239, 68, 68, 0.1);
+    color: #dc2626;
+  }
+
+  &.tag-in {
+    background: rgba(16, 185, 129, 0.12);
+    color: #059669;
+  }
+}
+
+// Tiles de metadatos para Ingresos / Egresos
+.meta-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(var(--v-theme-on-surface), 0.025);
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.06);
+  height: 100%;
+}
+
+.meta-tile-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: rgba(var(--v-theme-on-surface), 0.55);
+  line-height: 1.2;
+}
+
+.meta-tile-value {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: rgba(var(--v-theme-on-surface), 0.9);
+  margin-top: 2px;
+}
+
+.note-empty-attachments {
+  background: rgba(var(--v-theme-on-surface), 0.02);
+}
+
+.attachment-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08) !important;
+    border-color: rgba(var(--v-theme-primary), 0.35) !important;
+  }
+}
+
+.attachment-preview-canvas {
+  height: 155px;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  padding: 8px;
+  overflow: hidden;
+}
+
+.attachment-preview-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
 }
 
 .image-hover-overlay {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.35);
+  inset: 0;
+  background: rgba(15, 23, 42, 0.38);
+  backdrop-filter: blur(1px);
   opacity: 0;
   transition: opacity 0.2s ease;
 }

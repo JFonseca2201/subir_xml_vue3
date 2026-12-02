@@ -49,7 +49,13 @@ export default [
     permissions: ['list_transaction', 'list_partner_contribution', 'list_partner', 'list_transfer'],
     children: [
       {
-        title: 'Operaciones',
+        title: 'Registrar Ingresos / Gastos',
+        to: { name: 'movements-index' },
+        icon: { icon: 'ri-exchange-dollar-line' },
+        permission: 'list_transaction',
+      },
+      {
+        title: 'Listado de Ingresos y Gastos',
         to: { name: 'operations-index' },
         icon: { icon: 'ri-dashboard-3-line' },
         permission: 'list_transaction',
@@ -85,12 +91,7 @@ export default [
         icon: { icon: 'ri-bank-card-line' },
         permission: 'list_transfer',
       },
-      {
-        title: 'Ingresos y Gastos',
-        to: { name: 'movements-index' },
-        icon: { icon: 'ri-exchange-dollar-line' },
-        permission: 'list_transaction',
-      },
+
       {
         title: 'Arqueo de Caja',
         to: { name: 'finanzas-arqueo' },
