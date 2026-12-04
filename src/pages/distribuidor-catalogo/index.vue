@@ -988,16 +988,13 @@ onUnmounted(() => {
                     </div>
                   </td>
 
-                  <!-- Repuesto / Producto con Código debajo en letras más pequeñas -->
+                  <!-- Repuesto / Producto individual con su propio código debajo -->
                   <td class="py-3 px-3 text-wrap-break" style="white-space: normal;">
                     <div class="pdf-snippet-quote" v-html="res.snippet" />
 
-                    <!-- Código / Referencia debajo en letras pequeñas -->
                     <div v-if="res.code" class="d-flex align-center gap-1.5 mt-1.5">
-                      <span
-                        class="d-inline-flex align-center gap-1 px-2 py-0.5 rounded border font-mono text-caption bg-surface"
-                        style="font-size: 0.74rem;">
-                        <VIcon icon="ri-barcode-line" size="12" class="text-primary" />
+                      <span class="pdf-line-code-badge font-mono">
+                        <VIcon icon="ri-barcode-line" size="11" class="text-primary" />
                         <span class="text-medium-emphasis">Cód:</span>
                         <strong class="text-high-emphasis font-weight-bold">{{ res.code }}</strong>
                       </span>
@@ -1218,11 +1215,24 @@ onUnmounted(() => {
 
 :deep(.pdf-snippet-line) {
   display: block;
-  padding: 4px 0;
-  line-height: 1.55;
+  padding: 5px 0;
+  line-height: 1.5;
   font-weight: 600;
   font-size: 0.9375rem;
   letter-spacing: 0.01em;
+}
+
+.pdf-line-code-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.14);
+  background-color: rgb(var(--v-theme-surface));
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.35;
 }
 
 :deep(.pdf-snippet-line:not(:last-child)) {
