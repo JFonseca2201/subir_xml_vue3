@@ -1265,17 +1265,19 @@ onUnmounted(() => {
                                 {{ movement.licensePlate.toUpperCase() }}
                               </span>
 
-                              <!-- Método de Pago / Banco Específico (o Pago Mixto Consolidado) -->
+                              <!-- Método de Pago / Banco Específico (o desglose por cuenta si hubo pago mixto) -->
                               <template v-if="movement.is_mixed_payment && movement.payment_breakdown.length > 1">
-                                <VChip size="x-small" color="info" variant="tonal" prepend-icon="ri-funds-box-line"
-                                  class="font-weight-bold">
-                                  Pago Mixto ({{ movement.accounts_count }} cuentas)
-                                </VChip>
-                                <span class="text-caption text-slate-600 font-weight-medium" style="font-size: 0.72rem;">
-                                  <span v-for="(leg, legIdx) in movement.payment_breakdown" :key="leg.movement_id || legIdx">
-                                    {{ leg.account_name }}: <strong class="font-mono text-slate-800">{{ formatCurrency(leg.amount) }}</strong>
-                                    <span v-if="legIdx < movement.payment_breakdown.length - 1" class="mx-1 text-slate-400">|</span>
-                                  </span>
+                                <span
+                                  v-for="(leg, legIdx) in movement.payment_breakdown"
+                                  :key="leg.movement_id || legIdx"
+                                  class="payment-method-chip d-inline-flex align-center gap-1"
+                                  :class="(leg.account_type === 'cash' || (leg.account_name || '').toLowerCase().includes('caja') || (leg.payment_method || '').toLowerCase().includes('efectivo')) ? 'method-badge-cash' : ((leg.account_name || '').toLowerCase().includes('pichincha') ? 'method-badge-pichincha' : ((leg.account_name || '').toLowerCase().includes('guayaquil') ? 'method-badge-guayaquil' : 'method-badge-transfer'))"
+                                >
+                                  <VIcon
+                                    :icon="(leg.account_type === 'cash' || (leg.account_name || '').toLowerCase().includes('caja') || (leg.payment_method || '').toLowerCase().includes('efectivo')) ? 'ri-bill-line' : 'ri-bank-line'"
+                                    size="12"
+                                  />
+                                  <span>{{ leg.account_name }}: <strong>{{ formatCurrency(leg.amount) }}</strong></span>
                                 </span>
                               </template>
                               <span v-else class="payment-method-chip d-inline-flex align-center gap-1"

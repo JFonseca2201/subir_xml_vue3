@@ -1174,11 +1174,32 @@ const isMixedPayment = movement => {
   )
 }
 
+const getBreakdownLegLabel = leg => {
+  if (!leg) return 'Cuenta'
+  if (leg.account_id && accounts.value.length > 0) {
+    const acc = accounts.value.find(a => String(a.id) === String(leg.account_id))
+    if (acc) {
+      const resolved = acc.bank_name || acc.name || acc.account_name
+      if (resolved) return cleanAccountName(resolved)
+    }
+  }
+
+  return cleanAccountName(leg.account_name || 'Cuenta')
+}
+
+const isCashLeg = leg => {
+  const accType = (leg?.account_type || '').toLowerCase()
+  const label = getBreakdownLegLabel(leg).toLowerCase()
+  const method = (leg?.payment_method || '').toLowerCase()
+
+  return accType === 'cash' || label.includes('caja') || label.includes('efectivo') || method.includes('efectivo') || method === 'cash'
+}
+
 const formatMixedBreakdownSummary = movement => {
   if (!isMixedPayment(movement)) return ''
 
   return movement.payment_breakdown
-    .map(leg => `${cleanAccountName(leg.account_name || 'Cuenta')}: ${formatCurrency(leg.amount)}`)
+    .map(leg => `${getBreakdownLegLabel(leg)}: ${formatCurrency(leg.amount)}`)
     .join(' | ')
 }
 
@@ -1509,13 +1530,13 @@ onActivated(() => {
                     @click="openMovementNoteDialog(movement)">
                     {{ formatMovementDescription(movement.description) }}
                   </div>
-                  <div v-if="isMixedPayment(movement)" class="mt-1.5">
-                    <VChip size="x-small" color="info" variant="tonal" prepend-icon="ri-funds-box-line"
-                      class="font-weight-bold mb-1">
-                      Pago Mixto ({{ movement.accounts_count || movement.payment_breakdown.length }} cuentas)
-                    </VChip>
-                    <div class="text-caption text-medium-emphasis" style="font-size: 0.72rem; line-height: 1.35;">
-                      {{ formatMixedBreakdownSummary(movement) }}
+                  <div v-if="isMixedPayment(movement)" class="d-flex flex-column gap-0.5 mt-1">
+                    <div v-for="(leg, legIdx) in movement.payment_breakdown" :key="leg.movement_id || legIdx"
+                      class="d-flex align-center gap-1 text-caption" style="line-height: 1.35;">
+                      <VIcon size="12" :color="isCashLeg(leg) ? 'success' : 'primary'"
+                        :icon="isCashLeg(leg) ? 'ri-money-dollar-circle-line' : 'ri-bank-line'" />
+                      <span class="font-weight-semibold text-high-emphasis">{{ getBreakdownLegLabel(leg) }}:</span>
+                      <span class="font-mono font-weight-bold text-slate-700">{{ formatCurrency(leg.amount) }}</span>
                     </div>
                   </div>
                   <div v-else class="d-flex align-center gap-1.5 flex-wrap mt-1">
@@ -1745,24 +1766,20 @@ onActivated(() => {
               </td>
 
               <!-- 6. Cuenta / Método -->
-              <td class="py-3" :style="isMixedPayment(movement) ? 'min-width: 230px; max-width: 290px;' : 'white-space: nowrap;'">
-                <div v-if="isMixedPayment(movement)" class="d-flex align-start gap-2">
-                  <VAvatar size="30" color="info" variant="tonal" rounded="lg" class="flex-shrink-0 mt-0.5">
-                    <VIcon size="16" icon="ri-funds-box-line" />
-                  </VAvatar>
-                  <div class="d-flex flex-column text-left min-w-0">
-                    <div class="d-flex align-center gap-1">
-                      <VChip size="x-small" color="info" variant="tonal" class="font-weight-bold px-2">
-                        Pago Mixto ({{ movement.accounts_count || movement.payment_breakdown.length }} cuentas)
-                      </VChip>
-                    </div>
-                    <div class="text-caption text-medium-emphasis mt-1" style="font-size: 0.71rem; line-height: 1.35; white-space: normal;">
-                      <span v-for="(leg, legIdx) in movement.payment_breakdown" :key="leg.movement_id || legIdx">
-                        <strong class="text-high-emphasis">{{ cleanAccountName(leg.account_name) }}:</strong>
-                        <span class="font-mono">{{ formatCurrency(leg.amount) }}</span>
-                        <span v-if="legIdx < movement.payment_breakdown.length - 1" class="mx-1 text-disabled">|</span>
-                      </span>
-                    </div>
+              <td class="py-3" style="white-space: nowrap;">
+                <div v-if="isMixedPayment(movement)" class="d-flex flex-column gap-1 text-left">
+                  <div v-for="(leg, legIdx) in movement.payment_breakdown" :key="leg.movement_id || legIdx"
+                    class="d-flex align-center gap-1.5">
+                    <VAvatar size="22" :color="isCashLeg(leg) ? 'success' : 'primary'" variant="tonal" rounded="md"
+                      class="flex-shrink-0">
+                      <VIcon size="13" :icon="isCashLeg(leg) ? 'ri-money-dollar-circle-line' : 'ri-bank-line'" />
+                    </VAvatar>
+                    <span class="text-caption font-weight-bold text-high-emphasis">
+                      {{ getBreakdownLegLabel(leg) }}:
+                    </span>
+                    <span class="text-caption font-mono font-weight-bold text-medium-emphasis">
+                      {{ formatCurrency(leg.amount) }}
+                    </span>
                   </div>
                 </div>
                 <div v-else class="d-flex align-center gap-2">
