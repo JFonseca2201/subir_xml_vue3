@@ -1166,6 +1166,22 @@ const downloadFirstAttachment = movement => {
   }
 }
 
+const isMixedPayment = movement => {
+  return Boolean(
+    movement?.is_mixed_payment &&
+    Array.isArray(movement?.payment_breakdown) &&
+    movement.payment_breakdown.length > 1,
+  )
+}
+
+const formatMixedBreakdownSummary = movement => {
+  if (!isMixedPayment(movement)) return ''
+
+  return movement.payment_breakdown
+    .map(leg => `${cleanAccountName(leg.account_name || 'Cuenta')}: ${formatCurrency(leg.amount)}`)
+    .join(' | ')
+}
+
 onMounted(() => {
   loadAccounts()
   loadMovements()
@@ -1493,7 +1509,16 @@ onActivated(() => {
                     @click="openMovementNoteDialog(movement)">
                     {{ formatMovementDescription(movement.description) }}
                   </div>
-                  <div class="d-flex align-center gap-1.5 flex-wrap mt-1">
+                  <div v-if="isMixedPayment(movement)" class="mt-1.5">
+                    <VChip size="x-small" color="info" variant="tonal" prepend-icon="ri-funds-box-line"
+                      class="font-weight-bold mb-1">
+                      Pago Mixto ({{ movement.accounts_count || movement.payment_breakdown.length }} cuentas)
+                    </VChip>
+                    <div class="text-caption text-medium-emphasis" style="font-size: 0.72rem; line-height: 1.35;">
+                      {{ formatMixedBreakdownSummary(movement) }}
+                    </div>
+                  </div>
+                  <div v-else class="d-flex align-center gap-1.5 flex-wrap mt-1">
                     <span class="text-caption font-weight-medium text-slate-700">
                       {{ getAccountName(movement) }}
                     </span>
@@ -1720,8 +1745,27 @@ onActivated(() => {
               </td>
 
               <!-- 6. Cuenta / Método -->
-              <td class="py-3" style="white-space: nowrap;">
-                <div class="d-flex align-center gap-2">
+              <td class="py-3" :style="isMixedPayment(movement) ? 'min-width: 230px; max-width: 290px;' : 'white-space: nowrap;'">
+                <div v-if="isMixedPayment(movement)" class="d-flex align-start gap-2">
+                  <VAvatar size="30" color="info" variant="tonal" rounded="lg" class="flex-shrink-0 mt-0.5">
+                    <VIcon size="16" icon="ri-funds-box-line" />
+                  </VAvatar>
+                  <div class="d-flex flex-column text-left min-w-0">
+                    <div class="d-flex align-center gap-1">
+                      <VChip size="x-small" color="info" variant="tonal" class="font-weight-bold px-2">
+                        Pago Mixto ({{ movement.accounts_count || movement.payment_breakdown.length }} cuentas)
+                      </VChip>
+                    </div>
+                    <div class="text-caption text-medium-emphasis mt-1" style="font-size: 0.71rem; line-height: 1.35; white-space: normal;">
+                      <span v-for="(leg, legIdx) in movement.payment_breakdown" :key="leg.movement_id || legIdx">
+                        <strong class="text-high-emphasis">{{ cleanAccountName(leg.account_name) }}:</strong>
+                        <span class="font-mono">{{ formatCurrency(leg.amount) }}</span>
+                        <span v-if="legIdx < movement.payment_breakdown.length - 1" class="mx-1 text-disabled">|</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div v-else class="d-flex align-center gap-2">
                   <VAvatar size="30"
                     :color="getPaymentMethod(movement, accounts) === 'EFECTIVO' ? 'success' : 'primary'" variant="tonal"
                     rounded="lg" class="flex-shrink-0">

@@ -399,6 +399,9 @@ const groupMovementsByDate = movements => {
       isAdvanceBalance: isAdvanceBalance,
       totalAdvancesAmount: totalAdvancesAmount,
       totalSaleAmount: totalSaleAmount,
+      is_mixed_payment: Boolean(m.is_mixed_payment && Array.isArray(m.payment_breakdown) && m.payment_breakdown.length > 1),
+      accounts_count: m.accounts_count || (Array.isArray(m.payment_breakdown) ? m.payment_breakdown.length : 1),
+      payment_breakdown: Array.isArray(m.payment_breakdown) ? m.payment_breakdown : [],
       methodInfo: methodInfo,
       workOrderNumber: workOrderNumber,
       workOrderId: workOrderId,
@@ -1262,8 +1265,20 @@ onUnmounted(() => {
                                 {{ movement.licensePlate.toUpperCase() }}
                               </span>
 
-                              <!-- Método de Pago / Banco Específico -->
-                              <span class="payment-method-chip d-inline-flex align-center gap-1"
+                              <!-- Método de Pago / Banco Específico (o Pago Mixto Consolidado) -->
+                              <template v-if="movement.is_mixed_payment && movement.payment_breakdown.length > 1">
+                                <VChip size="x-small" color="info" variant="tonal" prepend-icon="ri-funds-box-line"
+                                  class="font-weight-bold">
+                                  Pago Mixto ({{ movement.accounts_count }} cuentas)
+                                </VChip>
+                                <span class="text-caption text-slate-600 font-weight-medium" style="font-size: 0.72rem;">
+                                  <span v-for="(leg, legIdx) in movement.payment_breakdown" :key="leg.movement_id || legIdx">
+                                    {{ leg.account_name }}: <strong class="font-mono text-slate-800">{{ formatCurrency(leg.amount) }}</strong>
+                                    <span v-if="legIdx < movement.payment_breakdown.length - 1" class="mx-1 text-slate-400">|</span>
+                                  </span>
+                                </span>
+                              </template>
+                              <span v-else class="payment-method-chip d-inline-flex align-center gap-1"
                                 :class="movement.methodInfo.badgeClass">
                                 <VIcon :icon="movement.methodInfo.icon" size="12" />
                                 <span>{{ movement.methodInfo.label }}</span>

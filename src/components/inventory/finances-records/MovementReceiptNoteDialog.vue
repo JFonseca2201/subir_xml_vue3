@@ -309,10 +309,69 @@ const getCleanAccountName = (accObj, accId, fallbackStr) => {
   return fallbackStr
 }
 
+// Desglose de pago mixto (desde detailData o desde el movimiento consolidado recibido)
+const paymentBreakdown = computed(() => {
+  if (detailData.value && Array.isArray(detailData.value.payment_breakdown) && detailData.value.payment_breakdown.length > 0) {
+    return detailData.value.payment_breakdown
+  }
+  if (props.movement && Array.isArray(props.movement.payment_breakdown) && props.movement.payment_breakdown.length > 0) {
+    return props.movement.payment_breakdown
+  }
+
+  return []
+})
+
+const isMixedPayment = computed(() => {
+  if (detailData.value?.is_mixed_payment !== undefined) {
+    return Boolean(detailData.value.is_mixed_payment && paymentBreakdown.value.length > 1)
+  }
+
+  return Boolean(props.movement?.is_mixed_payment && paymentBreakdown.value.length > 1)
+})
+
+const accountsCount = computed(() => {
+  return detailData.value?.accounts_count
+    || props.movement?.accounts_count
+    || paymentBreakdown.value.length
+    || 1
+})
+
+const consolidatedAmount = computed(() => {
+  if (transferInfo.value?.amount) return transferInfo.value.amount
+  if (detailData.value?.movement?.amount !== undefined && detailData.value?.movement?.amount !== null) {
+    return detailData.value.movement.amount
+  }
+  if (isMixedPayment.value && paymentBreakdown.value.length > 0) {
+    return paymentBreakdown.value.reduce((acc, leg) => acc + Number(leg.amount || 0), 0)
+  }
+
+  return props.movement?.amount || 0
+})
+
+const openLegVoucher = leg => {
+  const legAtts = leg?.voucher?.attachments || []
+  if (legAtts.length === 0) return
+
+  // Buscar coincidencia en el arreglo de attachments del diálogo para abrir en el Lightbox
+  const firstId = legAtts[0]?.id
+  const idx = attachments.value.findIndex(a => String(a.id) === String(firstId))
+  if (idx >= 0) {
+    openLightbox(idx)
+  } else {
+    // Si no estaba aún en attachments, añadirlos y abrir
+    attachments.value = [...attachments.value, ...legAtts]
+    openLightbox(attachments.value.length - legAtts.length)
+  }
+}
+
 // Nombre de la cuenta origen / destino
 const accountInfo = computed(() => {
   if (!props.movement) return { from: 'N/A', to: 'N/A', single: 'N/A' }
   const m = props.movement
+
+  if (isMixedPayment.value) {
+    return { single: `Pago Mixto (${accountsCount.value} cuentas)` }
+  }
 
   let meta = m.metadata
   if (typeof meta === 'string') {
@@ -344,6 +403,7 @@ const accountInfo = computed(() => {
 // Método de pago
 const paymentMethod = computed(() => {
   if (!props.movement) return '-'
+  if (isMixedPayment.value) return `Pago Mixto (${accountsCount.value} cuentas)`
   const m = props.movement
 
   if (m.payment_method) return m.payment_method
@@ -724,7 +784,7 @@ watch(
                 <div class="note-hero-amount font-mono font-weight-black"
                   :class="movementType === 'income' ? 'text-success' : (movementType === 'expense' ? 'text-error' : 'text-primary')">
                   {{ movementType === 'income' ? '+' : (movementType === 'expense' ? '-' : '') }}{{
-                    formatCurrency(transferInfo?.amount || props.movement?.amount) }}
+                    formatCurrency(consolidatedAmount) }}
                 </div>
               </div>
 
@@ -888,6 +948,100 @@ watch(
                 </div>
               </VCol>
             </VRow>
+          </div>
+        </VCard>
+
+        <!-- 1.5. SUBTABLA DE DESGLOSE POR CUENTA (Solo en Pagos Mixtos) -->
+        <VCard
+          v-if="isMixedPayment && paymentBreakdown.length > 1"
+          variant="flat"
+          class="rounded-xl border pa-4 mb-5 bg-surface"
+          style="border-color: rgba(var(--v-theme-info), 0.28) !important;"
+        >
+          <div class="d-flex align-center justify-space-between flex-wrap gap-2 mb-3">
+            <div class="d-flex align-center gap-2">
+              <VAvatar size="32" color="info" variant="tonal" rounded="lg">
+                <VIcon icon="ri-funds-box-line" size="18" />
+              </VAvatar>
+              <div>
+                <h4 class="text-subtitle-2 font-weight-bold text-high-emphasis mb-0">
+                  Desglose de Pago por Cuenta
+                </h4>
+                <span class="text-caption text-medium-emphasis">
+                  Distribución contable de esta operación en {{ accountsCount }} cuentas
+                </span>
+              </div>
+            </div>
+            <VChip size="small" color="info" variant="tonal" class="font-weight-bold">
+              Pago Mixto ({{ accountsCount }} cuentas)
+            </VChip>
+          </div>
+
+          <div class="border rounded-lg overflow-hidden">
+            <VTable density="compact" class="movement-items-table">
+              <thead>
+                <tr>
+                  <th class="text-left font-weight-bold text-uppercase">Cuenta</th>
+                  <th class="text-left font-weight-bold text-uppercase">Método de Pago</th>
+                  <th class="text-center font-weight-bold text-uppercase">Comprobante</th>
+                  <th class="text-right font-weight-bold text-uppercase">Monto</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(leg, legIdx) in paymentBreakdown" :key="leg.movement_id || legIdx" class="item-row">
+                  <td class="py-2.5">
+                    <div class="d-flex align-center gap-2">
+                      <VAvatar
+                        size="26"
+                        :color="leg.account_type === 'cash' ? 'success' : 'primary'"
+                        variant="tonal"
+                        rounded="md"
+                      >
+                        <VIcon
+                          :icon="leg.account_type === 'cash' ? 'ri-money-dollar-circle-line' : 'ri-bank-line'"
+                          size="14"
+                        />
+                      </VAvatar>
+                      <span class="text-body-2 font-weight-bold text-high-emphasis">
+                        {{ leg.account_name }}
+                      </span>
+                    </div>
+                  </td>
+                  <td class="py-2.5">
+                    <VChip size="x-small" color="secondary" variant="tonal" class="font-weight-semibold text-uppercase">
+                      {{ leg.payment_method || '-' }}
+                    </VChip>
+                  </td>
+                  <td class="py-2.5 text-center">
+                    <VBtn
+                      v-if="leg.voucher && leg.voucher.count > 0"
+                      size="x-small"
+                      color="primary"
+                      variant="tonal"
+                      prepend-icon="ri-attachment-2"
+                      class="font-weight-semibold"
+                      @click="openLegVoucher(leg)"
+                    >
+                      {{ leg.voucher.count }} {{ leg.voucher.count === 1 ? 'adjunto' : 'adjuntos' }}
+                    </VBtn>
+                    <span v-else class="text-caption text-disabled">Sin adjunto</span>
+                  </td>
+                  <td class="py-2.5 text-right font-mono font-weight-bold text-success">
+                    +{{ formatCurrency(leg.amount) }}
+                  </td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr class="bg-grey-lighten-5">
+                  <td colspan="3" class="py-2.5 text-right text-caption font-weight-bold text-uppercase text-medium-emphasis">
+                    Total Consolidado
+                  </td>
+                  <td class="py-2.5 text-right font-mono text-subtitle-2 font-weight-black text-success">
+                    +{{ formatCurrency(consolidatedAmount) }}
+                  </td>
+                </tr>
+              </tfoot>
+            </VTable>
           </div>
         </VCard>
 
