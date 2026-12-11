@@ -7,12 +7,13 @@ const isDrawerOpen = ref(false)
 const isLoading = ref(false)
 const isActionLoading = ref(false)
 const currentActionReminderId = ref(null)
-const activeTab = ref('today') // 'today' | 'upcoming' | 'overdue'
+const activeTab = ref('today') // 'today' | 'upcoming' | 'overdue' | 'sent'
 
 const reminders = ref({
   today: [],
   upcoming: [],
   overdue: [],
+  sent: [],
 })
 
 const counts = ref({
@@ -20,6 +21,9 @@ const counts = ref({
   pending_today: 0,
   upcoming: 0,
   overdue: 0,
+  sent: 0,
+  sent_email: 0,
+  sent_whatsapp: 0,
   badge_total: 0,
 })
 
@@ -40,6 +44,7 @@ export function useMaintenanceReminders() {
           today: res.data.today || [],
           upcoming: res.data.upcoming || [],
           overdue: res.data.overdue || [],
+          sent: res.data.sent || [],
         }
 
         counts.value = {
@@ -47,6 +52,9 @@ export function useMaintenanceReminders() {
           pending_today: res.counts?.pending_today || 0,
           upcoming: res.counts?.upcoming || 0,
           overdue: res.counts?.overdue || 0,
+          sent: res.counts?.sent || 0,
+          sent_email: res.counts?.sent_email || 0,
+          sent_whatsapp: res.counts?.sent_whatsapp || 0,
           badge_total: res.counts?.badge_total || 0,
         }
 
@@ -95,12 +103,18 @@ export function useMaintenanceReminders() {
       })
 
       if (res?.success) {
-        reminder.status = 'notified'
-        reminder.notified_at = new Date().toISOString()
-        reminder.notification_channel = channel
+        if (res.data) {
+          reminder.status = res.data.status || 'notified'
+          reminder.notified_at = res.data.notified_at || new Date().toISOString()
+          reminder.notification_channel = res.data.notification_channel || channel
+        } else {
+          reminder.status = 'notified'
+          reminder.notified_at = new Date().toISOString()
+          reminder.notification_channel = channel
+        }
 
-        showNotification('Recordatorio marcado como notificado', 'success')
-        fetchDrawerReminders(true)
+        showNotification('Notificación registrada y movida a la bandeja de Enviados', 'success')
+        await fetchDrawerReminders(true)
       }
     } catch (err) {
       console.error('Error al registrar notificación:', err)
@@ -152,15 +166,21 @@ export function useMaintenanceReminders() {
       })
 
       if (res?.success) {
-        reminder.status = 'notified'
-        reminder.notified_at = new Date().toISOString()
-        reminder.notification_channel = 'email'
+        if (res.data) {
+          reminder.status = res.data.status || 'notified'
+          reminder.notified_at = res.data.notified_at || new Date().toISOString()
+          reminder.notification_channel = res.data.notification_channel || 'email'
+        } else {
+          reminder.status = 'notified'
+          reminder.notified_at = new Date().toISOString()
+          reminder.notification_channel = 'email'
+        }
         if (reminder.client) {
           reminder.client.email = targetEmail
         }
 
-        showNotification(`Correo enviado exitosamente a ${targetEmail}`, 'success')
-        fetchDrawerReminders(true)
+        showNotification(`Correo enviado a ${targetEmail} y movido a Enviados`, 'success')
+        await fetchDrawerReminders(true)
         return true
       }
       return false

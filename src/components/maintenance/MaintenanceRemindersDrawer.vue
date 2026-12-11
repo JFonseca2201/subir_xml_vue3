@@ -58,6 +58,40 @@ const emailForm = ref({
   message: '',
 })
 
+// Filtros para la bandeja de Enviados
+const sentChannelFilter = ref('all') // 'all' | 'email' | 'whatsapp'
+const sentSearchQuery = ref('')
+
+// Diálogo de confirmación para evitar reenvío accidental por WhatsApp
+const isResendWhatsAppDialogVisible = ref(false)
+const resendWhatsAppTarget = ref(null)
+
+const handleWhatsAppClick = (item) => {
+  if (!item) return
+  if (item.status === 'notified' && (item.notification_channel === 'whatsapp' || item.notification_channel === 'both')) {
+    resendWhatsAppTarget.value = item
+    isResendWhatsAppDialogVisible.value = true
+    return
+  }
+  openWhatsApp(item)
+}
+
+const confirmResendWhatsApp = async () => {
+  const target = resendWhatsAppTarget.value
+  isResendWhatsAppDialogVisible.value = false
+  resendWhatsAppTarget.value = null
+  if (target) {
+    await openWhatsApp(target)
+  }
+}
+
+const getChannelLabel = (channel) => {
+  if (channel === 'both') return 'WhatsApp y Email'
+  if (channel === 'email') return 'Email'
+  if (channel === 'whatsapp') return 'WhatsApp'
+  return channel || 'canal directo'
+}
+
 const getWhatsAppTooltip = (item) => {
   if (item?.has_cellphone) {
     return `Enviar WhatsApp al celular (${item.whatsapp_phone || item.client?.phone}) y marcar notificado`
@@ -117,18 +151,64 @@ const currentList = computed(() => {
   if (activeTab.value === 'today') return reminders.value.today
   if (activeTab.value === 'upcoming') return reminders.value.upcoming
   if (activeTab.value === 'overdue') return reminders.value.overdue
+  if (activeTab.value === 'sent') {
+    let list = reminders.value.sent || []
+    if (sentChannelFilter.value === 'email') {
+      list = list.filter(item => item.notification_channel === 'email' || item.notification_channel === 'both')
+    } else if (sentChannelFilter.value === 'whatsapp') {
+      list = list.filter(item => item.notification_channel === 'whatsapp' || item.notification_channel === 'both')
+    }
+    const q = (sentSearchQuery.value || '').trim().toLowerCase()
+    if (q) {
+      list = list.filter(item => {
+        const name = (item.client?.full_name || '').toLowerCase()
+        const email = (item.client?.email || '').toLowerCase()
+        const plate = (item.vehicle?.license_plate || '').toLowerCase()
+        const cat = (item.service_category || '').toLowerCase()
+        return name.includes(q) || email.includes(q) || plate.includes(q) || cat.includes(q)
+      })
+    }
+    return list
+  }
   return []
 })
 
-// Formateador de fechas
+// Formateador de fechas (solo fecha YYYY-MM-DD -> DD/MM/YYYY)
 const formatDate = (dateStr) => {
   if (!dateStr) return '—'
   try {
-    const parts = dateStr.split('-')
+    const onlyDate = String(dateStr).split(' ')[0].split('T')[0]
+    const parts = onlyDate.split('-')
     if (parts.length === 3) {
       return `${parts[2]}/${parts[1]}/${parts[0]}`
     }
     return new Date(dateStr).toLocaleDateString('es-EC')
+  } catch {
+    return dateStr
+  }
+}
+
+// Formateador de fecha y hora (YYYY-MM-DD HH:mm -> DD/MM/YYYY HH:mm)
+const formatDateTime = (dateStr) => {
+  if (!dateStr) return '—'
+  try {
+    const clean = String(dateStr).trim()
+    const match = clean.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}:\d{2}))?/)
+    if (match) {
+      const [, y, m, d, time] = match
+      return time ? `${d}/${m}/${y} a las ${time}` : `${d}/${m}/${y}`
+    }
+    const dt = new Date(clean)
+    if (!isNaN(dt.getTime())) {
+      return dt.toLocaleString('es-EC', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    }
+    return clean
   } catch {
     return dateStr
   }
@@ -147,8 +227,8 @@ const getRelativeDaysText = (item) => {
 
 <template>
   <template v-if="!isLoginOrAuthPage">
-    <VNavigationDrawer v-model="isDrawerOpen" location="end" temporary width="440"
-      class="maintenance-drawer elevation-12" style="z-index: 2500;">
+    <VNavigationDrawer v-model="isDrawerOpen" location="end" temporary width="480"
+      class="maintenance-drawer elevation-12" style="z-index: 2500; max-width: 100vw;">
       <!-- CABECERA DEL DRAWER (Color según el tema del sistema) -->
       <div class="drawer-header-themed d-flex align-center justify-space-between">
         <div class="d-flex align-center gap-3">
@@ -185,7 +265,7 @@ const getRelativeDaysText = (item) => {
       <!-- PESTAÑAS (Sobrias con línea simple) -->
       <VTabs v-model="activeTab" grow class="drawer-tabs-clean">
         <VTab value="today" class="drawer-tab-item">
-          <VIcon icon="ri-calendar-line" size="17" class="me-1.5" />
+          <VIcon icon="ri-calendar-line" size="15" class="me-1" />
           <span class="tab-label-text">Hoy</span>
           <span class="drawer-tab-badge">
             {{ counts.today }}
@@ -193,7 +273,7 @@ const getRelativeDaysText = (item) => {
         </VTab>
 
         <VTab value="upcoming" class="drawer-tab-item">
-          <VIcon icon="ri-time-line" size="17" class="me-1.5" />
+          <VIcon icon="ri-time-line" size="15" class="me-1" />
           <span class="tab-label-text">Próximos</span>
           <span class="drawer-tab-badge">
             {{ counts.upcoming }}
@@ -201,16 +281,70 @@ const getRelativeDaysText = (item) => {
         </VTab>
 
         <VTab value="overdue" class="drawer-tab-item">
-          <VIcon icon="ri-error-warning-line" size="17" class="me-1.5" />
+          <VIcon icon="ri-error-warning-line" size="15" class="me-1" />
           <span class="tab-label-text">Vencidos</span>
           <span class="drawer-tab-badge" :class="{ 'badge-danger': counts.overdue > 0 }">
             {{ counts.overdue }}
           </span>
         </VTab>
+
+        <VTab value="sent" class="drawer-tab-item">
+          <VIcon icon="ri-mail-check-line" size="15" class="me-1" />
+          <span class="tab-label-text">Enviados</span>
+          <span class="drawer-tab-badge" :class="{ 'badge-success': counts.sent > 0 }">
+            {{ counts.sent }}
+          </span>
+        </VTab>
       </VTabs>
 
+      <!-- FILTRO RÁPIDO SOLO EN LA BANDEJA DE ENVIADOS -->
+      <div v-if="activeTab === 'sent'" class="px-3 pt-2.5 pb-2 border-b bg-surface">
+        <div class="d-flex align-center gap-1.5 mb-2 flex-wrap">
+          <VChip
+            size="small"
+            :color="sentChannelFilter === 'all' ? 'primary' : 'default'"
+            :variant="sentChannelFilter === 'all' ? 'flat' : 'tonal'"
+            class="cursor-pointer font-weight-semibold"
+            @click="sentChannelFilter = 'all'"
+          >
+            Todos ({{ counts.sent }})
+          </VChip>
+          <VChip
+            size="small"
+            :color="sentChannelFilter === 'email' ? 'primary' : 'default'"
+            :variant="sentChannelFilter === 'email' ? 'flat' : 'tonal'"
+            prepend-icon="ri-mail-check-line"
+            class="cursor-pointer font-weight-semibold"
+            @click="sentChannelFilter = 'email'"
+          >
+            Emails ({{ counts.sent_email }})
+          </VChip>
+          <VChip
+            size="small"
+            :color="sentChannelFilter === 'whatsapp' ? 'success' : 'default'"
+            :variant="sentChannelFilter === 'whatsapp' ? 'flat' : 'tonal'"
+            prepend-icon="ri-whatsapp-line"
+            class="cursor-pointer font-weight-semibold"
+            @click="sentChannelFilter = 'whatsapp'"
+          >
+            WhatsApp ({{ counts.sent_whatsapp }})
+          </VChip>
+        </div>
+        <VTextField
+          v-model="sentSearchQuery"
+          density="compact"
+          variant="outlined"
+          placeholder="Buscar por cliente, placa o correo..."
+          prepend-inner-icon="ri-search-line"
+          clearable
+          hide-details
+          class="sent-search-field"
+        />
+      </div>
+
       <!-- CUERPO / LISTADO DE TARJETAS -->
-      <div class="drawer-body pa-3 overflow-y-auto" style="height: calc(100vh - 120px);">
+      <div class="drawer-body pa-3 overflow-y-auto"
+        :style="{ height: activeTab === 'sent' ? 'calc(100vh - 208px)' : 'calc(100vh - 120px)' }">
         <!-- Loading Skeletons -->
         <div v-if="isLoading" class="d-flex flex-column gap-3">
           <VCard v-for="n in 3" :key="n" elevation="0" class="border pa-3 rounded-lg"
@@ -234,23 +368,40 @@ const getRelativeDaysText = (item) => {
           class="empty-state-clean d-flex flex-column align-center justify-center text-center py-12 px-6">
           <div class="empty-icon-circle">
             <VIcon
-              :icon="activeTab === 'overdue' ? 'ri-shield-check-line' : (activeTab === 'today' ? 'ri-checkbox-circle-line' : 'ri-calendar-line')"
+              :icon="activeTab === 'sent' ? 'ri-mail-send-line' : (activeTab === 'overdue' ? 'ri-shield-check-line' : (activeTab === 'today' ? 'ri-checkbox-circle-line' : 'ri-calendar-line'))"
               size="32" />
           </div>
 
           <h4 class="empty-clean-title">
-            {{ activeTab === 'overdue' ? 'Sin recordatorios vencidos' : (activeTab === 'today' ? 'Todo al día por hoy' :
-              'Sin recordatorios próximos') }}
+            {{ activeTab === 'sent'
+              ? 'Sin envíos registrados en este filtro'
+              : (activeTab === 'overdue'
+                ? 'Sin recordatorios vencidos'
+                : (activeTab === 'today' ? 'Todo al día por hoy' : 'Sin recordatorios próximos')) }}
           </h4>
 
           <p class="empty-clean-desc">
-            {{ activeTab === 'overdue' ? 'Todos los ciclos de 10.000 KM han sido atendidos oportunamente.'
-              : (activeTab === 'today'
-                ? 'No hay vehículos programados para el día de hoy.'
-                : 'No hay vehículos con ciclos por vencer en los próximos 7 días.') }}
+            {{ activeTab === 'sent'
+              ? 'Cuando envíes un recordatorio por Email o WhatsApp aparecerá archivado en esta bandeja para evitar envíos duplicados.'
+              : (activeTab === 'overdue'
+                ? 'Todos los ciclos de 10.000 KM han sido atendidos oportunamente.'
+                : (activeTab === 'today'
+                  ? 'No hay vehículos pendientes por notificar para hoy. Los ya enviados están en la pestaña Enviados.'
+                  : 'No hay vehículos pendientes en los próximos 7 días.')) }}
           </p>
 
-          <VChip size="small" variant="tonal" color="success" prepend-icon="ri-check-line" class="font-weight-medium">
+          <VBtn
+            v-if="activeTab !== 'sent' && counts.sent > 0"
+            size="small"
+            variant="tonal"
+            color="success"
+            prepend-icon="ri-mail-check-line"
+            class="font-weight-medium"
+            @click="activeTab = 'sent'"
+          >
+            Ver {{ counts.sent }} enviado(s)
+          </VBtn>
+          <VChip v-else size="small" variant="tonal" color="success" prepend-icon="ri-check-line" class="font-weight-medium">
             Al día
           </VChip>
         </div>
@@ -371,21 +522,54 @@ const getRelativeDaysText = (item) => {
 
                 <!-- Info si ya fue notificado -->
                 <div v-if="item.notified_at"
-                  class="mt-1 pt-1 border-t text-caption text-success d-flex align-center gap-1"
-                  style="font-size: 0.68rem;">
-                  <VIcon icon="ri-checkbox-circle-fill" size="11" />
-                  <span>Notificado el {{ formatDate(item.notified_at) }}
-                    vía {{ item.notification_channel || 'canal directo' }}</span>
+                  class="mt-1.5 pt-1.5 border-t text-caption text-success d-flex flex-column gap-1"
+                  style="font-size: 0.70rem;">
+                  <div class="d-flex align-center justify-space-between gap-1 flex-wrap">
+                    <span class="d-flex align-center gap-1 font-weight-semibold">
+                      <VIcon icon="ri-checkbox-circle-fill" size="12" />
+                      Enviado el {{ formatDateTime(item.notified_at) }}
+                    </span>
+                    <div class="d-flex align-center gap-1">
+                      <VChip
+                        v-if="item.notification_channel === 'email' || item.notification_channel === 'both'"
+                        size="x-small"
+                        color="primary"
+                        variant="tonal"
+                        prepend-icon="ri-mail-check-line"
+                        class="font-weight-bold px-1.5"
+                        style="font-size: 0.62rem; height: 18px;"
+                      >
+                        Email
+                      </VChip>
+                      <VChip
+                        v-if="item.notification_channel === 'whatsapp' || item.notification_channel === 'both'"
+                        size="x-small"
+                        color="success"
+                        variant="tonal"
+                        prepend-icon="ri-whatsapp-line"
+                        class="font-weight-bold px-1.5"
+                        style="font-size: 0.62rem; height: 18px;"
+                      >
+                        WhatsApp
+                      </VChip>
+                    </div>
+                  </div>
+                  <div v-if="item.client?.email && (item.notification_channel === 'email' || item.notification_channel === 'both')"
+                    class="d-flex align-center gap-1 text-medium-emphasis text-truncate"
+                    style="font-size: 0.68rem;">
+                    <VIcon icon="ri-mail-line" size="11" />
+                    <span class="text-truncate">{{ item.client.email }}</span>
+                  </div>
                 </div>
               </div>
 
-              <!-- BOTONES DE ACCIÓN RÁPIDA (WhatsApp + Email) -->
-              <div class="d-flex align-center gap-2">
+              <!-- BOTONES DE ACCIÓN: PENDIENTES vs BANDEJA DE ENVIADOS -->
+              <div v-if="item.status !== 'notified'" class="d-flex align-center gap-2">
                 <!-- Botón 1: WhatsApp -->
                 <VBtn size="small" variant="flat" :color="item.has_cellphone ? 'success' : 'secondary'"
                   class="flex-grow-1 text-caption font-weight-bold" prepend-icon="ri-whatsapp-line"
                   :disabled="!item.has_cellphone || (isActionLoading && currentActionReminderId === item.id)"
-                  :title="getWhatsAppTooltip(item)" @click="openWhatsApp(item)">
+                  :title="getWhatsAppTooltip(item)" @click="handleWhatsAppClick(item)">
                   WhatsApp
                 </VBtn>
 
@@ -396,6 +580,35 @@ const getRelativeDaysText = (item) => {
                   :title="item.has_email ? `Enviar correo a ${item.client?.email}` : 'Enviar correo ingresando destinatario'"
                   @click="openEmailModal(item)">
                   Email
+                </VBtn>
+              </div>
+
+              <!-- Acciones sobrias en bandeja de Enviados (evita reenvíos accidentales) -->
+              <div v-else class="d-flex align-center gap-2">
+                <VBtn
+                  size="x-small"
+                  :variant="item.notification_channel === 'email' ? 'tonal' : 'outlined'"
+                  :color="item.notification_channel === 'email' && item.has_cellphone ? 'success' : 'secondary'"
+                  class="flex-grow-1 text-caption font-weight-semibold"
+                  prepend-icon="ri-whatsapp-line"
+                  :disabled="!item.has_cellphone || (isActionLoading && currentActionReminderId === item.id)"
+                  :title="getWhatsAppTooltip(item)"
+                  @click="handleWhatsAppClick(item)"
+                >
+                  {{ item.notification_channel === 'email' ? 'También WhatsApp' : 'Reenviar WhatsApp' }}
+                </VBtn>
+
+                <VBtn
+                  size="x-small"
+                  :variant="item.notification_channel === 'whatsapp' ? 'tonal' : 'outlined'"
+                  :color="item.notification_channel === 'whatsapp' ? 'primary' : 'secondary'"
+                  class="flex-grow-1 text-caption font-weight-semibold"
+                  prepend-icon="ri-mail-send-line"
+                  :disabled="isActionLoading && currentActionReminderId === item.id"
+                  :loading="isActionLoading && currentActionReminderId === item.id"
+                  @click="openEmailModal(item)"
+                >
+                  {{ item.notification_channel === 'whatsapp' ? 'También Email' : 'Reenviar Email' }}
                 </VBtn>
               </div>
             </div>
@@ -454,6 +667,25 @@ const getRelativeDaysText = (item) => {
         </div>
 
         <VCardText class="pa-5 overflow-y-auto" style="max-height: calc(85vh - 120px);">
+          <!-- Aviso de protección si el cliente ya fue notificado previamente -->
+          <VAlert
+            v-if="emailTargetReminder?.status === 'notified'"
+            type="warning"
+            variant="tonal"
+            density="compact"
+            rounded="lg"
+            class="mb-4"
+            icon="ri-alert-line"
+          >
+            <div class="text-caption font-weight-semibold">
+              Este cliente ya fue notificado el {{ formatDateTime(emailTargetReminder.notified_at) }}
+              vía {{ getChannelLabel(emailTargetReminder.notification_channel) }}.
+            </div>
+            <div class="text-caption">
+              Confirma si deseas enviar nuevamente este correo para evitar molestar al cliente.
+            </div>
+          </VAlert>
+
           <!-- Ficha Resumen con Íconos (Vehículo, Placa, Cliente, Servicio) -->
           <div class="email-vehicle-card pa-3.5 rounded-xl border mb-4">
             <div class="d-flex align-center justify-space-between flex-wrap gap-2 mb-2.5">
@@ -633,7 +865,37 @@ const getRelativeDaysText = (item) => {
             class="rounded-lg px-5 font-weight-bold" :loading="isActionLoading"
             :disabled="!emailForm.email || !emailForm.subject || !emailForm.message || isActionLoading"
             @click="confirmAndSendEmail">
-            Enviar Correo
+            {{ emailTargetReminder?.status === 'notified' ? 'Sí, Reenviar Correo' : 'Enviar Correo' }}
+          </VBtn>
+        </VCardActions>
+      </VCard>
+    </VDialog>
+
+    <!-- DIÁLOGO DE CONFIRMACIÓN PARA REENVIAR WHATSAPP (ANTI-SPAM) -->
+    <VDialog v-model="isResendWhatsAppDialogVisible" max-width="430">
+      <VCard class="rounded-xl overflow-hidden elevation-12">
+        <VCardTitle class="pa-4 bg-warning text-white d-flex align-center gap-2">
+          <VIcon icon="ri-alert-line" size="22" color="white" />
+          <span class="text-subtitle-1 font-weight-bold">Recordatorio ya enviado</span>
+        </VCardTitle>
+        <VCardText class="pa-4 text-body-2">
+          <p class="mb-2">
+            A <strong>{{ resendWhatsAppTarget?.client?.full_name || 'este cliente' }}</strong>
+            (Placa <strong class="font-mono">{{ resendWhatsAppTarget?.vehicle?.license_plate || 'S/P' }}</strong>)
+            ya se le envió un recordatorio por WhatsApp el
+            <strong>{{ formatDateTime(resendWhatsAppTarget?.notified_at) }}</strong>.
+          </p>
+          <p class="text-caption text-medium-emphasis mb-0">
+            ¿Deseas volver a abrir WhatsApp para enviarle otro mensaje?
+          </p>
+        </VCardText>
+        <VDivider />
+        <VCardActions class="pa-3 d-flex justify-end gap-2">
+          <VBtn variant="outlined" color="secondary" size="small" @click="isResendWhatsAppDialogVisible = false">
+            Cancelar
+          </VBtn>
+          <VBtn variant="flat" color="success" size="small" prepend-icon="ri-whatsapp-line" @click="confirmResendWhatsApp">
+            Sí, Reenviar WhatsApp
           </VBtn>
         </VCardActions>
       </VCard>

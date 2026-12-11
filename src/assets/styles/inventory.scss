@@ -12593,10 +12593,10 @@ td .d-flex .v-btn.v-btn--variant-tonal.v-btn--icon:not(.btn-attach-comprobante),
     .drawer-tab-item {
       text-transform: none !important;
       letter-spacing: 0 !important;
-      font-size: 0.82rem !important;
+      font-size: 0.76rem !important;
       font-weight: 600 !important;
       color: rgba(var(--v-theme-on-surface), 0.65) !important;
-      padding: 0 12px !important;
+      padding: 0 6px !important;
       min-width: 0 !important;
       position: relative;
       margin-bottom: -1px;
@@ -12621,20 +12621,25 @@ td .d-flex .v-btn.v-btn--variant-tonal.v-btn--icon:not(.btn-attach-comprobante),
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-width: 20px;
-        height: 20px;
-        padding: 0 6px;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
         border-radius: 10px;
-        font-size: 0.7rem;
+        font-size: 0.68rem;
         font-weight: 700;
         line-height: 1;
         background: rgba(var(--v-theme-on-surface), 0.08);
         color: rgba(var(--v-theme-on-surface), 0.70);
-        margin-left: 6px;
+        margin-left: 4px;
 
         &.badge-danger {
           background: #ef4444 !important;
           color: #ffffff !important;
+        }
+
+        &.badge-success {
+          background: rgba(16, 185, 129, 0.14) !important;
+          color: #059669 !important;
         }
       }
     }
