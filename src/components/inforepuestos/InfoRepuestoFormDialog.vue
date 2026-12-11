@@ -50,6 +50,44 @@ const { showNotification } = useGlobalToast()
 
 const isSaving = ref(false)
 
+// Sugerencias rápidas del diccionario de equivalencias al escribir Marca/Modelo
+const equivalenceSuggestions = ref([])
+const loadingSuggestions = ref(false)
+const showAllSuggestions = ref(false)
+let suggestionTimer = null
+
+const getFitTypeColor = fitType => {
+  const f = (fitType || '').toLowerCase()
+  if (f.includes('directo')) return 'success'
+  if (f.includes('adaptación') || f.includes('adaptacion')) return 'warning'
+  if (f.includes('plataforma')) return 'info'
+
+  return 'secondary'
+}
+
+const fetchEquivalenceSuggestions = async () => {
+  const brand = (form.value.brand || '').toString().trim()
+  const model = (form.value.model || '').toString().trim()
+
+  if (model.length < 2) {
+    equivalenceSuggestions.value = []
+    return
+  }
+
+  loadingSuggestions.value = true
+  try {
+    const resp = await $api('vehicle-equivalences/suggestions', {
+      params: { brand, model, limit: 6 },
+    })
+    equivalenceSuggestions.value = resp?.data || []
+  } catch (err) {
+    console.warn('Error al consultar sugerencias de equivalencias:', err)
+    equivalenceSuggestions.value = []
+  } finally {
+    loadingSuggestions.value = false
+  }
+}
+
 const form = ref({
   brand: '',
   model: '',
@@ -113,6 +151,8 @@ watch(
   val => {
     if (val) {
       loadCategories()
+      equivalenceSuggestions.value = []
+      showAllSuggestions.value = false
       if (props.requestSelected) {
         form.value = { 
           ...props.requestSelected,
@@ -126,10 +166,26 @@ watch(
             },
           ],
         }
+        fetchEquivalenceSuggestions()
       } else {
         resetForm()
       }
+    } else {
+      clearTimeout(suggestionTimer)
+      equivalenceSuggestions.value = []
     }
+  },
+)
+
+// Detectar equivalencias mientras se escribe Marca / Modelo
+watch(
+  [() => form.value.brand, () => form.value.model],
+  () => {
+    if (!props.isDialogVisible) return
+    clearTimeout(suggestionTimer)
+    suggestionTimer = setTimeout(() => {
+      fetchEquivalenceSuggestions()
+    }, 350)
   },
 )
 
@@ -346,6 +402,76 @@ const save = async () => {
                     />
                   </VCol>
                 </VRow>
+
+                <!-- Alerta rápida de equivalencias registradas en el diccionario -->
+                <VExpandTransition>
+                  <div
+                    v-if="loadingSuggestions || equivalenceSuggestions.length > 0"
+                    class="mt-3"
+                  >
+                    <VAlert
+                      type="info"
+                      variant="tonal"
+                      density="compact"
+                      class="rounded-lg"
+                    >
+                      <template #prepend>
+                        <VIcon icon="ri-exchange-line" size="20" />
+                      </template>
+
+                      <div class="d-flex align-center justify-space-between flex-wrap gap-2 mb-1">
+                        <span class="text-caption font-weight-bold text-uppercase">
+                          {{
+                            loadingSuggestions
+                              ? 'Buscando equivalencias en el diccionario...'
+                              : `Equivalencias detectadas en el diccionario (${equivalenceSuggestions.length})`
+                          }}
+                        </span>
+                        <VBtn
+                          v-if="!loadingSuggestions && equivalenceSuggestions.length > 2"
+                          size="x-small"
+                          variant="text"
+                          color="info"
+                          @click="showAllSuggestions = !showAllSuggestions"
+                        >
+                          {{ showAllSuggestions ? 'Ver menos' : `Ver todas (${equivalenceSuggestions.length})` }}
+                        </VBtn>
+                      </div>
+
+                      <div
+                        v-if="!loadingSuggestions && equivalenceSuggestions.length > 0"
+                        class="d-flex flex-column gap-2 mt-1"
+                      >
+                        <div
+                          v-for="eq in (showAllSuggestions ? equivalenceSuggestions : equivalenceSuggestions.slice(0, 2))"
+                          :key="'form-eq-' + eq.id"
+                          class="pa-2 rounded bg-surface border text-caption"
+                        >
+                          <div class="d-flex align-center justify-space-between flex-wrap gap-1 mb-0.5">
+                            <span class="font-weight-bold text-high-emphasis">
+                              {{ eq.source_model }} ↔ {{ eq.compatible_model }}
+                            </span>
+                            <VChip
+                              size="x-small"
+                              :color="getFitTypeColor(eq.fit_type)"
+                              variant="tonal"
+                              class="font-weight-bold"
+                            >
+                              {{ eq.fit_type }}
+                            </VChip>
+                          </div>
+                          <div class="d-flex flex-wrap gap-2 text-medium-emphasis">
+                            <span v-if="eq.position"><strong>Posición:</strong> {{ eq.position }}</span>
+                            <span v-if="eq.reference_codes" class="font-family-mono"><strong>Ref:</strong> {{ eq.reference_codes }}</span>
+                          </div>
+                          <div v-if="eq.technical_detail" class="text-medium-emphasis mt-0.5">
+                            {{ eq.technical_detail }}
+                          </div>
+                        </div>
+                      </div>
+                    </VAlert>
+                  </div>
+                </VExpandTransition>
               </div>
             </VCol>
 

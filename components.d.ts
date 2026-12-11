@@ -153,6 +153,7 @@ declare module 'vue' {
     VehicleAddDialog: typeof import('./src/components/inventory/vehicles/VehicleAddDialog.vue')['default']
     VehicleDeleteDialog: typeof import('./src/components/inventory/vehicles/VehicleDeleteDialog.vue')['default']
     VehicleEditDialog: typeof import('./src/components/inventory/vehicles/VehicleEditDialog.vue')['default']
+    VehicleEquivalenceManagerDialog: typeof import('./src/components/inforepuestos/VehicleEquivalenceManagerDialog.vue')['default']
     VehicleShowDialog: typeof import('./src/components/inventory/vehicles/VehicleShowDialog.vue')['default']
     ViewProduct: typeof import('./src/components/inventory/product/ViewProduct.vue')['default']
     VSearch: typeof import('./src/components/common/VSearch.vue')['default']
