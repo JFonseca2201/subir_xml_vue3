@@ -822,19 +822,19 @@ watch(
           <div v-else class="pa-4 bg-surface">
             <VRow dense class="row-gap-2">
               <!-- Cliente / Proveedor / Socio -->
-              <VCol v-if="party" cols="12" sm="6">
+              <VCol v-if="party" cols="12" :sm="vehicle ? 6 : 12">
                 <div class="meta-tile">
-                  <VAvatar size="32" color="primary" variant="tonal" rounded="lg" class="flex-shrink-0">
+                  <VAvatar size="34" color="primary" variant="tonal" rounded="lg" class="flex-shrink-0">
                     <VIcon
                       :icon="party.type === 'supplier' ? 'ri-truck-line' : (party.type === 'partner' ? 'ri-hand-coin-line' : 'ri-user-3-line')"
-                      size="16" />
+                      size="17" />
                   </VAvatar>
-                  <div class="min-w-0">
+                  <div class="meta-tile-content">
                     <div class="meta-tile-label">
                       {{ party.type === 'supplier' ? 'Proveedor' : (party.type === 'partner' ? 'Socio' : 'Cliente') }}
                     </div>
-                    <div class="meta-tile-value text-truncate" :title="party.name">{{ party.name }}</div>
-                    <div v-if="party.document" class="text-caption text-medium-emphasis font-mono" style="font-size: 0.7rem;">
+                    <div class="meta-tile-value" :title="party.name">{{ party.name }}</div>
+                    <div v-if="party.document" class="text-caption text-medium-emphasis font-mono mt-0.5" style="font-size: 0.72rem;">
                       {{ party.document }} <span v-if="party.phone && party.phone !== '-'">• {{ party.phone }}</span>
                     </div>
                   </div>
@@ -844,15 +844,15 @@ watch(
               <!-- Cuenta -->
               <VCol cols="12" sm="6">
                 <div class="meta-tile">
-                  <VAvatar size="32" :color="movementType === 'income' ? 'success' : 'error'" variant="tonal"
+                  <VAvatar size="34" :color="movementType === 'income' ? 'success' : 'error'" variant="tonal"
                     rounded="lg" class="flex-shrink-0">
-                    <VIcon icon="ri-bank-line" size="16" />
+                    <VIcon icon="ri-bank-line" size="17" />
                   </VAvatar>
-                  <div class="min-w-0">
+                  <div class="meta-tile-content">
                     <div class="meta-tile-label">
                       {{ movementType === 'income' ? 'Cuenta Destino' : 'Cuenta Origen' }}
                     </div>
-                    <div class="meta-tile-value text-primary text-truncate">{{ accountInfo.single }}</div>
+                    <div class="meta-tile-value text-primary" :title="accountInfo.single">{{ accountInfo.single }}</div>
                   </div>
                 </div>
               </VCol>
@@ -860,10 +860,10 @@ watch(
               <!-- Vehículo si existe -->
               <VCol v-if="vehicle" cols="12" sm="6">
                 <div class="meta-tile">
-                  <VAvatar size="32" color="indigo" variant="tonal" rounded="lg" class="flex-shrink-0">
-                    <VIcon icon="ri-car-line" size="16" />
+                  <VAvatar size="34" color="indigo" variant="tonal" rounded="lg" class="flex-shrink-0">
+                    <VIcon icon="ri-car-line" size="17" />
                   </VAvatar>
-                  <div class="min-w-0">
+                  <div class="meta-tile-content">
                     <div class="meta-tile-label">Vehículo Asociado</div>
                     <div class="meta-tile-value d-flex align-center gap-1.5 flex-wrap">
                       <span class="font-mono text-uppercase">{{ vehicle.license_plate }}</span>
@@ -878,10 +878,10 @@ watch(
               <!-- Documento -->
               <VCol cols="12" sm="6">
                 <div class="meta-tile">
-                  <VAvatar size="32" color="secondary" variant="tonal" rounded="lg" class="flex-shrink-0">
-                    <VIcon icon="ri-file-text-line" size="16" />
+                  <VAvatar size="34" color="secondary" variant="tonal" rounded="lg" class="flex-shrink-0">
+                    <VIcon icon="ri-file-text-line" size="17" />
                   </VAvatar>
-                  <div class="min-w-0">
+                  <div class="meta-tile-content">
                     <div class="meta-tile-label">Comprobante / OT / Código</div>
                     <div class="meta-tile-value font-mono">{{ docNumber }}</div>
                   </div>
@@ -1522,16 +1522,29 @@ watch(
   }
 }
 
+// Utilidad flex para evitar desbordamiento de texto en contenedores flex
+.min-w-0 {
+  min-width: 0 !important;
+}
+
 // Tiles de metadatos para Ingresos / Egresos
 .meta-tile {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
+  gap: 12px;
+  padding: 11px 14px;
   border-radius: 10px;
   background: rgba(var(--v-theme-on-surface), 0.025);
   border: 1px solid rgba(var(--v-theme-on-surface), 0.06);
   height: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.meta-tile-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .meta-tile-label {
@@ -1544,10 +1557,14 @@ watch(
 }
 
 .meta-tile-value {
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   font-weight: 700;
   color: rgba(var(--v-theme-on-surface), 0.9);
   margin-top: 2px;
+  line-height: 1.3;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 .note-empty-attachments {
