@@ -100,7 +100,10 @@ const serverPagination = ref({
   last_page: 1,
   has_more: false,
   is_paginated: true,
+  matches_other_months: 0,
+  matches_other_types: 0,
 })
+const autoExpandedMonthNotice = ref('')
 
 // Órdenes de trabajo
 const workOrdersStats = ref({
@@ -554,6 +557,22 @@ const fetchMovements = async (reset = true) => {
     if (response.pagination) {
       serverPagination.value = response.pagination
       hasMore.value = Boolean(response.pagination.has_more)
+
+      // Si buscó algo específico en un mes concreto sin resultados pero SÍ existen en otros meses, ampliar a Todos los meses automáticamente
+      if (
+        reset &&
+        movementSearch.value &&
+        movementSearch.value.trim() !== '' &&
+        selectedMonth.value !== 'all' &&
+        (response.pagination.total || 0) === 0 &&
+        (response.pagination.matches_other_months || 0) > 0
+      ) {
+        const previousLabel = selectedMonthLabel.value
+        autoExpandedMonthNotice.value = `No hubo coincidencias en ${previousLabel}; mostrando ${response.pagination.matches_other_months} resultado(s) encontrados en Todos los meses.`
+        selectedMonth.value = 'all'
+
+        return
+      }
     }
 
     const newItems = response.movements || []
@@ -585,13 +604,17 @@ const loadMoreMovements = async () => {
 }
 
 const resetFilters = () => {
+  autoExpandedMonthNotice.value = ''
   movementFilter.value = 'all'
   movementSearch.value = ''
   selectedMonth.value = 'all'
   fetchMovements(true)
 }
 
-watch(selectedMonth, () => {
+watch(selectedMonth, newVal => {
+  if (newVal !== 'all') {
+    autoExpandedMonthNotice.value = ''
+  }
   fetchMovements(true)
 })
 
@@ -600,6 +623,7 @@ watch(movementFilter, () => {
 })
 
 watch(movementSearch, () => {
+  autoExpandedMonthNotice.value = ''
   if (searchDebounceTimeout) clearTimeout(searchDebounceTimeout)
   searchDebounceTimeout = setTimeout(() => {
     fetchMovements(true)
@@ -666,6 +690,22 @@ const dashboardOptions = async () => {
     if (response.pagination) {
       serverPagination.value = response.pagination
       hasMore.value = Boolean(response.pagination.has_more)
+
+      // Si buscó algo específico en un mes concreto sin resultados pero SÍ existen en otros meses, ampliar a Todos los meses automáticamente
+      if (
+        reset &&
+        movementSearch.value &&
+        movementSearch.value.trim() !== '' &&
+        selectedMonth.value !== 'all' &&
+        (response.pagination.total || 0) === 0 &&
+        (response.pagination.matches_other_months || 0) > 0
+      ) {
+        const previousLabel = selectedMonthLabel.value
+        autoExpandedMonthNotice.value = `No hubo coincidencias en ${previousLabel}; mostrando ${response.pagination.matches_other_months} resultado(s) encontrados en Todos los meses.`
+        selectedMonth.value = 'all'
+
+        return
+      }
     }
     nextTick(() => setupIntersectionObserver())
 
@@ -1022,8 +1062,8 @@ onUnmounted(() => {
                   <div class="d-flex align-center gap-2">
                     <div class="flex-grow-1 min-w-0">
                       <VTextField v-model="movementSearch" density="compact" variant="outlined"
-                        placeholder="Buscar movimiento, OT, placa..." prepend-inner-icon="ri-search-line" hide-details
-                        clearable class="search-field bg-white" />
+                        placeholder="Buscar factura, OT, cliente, cédula, placa, repuesto..."
+                        prepend-inner-icon="ri-search-line" hide-details clearable class="search-field bg-white" />
                     </div>
 
                     <!-- Filtro por Mes -->
@@ -1069,6 +1109,12 @@ onUnmounted(() => {
               </VRow>
             </div>
 
+            <!-- Aviso cuando se amplió automáticamente a Todos los meses -->
+            <VAlert v-if="autoExpandedMonthNotice" type="info" variant="tonal" density="compact" closable
+              class="mx-3 mx-sm-4 mt-3 mb-0 rounded-lg text-caption" @click:close="autoExpandedMonthNotice = ''">
+              {{ autoExpandedMonthNotice }}
+            </VAlert>
+
             <!-- Contenido de Movimientos -->
             <div class="pa-0">
               <!-- Skeleton Loader -->
@@ -1092,14 +1138,28 @@ onUnmounted(() => {
                   No se encontraron movimientos
                 </h3>
                 <p class="text-body-2 text-slate-500 mt-1 max-w-sm mx-auto">
-                  {{ movementSearch || selectedMonth !== 'all' || movementFilter !== 'all'
-                    ? 'No hay registros que coincidan con los filtros seleccionados.' :
-                    'No hay movimientos registrados para este período.' }}
+                  <template
+                    v-if="movementSearch && movementFilter !== 'all' && serverPagination.matches_other_types > 0">
+                    No hay coincidencias en el filtro actual, pero existen
+                    <strong>{{ serverPagination.matches_other_types }}</strong> movimiento(s) en otros tipos.
+                  </template>
+                  <template v-else>
+                    {{ movementSearch || selectedMonth !== 'all' || movementFilter !== 'all'
+                      ? 'No hay registros que coincidan con los filtros seleccionados.' :
+                      'No hay movimientos registrados para este período.' }}
+                  </template>
                 </p>
-                <VBtn v-if="movementSearch || movementFilter !== 'all' || selectedMonth !== 'all'" size="small"
-                  variant="tonal" color="primary" class="mt-2" @click="resetFilters">
-                  Limpiar Filtros
-                </VBtn>
+                <div class="d-flex justify-center flex-wrap gap-2 mt-3">
+                  <VBtn v-if="movementSearch && movementFilter !== 'all' && serverPagination.matches_other_types > 0"
+                    size="small" variant="elevated" color="primary" prepend-icon="ri-eye-line"
+                    @click="movementFilter = 'all'">
+                    Ver {{ serverPagination.matches_other_types }} en Todos los tipos
+                  </VBtn>
+                  <VBtn v-if="movementSearch || movementFilter !== 'all' || selectedMonth !== 'all'" size="small"
+                    variant="tonal" color="primary" @click="resetFilters">
+                    Limpiar Filtros
+                  </VBtn>
+                </div>
               </div>
 
               <!-- Lista de Movimientos Agrupada (Fluida sin scroll interno) -->
