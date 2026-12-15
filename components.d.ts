@@ -29,6 +29,7 @@ declare module 'vue' {
     AppSearchHeader: typeof import('./src/components/AppSearchHeader.vue')['default']
     AppStepper: typeof import('./src/@core/components/AppStepper.vue')['default']
     AttachReceiptsDialog: typeof import('./src/components/common/AttachReceiptsDialog.vue')['default']
+    AttendanceFormDialog: typeof import('./src/components/employees/attendance/AttendanceFormDialog.vue')['default']
     BuyNow: typeof import('./src/@core/components/BuyNow.vue')['default']
     CanceledInvoiceShowDialog: typeof import('./src/components/inventory/sales/CanceledInvoiceShowDialog.vue')['default']
     CardAddEditDialog: typeof import('./src/components/dialogs/CardAddEditDialog.vue')['default']
@@ -100,6 +101,7 @@ declare module 'vue' {
     MovementReceiptNoteDialog: typeof import('./src/components/inventory/finances-records/MovementReceiptNoteDialog.vue')['default']
     Notifications: typeof import('./src/@core/components/Notifications.vue')['default']
     NotificationToast: typeof import('./src/components/common/NotificationToast.vue')['default']
+    NoveltyFormDialog: typeof import('./src/components/employees/attendance/NoveltyFormDialog.vue')['default']
     OfflineOverlay: typeof import('./src/components/OfflineOverlay.vue')['default']
     OperationsHeaderNav: typeof import('./src/components/operations/OperationsHeaderNav.vue')['default']
     PartnerAddDialog: typeof import('./src/components/inventory/partners/PartnerAddDialog.vue')['default']
@@ -151,6 +153,8 @@ declare module 'vue' {
     UserInfoEditDialog: typeof import('./src/components/dialogs/UserInfoEditDialog.vue')['default']
     UserUpgradePlanDialog: typeof import('./src/components/dialogs/UserUpgradePlanDialog.vue')['default']
     UserViewDialog: typeof import('./src/components/inventory/users/UserViewDialog.vue')['default']
+    VacationKardexDialog: typeof import('./src/components/employees/attendance/VacationKardexDialog.vue')['default']
+    VacationMovementDialog: typeof import('./src/components/employees/attendance/VacationMovementDialog.vue')['default']
     VehicleAddDialog: typeof import('./src/components/inventory/vehicles/VehicleAddDialog.vue')['default']
     VehicleDeleteDialog: typeof import('./src/components/inventory/vehicles/VehicleDeleteDialog.vue')['default']
     VehicleEditDialog: typeof import('./src/components/inventory/vehicles/VehicleEditDialog.vue')['default']
@@ -165,6 +169,7 @@ declare module 'vue' {
     WorkOrderImportDialog: typeof import('./src/components/inventory/sales/WorkOrderImportDialog.vue')['default']
     WorkOrderTimelineDialog: typeof import('./src/components/dialogs/WorkOrderTimelineDialog.vue')['default']
     WorkOrderViewDialog: typeof import('./src/components/dialogs/WorkOrderViewDialog.vue')['default']
+    WorkScheduleDialog: typeof import('./src/components/employees/attendance/WorkScheduleDialog.vue')['default']
     WorkshopConsumptionsDialog: typeof import('./src/components/inventory/workshop/WorkshopConsumptionsDialog.vue')['default']
   }
 }

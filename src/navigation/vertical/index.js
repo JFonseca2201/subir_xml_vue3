@@ -317,6 +317,12 @@ export default [
         permission: 'list_employee',
       },
       {
+        title: 'Vacaciones y Novedades',
+        to: { name: 'employees-attendance' },
+        icon: { icon: 'ri-calendar-check-line' },
+        permission: 'list_employee',
+      },
+      {
         title: 'Socios',
         to: { name: 'partners-list' },
         icon: { icon: 'ri-shake-hands-line' },
