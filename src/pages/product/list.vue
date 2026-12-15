@@ -6,6 +6,7 @@ import { useLoaderStore } from '@/stores/loader'
 import ViewProduct from '@/components/inventory/product/ViewProduct.vue'
 import DeleteProduct from '@/components/inventory/product/DeleteProdcut.vue'
 import ImportProductsDialog from '@/components/inventory/product/ImportProductsDialog.vue'
+import ImportProductsXmlDialog from '@/components/inventory/product/ImportProductsXmlDialog.vue'
 import ProductQuickEditDialog from '@/components/inventory/product/ProductQuickEditDialog.vue'
 import ProductStockDialog from '@/components/inventory/product/ProductStockDialog.vue'
 import WorkshopConsumptionsDialog from '@/components/inventory/workshop/WorkshopConsumptionsDialog.vue'
@@ -34,6 +35,7 @@ const selectedProduct = ref(null)
 const deleteDialog = ref(false)
 const productToDelete = ref(null)
 const importDialog = ref(false)
+const importXmlDialog = ref(false)
 const workshopConsumptionsDialog = ref(false)
 
 // Estados para diálogos de edición rápida
@@ -478,48 +480,78 @@ watch([
           Insumos de Taller
         </VBtn>
 
-        <VBtn v-if="can('import_xml') || can('register_product')" color="info" variant="flat"
-          prepend-icon="ri-upload-2-line" class="font-weight-medium" @click="importProducts">
-          Importar Excel
-        </VBtn>
-
-        <!-- Menú Desplegable de Exportación y Reportes -->
-        <VMenu location="bottom end" transition="scale-transition">
+        <!-- Menú Unificado de Importación, Exportación y Reportes -->
+        <VMenu
+          v-if="can('import_xml') || can('register_product') || can('export_data') || can('list_product')"
+          location="bottom end"
+          transition="scale-transition"
+        >
           <template #activator="{ props }">
-            <VBtn v-if="can('export_data') || can('list_product')" v-bind="props" color="info" variant="flat"
-              prepend-icon="ri-download-2-line" append-icon="ri-arrow-down-s-line" class="font-weight-medium">
-              Exportar / Reportes
+            <VBtn v-bind="props" color="info" variant="flat"
+              prepend-icon="ri-arrow-up-down-line" append-icon="ri-arrow-down-s-line" class="font-weight-medium">
+              Importar / Exportar
             </VBtn>
           </template>
-          <VList density="comfortable" class="py-2" elevation="6" rounded="lg" min-width="280">
-            <VListItem prepend-icon="ri-file-pdf-2-line" class="text-error font-weight-medium cursor-pointer"
-              @click="downloadPdf">
-              <VListItemTitle class="font-weight-bold">
-                Reporte PDF
-              </VListItemTitle>
-              <VListItemSubtitle class="text-caption">
-                Por categorías con métricas y subtotales
-              </VListItemSubtitle>
-            </VListItem>
-            <VDivider class="my-1" />
-            <VListItem prepend-icon="ri-file-excel-2-line" class="text-success font-weight-medium cursor-pointer"
-              @click="downloadExcelCategory">
-              <VListItemTitle class="font-weight-bold">
-                Excel por Categorías
-              </VListItemTitle>
-              <VListItemSubtitle class="text-caption">
-                Organizado por categorías con subtotales
-              </VListItemSubtitle>
-            </VListItem>
-            <VListItem prepend-icon="ri-table-line" class="text-primary font-weight-medium cursor-pointer"
-              @click="downloadExcelStandard">
-              <VListItemTitle class="font-weight-bold">
-                Excel Estándar / Plantilla
-              </VListItemTitle>
-              <VListItemSubtitle class="text-caption">
-                Formato base para importar o editar productos
-              </VListItemSubtitle>
-            </VListItem>
+          <VList density="comfortable" class="py-2" elevation="6" rounded="lg" min-width="290">
+            <!-- Sección Importar -->
+            <template v-if="can('import_xml') || can('register_product')">
+              <VListSubheader class="text-caption font-weight-bold text-uppercase text-medium-emphasis">
+                Importar al Catálogo
+              </VListSubheader>
+              <VListItem prepend-icon="ri-file-code-line" class="text-primary font-weight-medium cursor-pointer"
+                @click="importXmlDialog = true">
+                <VListItemTitle class="font-weight-bold">
+                  Importar desde XML
+                </VListItemTitle>
+                <VListItemSubtitle class="text-caption">
+                  Leer factura SRI directo al catálogo (sin compras/Kardex)
+                </VListItemSubtitle>
+              </VListItem>
+              <VListItem prepend-icon="ri-upload-2-line" class="text-info font-weight-medium cursor-pointer"
+                @click="importProducts">
+                <VListItemTitle class="font-weight-bold">
+                  Importar desde Excel
+                </VListItemTitle>
+                <VListItemSubtitle class="text-caption">
+                  Carga masiva de productos (.xlsx, .xls, .csv)
+                </VListItemSubtitle>
+              </VListItem>
+              <VDivider v-if="can('export_data') || can('list_product')" class="my-1.5" />
+            </template>
+
+            <!-- Sección Exportar / Reportes -->
+            <template v-if="can('export_data') || can('list_product')">
+              <VListSubheader class="text-caption font-weight-bold text-uppercase text-medium-emphasis">
+                Exportar / Reportes
+              </VListSubheader>
+              <VListItem prepend-icon="ri-file-pdf-2-line" class="text-error font-weight-medium cursor-pointer"
+                @click="downloadPdf">
+                <VListItemTitle class="font-weight-bold">
+                  Reporte PDF
+                </VListItemTitle>
+                <VListItemSubtitle class="text-caption">
+                  Por categorías con métricas y subtotales
+                </VListItemSubtitle>
+              </VListItem>
+              <VListItem prepend-icon="ri-file-excel-2-line" class="text-success font-weight-medium cursor-pointer"
+                @click="downloadExcelCategory">
+                <VListItemTitle class="font-weight-bold">
+                  Excel por Categorías
+                </VListItemTitle>
+                <VListItemSubtitle class="text-caption">
+                  Organizado por categorías con subtotales
+                </VListItemSubtitle>
+              </VListItem>
+              <VListItem prepend-icon="ri-table-line" class="text-primary font-weight-medium cursor-pointer"
+                @click="downloadExcelStandard">
+                <VListItemTitle class="font-weight-bold">
+                  Excel Estándar / Plantilla
+                </VListItemTitle>
+                <VListItemSubtitle class="text-caption">
+                  Formato base para importar o editar productos
+                </VListItemSubtitle>
+              </VListItem>
+            </template>
           </VList>
         </VMenu>
 
@@ -1046,6 +1078,16 @@ watch([
 
     <!-- Diálogo de Importación de Excel -->
     <ImportProductsDialog v-model:isDialogVisible="importDialog" @imported="handleProductsImported" />
+
+    <!-- Diálogo de Importación de XML directo al Catálogo (Sin Compras/Kardex/Bancos) -->
+    <ImportProductsXmlDialog
+      v-model:isDialogVisible="importXmlDialog"
+      :categories="categories"
+      :warehouses="warehouses"
+      :units="units"
+      :brands="brands"
+      @imported="handleProductsImported"
+    />
 
     <!-- Diálogo de Edición Rápida (Stock, Precio Venta Final, Categoría, Marca) -->
     <ProductQuickEditDialog v-if="selectedQuickProduct" v-model:isDialogVisible="quickEditDialog"

@@ -82,6 +82,7 @@ declare module 'vue' {
     I18n: typeof import('./src/@core/components/I18n.vue')['default']
     ImportData: typeof import('./src/components/inventory/import/ImportData.vue')['default']
     ImportProductsDialog: typeof import('./src/components/inventory/product/ImportProductsDialog.vue')['default']
+    ImportProductsXmlDialog: typeof import('./src/components/inventory/product/ImportProductsXmlDialog.vue')['default']
     IncomeDialog: typeof import('./src/components/inventory/finances-records/IncomeDialog.vue')['default']
     InfoRepuestoDeleteDialog: typeof import('./src/components/inforepuestos/InfoRepuestoDeleteDialog.vue')['default']
     InfoRepuestoDetailDialog: typeof import('./src/components/inforepuestos/InfoRepuestoDetailDialog.vue')['default']

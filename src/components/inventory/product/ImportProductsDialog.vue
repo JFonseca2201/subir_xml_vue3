@@ -21,23 +21,44 @@ const { showNotification } = useGlobalToast()
 
 let selectedFile = null
 const error_exist = ref(null)
+const isDownloadingTemplate = ref(false)
 
+const downloadTemplate = async () => {
+  isDownloadingTemplate.value = true
+  try {
+    const blob = await $api('products/import-template', {
+      method: 'GET',
+      responseType: 'blob',
+    })
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.setAttribute('download', 'Formato_Importacion_Productos.xlsx')
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    window.URL.revokeObjectURL(url)
+    showNotification('Formato Excel descargado correctamente', 'success')
+  } catch (err) {
+    console.error('Error al descargar formato Excel de productos:', err)
+    showNotification('No se pudo descargar el formato de Excel', 'error')
+  } finally {
+    isDownloadingTemplate.value = false
+  }
+}
 
 const importExcel = async () => {
   error_exist.value = null
 
   if (!selectedFile) {
     error_exist.value = 'Por favor selecciona un archivo Excel (.xlsx, .xls o .csv)'
-    
+
     return
   }
 
   loader.start()
   try {
     const formData = new FormData()
-
-
-    // Nota: Asegúrate de que 'file' coincida con el nombre de parámetro que espera tu backend
     formData.append('excel', selectedFile)
 
     const resp = await $api('products/import-excel', {
@@ -65,7 +86,6 @@ const importExcel = async () => {
   }
 }
 
-
 const loadFile = $event => {
   const file = $event.target.files[0]
   if (!file) return
@@ -75,9 +95,9 @@ const loadFile = $event => {
   const allowedExtensions = ['xlsx', 'xls', 'csv']
 
   if (!allowedExtensions.includes(ext)) {
-    error_exist.value = "Archivo no válido. Por favor selecciona un archivo Excel (.xlsx, .xls o .csv)"
+    error_exist.value = 'Archivo no válido. Por favor selecciona un archivo Excel (.xlsx, .xls o .csv)'
     selectedFile = null
-    
+
     return
   }
   error_exist.value = null
@@ -95,7 +115,7 @@ const closeDialog = () => {
   <VDialog
     scrollable
     :model-value="props.isDialogVisible"
-    max-width="600"
+    max-width="620"
     :fullscreen="$vuetify.display.smAndDown"
     persistent
     transition="dialog-bottom-transition"
@@ -116,16 +136,49 @@ const closeDialog = () => {
           <VIcon icon="ri-file-excel-2-line" />
         </div>
         <h3 class="custom-dialog-title">
-          Importación Masiva
+          Importación Masiva desde Excel
         </h3>
         <p class="custom-dialog-subtitle">
-          Sube tu archivo Excel o CSV para agilizar el registro
+          Descarga el formato oficial o sube tu archivo Excel / CSV para registrar productos
         </p>
       </div>
-      <VCardText class="pt-6">
-        <p class="text-body-2 mb-4">
-          Selecciona un archivo Excel (.xlsx, .xls o .csv) con la lista de productos que deseas importar.
+
+      <VCardText class="pt-5">
+        <!-- Bloque de Descarga del Formato Oficial -->
+        <div class="pa-3.5 rounded-xl border bg-grey-lighten-5 d-flex align-center justify-space-between flex-wrap gap-3 mb-5">
+          <div class="d-flex align-center gap-2.5 flex-grow-1" style="min-width: 200px;">
+            <VAvatar size="38" color="success" variant="tonal" rounded="lg" class="flex-shrink-0">
+              <VIcon icon="ri-file-excel-2-line" size="20" />
+            </VAvatar>
+            <div>
+              <div class="text-body-2 font-weight-bold text-high-emphasis">
+                Formato Oficial de Importación (.xlsx)
+              </div>
+              <div class="text-caption text-medium-emphasis" style="line-height: 1.35;">
+                Incluye columnas exactas, 2 ejemplos y hoja <strong>Guía y Catálogos</strong> con tus almacenes, unidades y categorías.
+              </div>
+            </div>
+          </div>
+
+          <VBtn
+            color="success"
+            variant="tonal"
+            size="small"
+            prepend-icon="ri-download-2-line"
+            :loading="isDownloadingTemplate"
+            :disabled="loader.loading"
+            class="font-weight-bold rounded-lg flex-shrink-0"
+            @click="downloadTemplate"
+          >
+            Descargar Formato
+          </VBtn>
+        </div>
+
+        <p class="text-body-2 mb-3">
+          Selecciona tu archivo Excel (<code>.xlsx</code>, <code>.xls</code> o <code>.csv</code>).
+          Columnas obligatorias: <strong>description</strong>, <strong>categoria</strong> y <strong>price</strong>.
         </p>
+
         <VFileInput
           accept=".xlsx, .xls, .csv"
           label="Seleccionar archivo Excel"
@@ -135,6 +188,7 @@ const closeDialog = () => {
           :disabled="loader.loading"
           @change="loadFile($event)"
         />
+
         <VAlert
           v-if="error_exist"
           type="error"
@@ -144,6 +198,7 @@ const closeDialog = () => {
           {{ error_exist }}
         </VAlert>
       </VCardText>
+
       <VDivider />
       <VCardActions
         class="pa-4 d-flex justify-end align-center gap-3"
