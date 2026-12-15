@@ -502,17 +502,14 @@ const itemEditCategory = ref(null)
 const brandEditValue = ref('')
 const applyToSimilarBrand = ref(false)
 
-const popularShockBrands = [
+const fallbackPopularBrands = [
   'TOKICO',
   'KYB',
   'MONROE',
-  '555',
-  'CORVEN',
-  'GABRIEL',
-  'NAKAMOTO',
-  'BOSCH',
   'SM',
 ]
+
+const popularShockBrands = ref([...fallbackPopularBrands])
 
 const openBrandDialog = item => {
   if (isDuplicateInvoice.value) return
@@ -689,6 +686,17 @@ const loadConfig = async () => {
     const brandSet = new Set(['SM', ...rawBrands])
 
     brands.value = Array.from(brandSet).filter(Boolean)
+
+    // Marcas más registradas en el sistema (dinámicas desde BD) + SM al final
+    const rawTopBrands = Array.isArray(configResp.top_brands)
+      ? configResp.top_brands.map(b => String(b || '').toUpperCase().trim()).filter(Boolean)
+      : []
+
+    if (rawTopBrands.length > 0) {
+      popularShockBrands.value = Array.from(new Set([...rawTopBrands, 'SM']))
+    } else {
+      popularShockBrands.value = [...fallbackPopularBrands]
+    }
 
     const rawAccounts = accountsResp.data || accountsResp || []
 
