@@ -471,6 +471,14 @@ const selectSuggestedVehicle = veh => {
   showVehicleSuggestionDialog.value = false
 }
 
+const dismissSuggestedVehicle = veh => {
+  if (veh && veh.id !== undefined) {
+    clientVehicles.value = clientVehicles.value.filter(v => v.id !== veh.id)
+  } else {
+    clientVehicles.value = []
+  }
+}
+
 
 watch(() => selectedClient.value, async (newVal, oldVal) => {
   if (newVal && newVal.id) {
@@ -1225,16 +1233,29 @@ onActivated(async () => {
                             <VIcon icon="ri-car-fill" size="16" />
                           </VAvatar>
                           <div class="d-flex flex-column min-w-0 flex-grow-1">
-                            <div class="d-flex align-center gap-1.5 flex-wrap">
-                              <span class="font-mono font-weight-bold text-slate-900 text-body-2">
-                                {{ veh.formatted_plate || veh.license_plate }}
-                              </span>
-                              <span v-if="veh.year" class="text-caption text-medium-emphasis" style="font-size: 11px;">
-                                • {{ veh.year }}
-                              </span>
-                              <span v-if="veh.color" class="text-caption text-medium-emphasis" style="font-size: 11px;">
-                                • {{ String(veh.color).toUpperCase() }}
-                              </span>
+                            <div class="d-flex align-center justify-space-between gap-2">
+                              <div class="d-flex align-center gap-1.5 flex-wrap min-w-0">
+                                <span class="font-mono font-weight-bold text-slate-900 text-body-2">
+                                  {{ veh.formatted_plate || veh.license_plate }}
+                                </span>
+                                <span v-if="veh.year" class="text-caption text-medium-emphasis" style="font-size: 11px;">
+                                  • {{ veh.year }}
+                                </span>
+                                <span v-if="veh.color" class="text-caption text-medium-emphasis" style="font-size: 11px;">
+                                  • {{ String(veh.color).toUpperCase() }}
+                                </span>
+                              </div>
+                              <div class="d-flex align-center gap-0.5 flex-shrink-0">
+                                <VBtn size="x-small" variant="text" color="primary" density="compact"
+                                  class="text-none font-weight-semibold px-1.5"
+                                  style="min-width: auto; font-size: 0.72rem; letter-spacing: 0;"
+                                  @click.stop="selectSuggestedVehicle(veh)">
+                                  Asignar
+                                </VBtn>
+                                <VBtn icon="ri-close-line" size="x-small" variant="text" color="secondary"
+                                  density="compact" title="Cerrar sugerencia"
+                                  @click.stop="dismissSuggestedVehicle(veh)" />
+                              </div>
                             </div>
                             <div v-if="veh.brand || veh.model"
                               class="text-caption font-weight-medium text-slate-700 text-truncate"
