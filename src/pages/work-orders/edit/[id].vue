@@ -1431,81 +1431,97 @@ onMounted(() => {
     </VDialog>
 
     <!-- Diálogo para escoger vehículo cuando el cliente tiene múltiples vehículos -->
-    <VDialog v-model="showVehicleSuggestionDialog" max-width="520" scrollable>
-      <VCard class="rounded-xl border elevation-4">
-        <VCardItem class="bg-slate-50 py-3 px-4 border-b">
-          <template #title>
-            <div class="d-flex align-center gap-3">
-              <VAvatar size="36" color="primary" variant="tonal" class="rounded-lg">
-                <VIcon icon="ri-car-line" size="20" />
-              </VAvatar>
-              <div>
-                <h3 class="text-subtitle-1 font-weight-bold text-slate-900 mb-0">
-                  Vehículos Registrados del Cliente
-                </h3>
-                <p class="text-caption text-medium-emphasis mb-0">
-                  Selecciona el vehículo que ingresa al taller
-                </p>
-              </div>
-            </div>
-          </template>
-          <template #append>
-            <VBtn icon="ri-close-line" variant="text" size="small" @click="showVehicleSuggestionDialog = false" />
-          </template>
-        </VCardItem>
-
-        <VCardText class="pa-4 bg-white" style="max-height: 420px;">
-          <div v-if="selectedClient"
-            class="mb-3 text-caption text-slate-700 bg-slate-100 pa-2.5 rounded-lg border d-flex align-center gap-2">
-            <VIcon icon="ri-user-line" size="16" color="primary" />
-            <div>
-              Cliente: <strong>{{ selectedClient.full_name || selectedClient.name }}</strong>
-              <span class="ms-1 text-disabled">({{ clientVehicles.length }} vehículos encontrados)</span>
+    <VDialog v-model="showVehicleSuggestionDialog" max-width="580" scrollable>
+      <VCard class="custom-dialog-card rounded-xl overflow-hidden">
+        <!-- Cabecera limpia acorde al sistema -->
+        <div class="d-flex align-center justify-space-between px-5 py-4 bg-white">
+          <div class="d-flex align-center gap-3 min-w-0">
+            <VAvatar size="40" color="primary" variant="tonal" rounded="lg" class="flex-shrink-0">
+              <VIcon icon="ri-car-line" size="21" />
+            </VAvatar>
+            <div class="min-w-0">
+              <h3 class="text-subtitle-1 font-weight-bold text-high-emphasis mb-0" style="line-height: 1.25;">
+                Vehículos Registrados del Cliente
+              </h3>
+              <p class="text-caption text-medium-emphasis mb-0 mt-0.5">
+                Selecciona el vehículo que ingresa al taller
+              </p>
             </div>
           </div>
+          <VBtn icon="ri-close-line" variant="text" size="small" color="secondary"
+            @click="showVehicleSuggestionDialog = false" />
+        </div>
 
-          <div class="d-flex flex-column gap-2.5">
-            <VCard v-for="veh in clientVehicles" :key="veh.id"
-              class="pa-3 rounded-xl border bg-white cursor-pointer transition-all hover-elevate d-flex align-center justify-space-between elevation-1"
-              style="border-color: #cbd5e1 !important;" @click="selectSuggestedVehicle(veh)">
-              <div class="d-flex align-center gap-3">
-                <VAvatar size="40" color="primary" variant="tonal" class="rounded-lg">
-                  <VIcon icon="ri-car-fill" size="22" />
+        <VDivider />
+
+        <VCardText class="pa-5 bg-white" style="max-height: 440px;">
+          <!-- Resumen del Cliente -->
+          <div v-if="selectedClient"
+            class="mb-4 pa-3 rounded-lg border d-flex align-center justify-space-between gap-3"
+            style="background-color: #f8fafc; border-color: #e2e8f0 !important;">
+            <div class="d-flex align-center gap-2 min-w-0">
+              <VIcon icon="ri-user-line" size="17" color="primary" class="flex-shrink-0" />
+              <div class="text-caption text-high-emphasis text-truncate">
+                <span class="text-medium-emphasis">Cliente:</span>
+                <strong class="ms-1">{{ selectedClient.full_name || selectedClient.name }}</strong>
+              </div>
+            </div>
+            <VChip size="x-small" color="primary" variant="tonal" class="font-weight-semibold flex-shrink-0">
+              {{ clientVehicles.length }} {{ clientVehicles.length === 1 ? 'vehículo' : 'vehículos' }}
+            </VChip>
+          </div>
+
+          <!-- Listado simétrico de vehículos -->
+          <div class="d-flex flex-column gap-3">
+            <div v-for="veh in clientVehicles" :key="veh.id"
+              class="wo-vehicle-option-row d-flex align-center justify-space-between gap-3 pa-3 rounded-lg border bg-white cursor-pointer"
+              @click="selectSuggestedVehicle(veh)">
+              <div class="d-flex align-center gap-3 min-w-0 flex-grow-1">
+                <VAvatar size="40" color="primary" variant="tonal" rounded="lg" class="flex-shrink-0">
+                  <VIcon icon="ri-car-fill" size="20" />
                 </VAvatar>
-                <div>
-                  <div class="d-flex align-center gap-2">
-                    <span class="font-mono font-weight-bold text-slate-900 text-body-2">
-                      {{ veh.license_plate }}
+                <div class="d-flex flex-column min-w-0 flex-grow-1">
+                  <div class="d-flex align-center gap-2 flex-wrap">
+                    <span class="font-mono font-weight-bold text-high-emphasis text-body-2">
+                      {{ veh.formatted_plate || veh.license_plate }}
                     </span>
-                    <VChip size="x-small" color="primary" variant="tonal" class="font-weight-medium">
+                    <VChip size="x-small" color="primary" variant="tonal" class="font-weight-semibold">
                       {{ getBrandNameById(veh.brand?.name || veh.brand || veh.brand_id) }}
                     </VChip>
                   </div>
-                  <div class="text-caption text-slate-700 font-weight-medium mt-0.5">
+                  <div class="text-caption text-high-emphasis font-weight-medium text-truncate mt-0.5"
+                    :title="veh.model || 'Sin modelo especificado'">
                     {{ veh.model || 'Sin modelo especificado' }}
                   </div>
-                  <div class="d-flex align-center gap-2 mt-0.5 text-caption text-medium-emphasis"
+                  <div v-if="veh.year || veh.color" class="d-flex align-center gap-1.5 mt-0.5 text-caption text-medium-emphasis"
                     style="font-size: 11px;">
                     <span v-if="veh.year">Año: {{ veh.year }}</span>
-                    <span v-if="veh.color">• Color: {{ veh.color }}</span>
+                    <span v-if="veh.year && veh.color">•</span>
+                    <span v-if="veh.color">Color: {{ String(veh.color).toUpperCase() }}</span>
                   </div>
                 </div>
               </div>
-              <VBtn size="small" variant="tonal" color="primary" append-icon="ri-check-line" class="font-weight-bold">
+
+              <VBtn size="small" variant="tonal" color="primary" append-icon="ri-check-line"
+                class="rounded-lg font-weight-semibold text-none px-3 flex-shrink-0"
+                @click.stop="selectSuggestedVehicle(veh)">
                 Elegir
               </VBtn>
-            </VCard>
+            </div>
           </div>
         </VCardText>
 
         <VDivider />
 
-        <VCardActions class="pa-3 px-4 bg-slate-50 d-flex justify-space-between flex-wrap gap-2">
-          <VBtn variant="text" color="primary" size="small" prepend-icon="ri-add-line"
+        <VCardActions class="px-5 py-3 bg-white d-flex align-center justify-space-between flex-wrap gap-2">
+          <VBtn variant="tonal" color="primary" size="small" prepend-icon="ri-add-line"
+            class="rounded-lg font-weight-semibold text-none px-3"
             @click="showVehicleSuggestionDialog = false; showVehicleDialog = true">
             Registrar Nuevo Vehículo
           </VBtn>
-          <VBtn variant="tonal" color="secondary" size="small" @click="showVehicleSuggestionDialog = false">
+          <VBtn variant="outlined" color="secondary" size="small"
+            class="rounded-lg font-weight-medium text-none px-4"
+            @click="showVehicleSuggestionDialog = false">
             Continuar sin vehículo
           </VBtn>
         </VCardActions>
@@ -1513,3 +1529,15 @@ onMounted(() => {
     </VDialog>
   </div>
 </template>
+
+<style scoped>
+.wo-vehicle-option-row {
+  border-color: #e2e8f0 !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.wo-vehicle-option-row:hover {
+  border-color: rgb(var(--v-theme-primary)) !important;
+  background-color: rgba(var(--v-theme-primary), 0.03) !important;
+}
+</style>
