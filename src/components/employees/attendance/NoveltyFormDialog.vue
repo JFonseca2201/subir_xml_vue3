@@ -10,14 +10,19 @@ const props = defineProps({
   periodYear: { type: Number, default: () => new Date().getFullYear() },
   initialEmployeeId: { type: Number, default: null },
   initialNoveltyType: { type: String, default: 'permiso_vacaciones_horas' },
+  noveltyToEdit: { type: Object, default: null },
 })
 
 const emit = defineEmits(['update:isDialogVisible', 'saved'])
 const { showNotification } = useGlobalToast()
 
+const isEditMode = computed(() => Boolean(props.noveltyToEdit?.id))
+
 const saving = ref(false)
 const formError = ref('')
 const voucherFiles = ref(null)
+const loadingDailyAvailability = ref(false)
+const dailyAvailability = ref(null)
 
 const getTodayStr = () => {
   const d = new Date()
@@ -143,6 +148,24 @@ const selectedRow = computed(() =>
 const currentBalance = computed(() => Number(selectedRow.value?.balance?.available_hours ?? 0))
 const dailyRef = computed(() => Number(selectedRow.value?.balance?.daily_hours_reference ?? 8))
 
+// Al editar una novedad que ya había descontado o acreditado horas en este período,
+// calculamos el saldo base efectivo antes de aplicar el nuevo valor.
+const effectiveBaseBalance = computed(() => {
+  const base = currentBalance.value
+  const editNov = props.noveltyToEdit
+  if (!editNov || editNov.employee_id !== form.value.employee_id) return base
+  const editYear = Number(editNov.period_year || props.periodYear)
+  const formYear = form.value.novelty_date ? Number(form.value.novelty_date.slice(0, 4)) : props.periodYear
+  if (editYear !== formYear) return base
+  if (editNov.deducts_vacation) {
+    return Math.round((base + Number(editNov.hours || 0)) * 100) / 100
+  }
+  if (editNov.credits_vacation) {
+    return Math.max(0, Math.round((base - Number(editNov.hours || 0)) * 100) / 100)
+  }
+  return base
+})
+
 const scheduleForDate = computed(() => {
   if (!form.value.novelty_date) return null
   const parts = form.value.novelty_date.split('-').map(Number)
@@ -153,9 +176,96 @@ const scheduleForDate = computed(() => {
 })
 
 const dayExpectedHours = computed(() => {
+  if (dailyAvailability.value) {
+    return dailyAvailability.value.is_working_day ? Number(dailyAvailability.value.expected_hours || 0) : 0
+  }
   const sch = scheduleForDate.value
-  return sch && Number(sch.expected_hours) > 0 ? Number(sch.expected_hours) : 8
+  return sch && sch.is_working_day ? Number(sch.expected_hours || 0) : 0
 })
+
+const isWorkingDaySelected = computed(() => {
+  if (dailyAvailability.value) return Boolean(dailyAvailability.value.is_working_day) && Number(dailyAvailability.value.expected_hours || 0) > 0
+  const sch = scheduleForDate.value
+  return sch ? (Boolean(sch.is_working_day) && Number(sch.expected_hours || 0) > 0) : true
+})
+
+const registeredDailyHours = computed(() => Number(dailyAvailability.value?.registered_hours ?? 0))
+
+const remainingDailyHours = computed(() => {
+  if (!isWorkingDaySelected.value) return 0
+  if (dailyAvailability.value) return Math.max(0, Number(dailyAvailability.value.remaining_hours ?? 0))
+  return dayExpectedHours.value
+})
+
+const canRegisterFullDay = computed(() => {
+  if (!isWorkingDaySelected.value) return false
+  if (dailyAvailability.value) return Boolean(dailyAvailability.value.can_register_full_day)
+  return true
+})
+
+const isFullDaySelected = computed(() =>
+  form.value.novelty_type === 'vacaciones_dia_completo' || form.value.entry_mode === 'full_day',
+)
+
+const dailyCapErrorMessage = computed(() => {
+  if (selectedTypeMeta.value.credits) return ''
+  const dateLabel = form.value.novelty_date || 'esta fecha'
+  const dayName = dailyAvailability.value?.day_name || scheduleForDate.value?.day_name || 'Este día'
+
+  if (!isWorkingDaySelected.value) {
+    return `${dayName} (${dateLabel}) es un día no laborable (0h esperadas); no se pueden registrar novedades ni permisos en esa fecha.`
+  }
+  if (isFullDaySelected.value && !canRegisterFullDay.value) {
+    return remainingDailyHours.value > 0
+      ? `No se puede registrar día completo el ${dateLabel}: el empleado ya tiene ${registeredDailyHours.value}h registradas ese día (máximo adicional: ${remainingDailyHours.value}h).`
+      : `El empleado ya completó las ${dayExpectedHours.value}h permitidas el ${dateLabel}.`
+  }
+  if (calculatedHours.value > remainingDailyHours.value + 0.001) {
+    if (registeredDailyHours.value <= 0) {
+      return `La jornada máxima de ${dayName} (${dateLabel}) es de ${dayExpectedHours.value}h; no puedes registrar ${calculatedHours.value}h.`
+    }
+    if (remainingDailyHours.value <= 0) {
+      return `El empleado ya completó la jornada máxima de ${dayExpectedHours.value}h el ${dateLabel}; no puede registrar más horas ese día.`
+    }
+    return `El empleado ya tiene ${registeredDailyHours.value}h registradas el ${dateLabel}; solo puede registrar hasta ${remainingDailyHours.value}h adicionales en esa fecha.`
+  }
+  return ''
+})
+
+const exceedsDailyCap = computed(() => Boolean(dailyCapErrorMessage.value))
+
+const fetchDailyAvailability = async () => {
+  if (!props.isDialogVisible || !form.value.employee_id || !form.value.novelty_date) {
+    dailyAvailability.value = null
+    return
+  }
+  loadingDailyAvailability.value = true
+  try {
+    const params = {
+      employee_id: form.value.employee_id,
+      date: form.value.novelty_date,
+    }
+    if (props.noveltyToEdit?.id) {
+      params.exclude_novelty_id = props.noveltyToEdit.id
+    }
+    const res = await $api('attendance-vacations/daily-availability', { params })
+    dailyAvailability.value = res.data || null
+
+    // Si eligió día completo pero ya tiene horas ese día, bajar a modo horas con el remanente permitido
+    if (dailyAvailability.value && !dailyAvailability.value.can_register_full_day) {
+      if (form.value.entry_mode === 'full_day' && form.value.novelty_type !== 'vacaciones_dia_completo') {
+        form.value.entry_mode = 'hours'
+        form.value.hours = Math.min(Number(form.value.hours || 2), Number(dailyAvailability.value.remaining_hours || 0))
+      }
+    } else if (dailyAvailability.value && form.value.entry_mode === 'full_day' && !isEditMode.value) {
+      form.value.hours = Number(dailyAvailability.value.expected_hours || 0)
+    }
+  } catch (err) {
+    dailyAvailability.value = null
+  } finally {
+    loadingDailyAvailability.value = false
+  }
+}
 
 const parseTimeToMinutes = t => {
   if (!t || !t.includes(':')) return null
@@ -190,16 +300,16 @@ const affectsVacation = computed(() => selectedTypeMeta.value.deducts || selecte
 
 const resultingBalance = computed(() => {
   if (selectedTypeMeta.value.deducts) {
-    return Math.round((currentBalance.value - calculatedHours.value) * 100) / 100
+    return Math.round((effectiveBaseBalance.value - calculatedHours.value) * 100) / 100
   }
   if (selectedTypeMeta.value.credits) {
-    return Math.round((currentBalance.value + calculatedHours.value) * 100) / 100
+    return Math.round((effectiveBaseBalance.value + calculatedHours.value) * 100) / 100
   }
-  return currentBalance.value
+  return effectiveBaseBalance.value
 })
 
 const isInsufficient = computed(() => {
-  return selectedTypeMeta.value.deducts && calculatedHours.value > currentBalance.value + 0.001
+  return selectedTypeMeta.value.deducts && calculatedHours.value > effectiveBaseBalance.value + 0.001
 })
 
 const showVoucherSection = computed(() => {
@@ -207,11 +317,11 @@ const showVoucherSection = computed(() => {
 })
 
 const quickHourPresets = computed(() => [
-  { label: '1h', hours: 1 },
-  { label: '2h', hours: 2 },
-  { label: '3h', hours: 3 },
-  { label: '4h (Media)', hours: 4 },
-  { label: `Día (${dayExpectedHours.value}h)`, hours: dayExpectedHours.value },
+  { label: '1h', hours: 1, disabled: !selectedTypeMeta.value.credits && 1 > remainingDailyHours.value + 0.001 },
+  { label: '2h', hours: 2, disabled: !selectedTypeMeta.value.credits && 2 > remainingDailyHours.value + 0.001 },
+  { label: '3h', hours: 3, disabled: !selectedTypeMeta.value.credits && 3 > remainingDailyHours.value + 0.001 },
+  { label: '4h (Media)', hours: 4, disabled: !selectedTypeMeta.value.credits && 4 > remainingDailyHours.value + 0.001 },
+  { label: `Día (${dayExpectedHours.value}h)`, hours: dayExpectedHours.value, disabled: !selectedTypeMeta.value.credits && (!canRegisterFullDay.value || dayExpectedHours.value <= 0) },
 ])
 
 const applyQuickHours = hrs => {
@@ -222,6 +332,26 @@ const applyQuickHours = hrs => {
 const initForm = () => {
   formError.value = ''
   voucherFiles.value = null
+
+  if (props.noveltyToEdit?.id) {
+    const n = props.noveltyToEdit
+    form.value = {
+      employee_id: n.employee_id,
+      novelty_date: n.novelty_date || getTodayStr(),
+      novelty_type: n.novelty_type || 'permiso_vacaciones_horas',
+      entry_mode: n.entry_mode || (n.start_time && n.end_time ? 'time_range' : 'hours'),
+      start_time: n.start_time || '08:00',
+      end_time: n.end_time || '10:00',
+      hours: Number(n.hours ?? 2),
+      deduct_lunch: false,
+      has_voucher: Boolean(n.has_voucher),
+      voucher_reference: n.voucher_reference || '',
+      reason: n.reason || '',
+      notes: n.notes || '',
+    }
+    return
+  }
+
   const initialType = props.initialNoveltyType || 'permiso_vacaciones_horas'
   const isFullDay = initialType === 'vacaciones_dia_completo'
   const isCredit = initialType === 'credito_ajuste_vacaciones'
@@ -244,7 +374,15 @@ const initForm = () => {
 }
 
 watch(() => props.isDialogVisible, visible => {
-  if (visible) initForm()
+  if (visible) {
+    initForm()
+    fetchDailyAvailability()
+  }
+})
+
+watch(() => [form.value.employee_id, form.value.novelty_date], () => {
+  if (!props.isDialogVisible) return
+  fetchDailyAvailability()
 })
 
 watch(() => form.value.novelty_type, newType => {
@@ -301,6 +439,10 @@ const submit = async () => {
       : 'Ingresa una cantidad de horas mayor a 0.'
     return
   }
+  if (exceedsDailyCap.value) {
+    formError.value = dailyCapErrorMessage.value
+    return
+  }
   if (isInsufficient.value) {
     formError.value = `Saldo insuficiente. Disponible actual: ${currentBalance.value}h; solicitado: ${calculatedHours.value}h.`
     return
@@ -335,14 +477,25 @@ const submit = async () => {
     fd.append('reason', form.value.reason.trim())
     if (form.value.notes?.trim()) {
       fd.append('notes', form.value.notes.trim())
+    } else if (isEditMode.value) {
+      fd.append('notes', '')
     }
 
-    const res = await $api('attendance-vacations/novelties', {
-      method: 'POST',
-      body: fd,
-    })
+    let res
+    if (isEditMode.value) {
+      fd.append('_method', 'PUT')
+      res = await $api(`attendance-vacations/novelties/${props.noveltyToEdit.id}`, {
+        method: 'POST',
+        body: fd,
+      })
+    } else {
+      res = await $api('attendance-vacations/novelties', {
+        method: 'POST',
+        body: fd,
+      })
+    }
 
-    showNotification(res.message || 'Novedad registrada correctamente', 'success')
+    showNotification(res.message || (isEditMode.value ? 'Novedad actualizada correctamente' : 'Novedad registrada correctamente'), 'success')
     if (res.data?.balance_warning?.message) {
       showNotification(res.data.balance_warning.message, res.data.balance_warning.level === 'error' ? 'error' : 'warning')
     }
@@ -377,7 +530,7 @@ const submit = async () => {
           <VIcon :icon="selectedTypeMeta.icon" />
         </div>
         <h3 class="custom-dialog-title">
-          {{ selectedTypeMeta.title }}
+          {{ isEditMode ? `Editar: ${selectedTypeMeta.title}` : selectedTypeMeta.title }}
         </h3>
         <p class="custom-dialog-subtitle">
           Período {{ periodYear }} · {{ selectedTypeMeta.badge }} · Bolsa base 80h (10 días × 8h)
@@ -402,6 +555,7 @@ const submit = async () => {
               density="comfortable"
               prepend-inner-icon="ri-user-3-line"
               color="primary"
+              :disabled="isEditMode"
               hide-details="auto"
             >
               <template #item="{ props: itemProps, item }">
@@ -471,6 +625,23 @@ const submit = async () => {
             </div>
           </div>
 
+          <!-- Aviso de horas ya registradas en la fecha -->
+          <div
+            v-if="!selectedTypeMeta.credits && dailyAvailability && isWorkingDaySelected && registeredDailyHours > 0"
+            class="d-flex align-center justify-space-between flex-wrap gap-2 px-3 py-2 rounded-lg mb-3 text-caption"
+            style="background: rgba(255, 159, 67, 0.1); border: 1px solid rgba(255, 159, 67, 0.3);"
+          >
+            <div class="d-flex align-center gap-1.5">
+              <VIcon icon="ri-information-line" size="15" color="warning" />
+              <span>
+                Ya tiene <strong>{{ registeredDailyHours }}h</strong> registradas el <strong>{{ form.novelty_date }}</strong>.
+              </span>
+            </div>
+            <VChip size="x-small" :color="remainingDailyHours > 0 ? 'warning' : 'error'" variant="tonal" class="font-weight-bold">
+              Máx. adicional hoy: {{ remainingDailyHours }}h
+            </VChip>
+          </div>
+
           <!-- Switcher Rango horario vs Horas directas vs Día completo -->
           <div
             v-if="form.novelty_type !== 'vacaciones_dia_completo' && form.novelty_type !== 'credito_ajuste_vacaciones'"
@@ -483,6 +654,7 @@ const submit = async () => {
               size="small"
               height="34"
               prepend-icon="ri-time-line"
+              :disabled="!isWorkingDaySelected || remainingDailyHours <= 0"
               @click="form.entry_mode = 'time_range'"
             >
               Rango Horario
@@ -494,6 +666,7 @@ const submit = async () => {
               size="small"
               height="34"
               prepend-icon="ri-hourglass-line"
+              :disabled="!isWorkingDaySelected || remainingDailyHours <= 0"
               @click="form.entry_mode = 'hours'"
             >
               Horas Directas
@@ -505,6 +678,7 @@ const submit = async () => {
               size="small"
               height="34"
               prepend-icon="ri-calendar-event-line"
+              :disabled="!canRegisterFullDay"
               @click="form.entry_mode = 'full_day'; form.hours = dayExpectedHours"
             >
               Día Completo ({{ dayExpectedHours }}h)
@@ -565,9 +739,10 @@ const submit = async () => {
                 :key="p.label"
                 size="small"
                 color="primary"
+                :disabled="p.disabled"
                 :variant="Number(form.hours) === p.hours ? 'elevated' : 'tonal'"
                 class="cursor-pointer font-weight-semibold"
-                @click="applyQuickHours(p.hours)"
+                @click="!p.disabled && applyQuickHours(p.hours)"
               >
                 {{ p.label }}
               </VChip>
@@ -577,6 +752,7 @@ const submit = async () => {
               type="number"
               step="0.5"
               min="0.5"
+              :max="selectedTypeMeta.credits ? 400 : remainingDailyHours"
               label="Cantidad de horas"
               suffix="h"
               variant="outlined"
@@ -584,7 +760,7 @@ const submit = async () => {
               color="primary"
               hide-details="auto"
               style="max-width: 220px;"
-              :error="isInsufficient"
+              :error="isInsufficient || exceedsDailyCap"
             />
           </template>
 
@@ -646,6 +822,14 @@ const submit = async () => {
             />
           </div>
 
+          <div v-if="isEditMode && noveltyToEdit?.has_voucher_file && noveltyToEdit?.voucher_original_name" class="text-caption text-success mb-2 d-flex align-center gap-1">
+            <VIcon icon="ri-check-line" size="14" />
+            <span>Archivo actual adjunto: {{ noveltyToEdit.voucher_original_name }}</span>
+          </div>
+          <div v-if="form.novelty_type === 'enfermedad_comprobante' && !voucherFiles && !(isEditMode && noveltyToEdit?.has_voucher_file)" class="text-caption text-medium-emphasis mb-2">
+            Si no adjuntas el certificado médico ahora, se asignará un plazo automático de <strong>2 días laborables</strong> para entregarlo.
+          </div>
+
           <VRow dense class="mt-1">
             <VCol cols="12" sm="6">
               <VTextField
@@ -684,9 +868,9 @@ const submit = async () => {
           </div>
           <div class="d-flex align-center justify-space-between text-center gap-2">
             <div class="flex-grow-1">
-              <div class="text-caption text-medium-emphasis">Saldo Actual</div>
-              <div class="text-h6 font-weight-bold text-high-emphasis">{{ currentBalance }}h</div>
-              <div class="text-caption text-medium-emphasis">{{ formatDaysHours(currentBalance, dailyRef) }}</div>
+              <div class="text-caption text-medium-emphasis">{{ isEditMode ? 'Saldo Base' : 'Saldo Actual' }}</div>
+              <div class="text-h6 font-weight-bold text-high-emphasis">{{ effectiveBaseBalance }}h</div>
+              <div class="text-caption text-medium-emphasis">{{ formatDaysHours(effectiveBaseBalance, dailyRef) }}</div>
             </div>
 
             <VIcon icon="ri-arrow-right-s-line" size="20" class="text-disabled flex-shrink-0" />
@@ -724,8 +908,11 @@ const submit = async () => {
           Esta novedad <strong>NO descuenta horas</strong> de la bolsa de vacaciones (saldo actual intacto: <strong>{{ currentBalance }}h / {{ formatDaysHours(currentBalance, dailyRef) }}</strong>).
         </VAlert>
 
+        <VAlert v-if="exceedsDailyCap" type="error" variant="tonal" density="compact" class="mb-3 rounded-lg">
+          {{ dailyCapErrorMessage }}
+        </VAlert>
         <VAlert v-if="isInsufficient" type="error" variant="tonal" density="compact" class="mb-3 rounded-lg">
-          Saldo insuficiente: el empleado solo dispone de <strong>{{ currentBalance }}h</strong>.
+          Saldo insuficiente: el empleado solo dispone de <strong>{{ effectiveBaseBalance }}h</strong>.
         </VAlert>
         <VAlert v-else-if="selectedTypeMeta.deducts && resultingBalance <= 0 && calculatedHours > 0" type="warning" variant="tonal" density="compact" class="mb-3 rounded-lg">
           Atención: este registro dejará la bolsa de vacaciones del empleado en <strong>0.00h disponibles</strong>.
@@ -758,13 +945,13 @@ const submit = async () => {
           :color="selectedTypeMeta.credits ? 'success' : 'primary'"
           variant="elevated"
           :loading="saving"
-          :disabled="isInsufficient"
+          :disabled="isInsufficient || exceedsDailyCap || loadingDailyAvailability"
           prepend-icon="ri-check-line"
           class="rounded-lg px-6 font-weight-bold"
           height="40"
           @click="submit"
         >
-          {{ selectedTypeMeta.credits ? 'Acreditar Horas' : 'Guardar Novedad' }}
+          {{ isEditMode ? 'Guardar Cambios' : selectedTypeMeta.credits ? 'Acreditar Horas' : 'Guardar Novedad' }}
         </VBtn>
       </VCardActions>
     </VCard>

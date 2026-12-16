@@ -17,6 +17,7 @@ const { showNotification } = useGlobalToast()
 
 const saving = ref(false)
 const formError = ref('')
+const dailyAvailability = ref(null)
 
 const getTodayStr = () => {
   const d = new Date()
@@ -142,6 +143,54 @@ const exceedsBalance = computed(() => {
   return Number(form.value.vacation_hours_used || 0) > effectiveAvailableHours.value + 0.001
 })
 
+const remainingDailyVacHours = computed(() => {
+  if (!dailyAvailability.value) return Number(form.value.expected_hours || 0)
+  if (!dailyAvailability.value.is_working_day) return 0
+  return Math.max(0, Number(dailyAvailability.value.remaining_hours ?? 0))
+})
+
+const registeredDailyHours = computed(() => Number(dailyAvailability.value?.registered_hours ?? 0))
+const canRegisterFullDay = computed(() => dailyAvailability.value ? Boolean(dailyAvailability.value.can_register_full_day) : true)
+
+const dailyCapErrorMessage = computed(() => {
+  const vac = Number(form.value.vacation_hours_used || 0)
+  if (vac <= 0) return ''
+  if (dailyAvailability.value && !dailyAvailability.value.is_working_day) {
+    return `${dailyAvailability.value.day_name} (${form.value.attendance_date}) es un día no laborable (0h); no se pueden descontar vacaciones en esa fecha.`
+  }
+  if (form.value.status === 'vacaciones_completas' && !canRegisterFullDay.value) {
+    return `No se puede registrar día completo: ya existen ${registeredDailyHours.value}h registradas el ${form.value.attendance_date} (máximo adicional: ${remainingDailyVacHours.value}h).`
+  }
+  if (vac > remainingDailyVacHours.value + 0.001) {
+    return registeredDailyHours.value > 0
+      ? `El empleado ya tiene ${registeredDailyHours.value}h registradas el ${form.value.attendance_date}; solo puede aplicar hasta ${remainingDailyVacHours.value}h adicionales.`
+      : `La jornada máxima del día es ${dailyAvailability.value?.expected_hours ?? form.value.expected_hours}h; no puedes aplicar ${vac}h.`
+  }
+  return ''
+})
+
+const exceedsDailyCap = computed(() => Boolean(dailyCapErrorMessage.value))
+
+const fetchDailyAvailability = async () => {
+  if (!props.isDialogVisible || !form.value.employee_id || !form.value.attendance_date) {
+    dailyAvailability.value = null
+    return
+  }
+  try {
+    const params = {
+      employee_id: form.value.employee_id,
+      date: form.value.attendance_date,
+    }
+    if (props.attendanceToEdit?.id) {
+      params.exclude_attendance_id = props.attendanceToEdit.id
+    }
+    const res = await $api('attendance-vacations/daily-availability', { params })
+    dailyAvailability.value = res.data || null
+  } catch {
+    dailyAvailability.value = null
+  }
+}
+
 const applyScheduleDefaults = (onlyExpected = false) => {
   const sch = scheduleForSelectedDate.value
   if (!sch) return
@@ -215,7 +264,15 @@ const initForm = () => {
 }
 
 watch(() => props.isDialogVisible, visible => {
-  if (visible) initForm()
+  if (visible) {
+    initForm()
+    fetchDailyAvailability()
+  }
+})
+
+watch(() => [form.value.employee_id, form.value.attendance_date], () => {
+  if (!props.isDialogVisible) return
+  fetchDailyAvailability()
 })
 
 watch(() => form.value.attendance_date, (newVal, oldVal) => {
@@ -253,6 +310,10 @@ const submit = async () => {
   }
   if (!form.value.attendance_date) {
     formError.value = 'Selecciona la fecha de asistencia.'
+    return
+  }
+  if (exceedsDailyCap.value) {
+    formError.value = dailyCapErrorMessage.value
     return
   }
   if (exceedsBalance.value) {
@@ -502,12 +563,20 @@ const submit = async () => {
                 size="x-small"
                 :variant="form.status === 'vacaciones_completas' ? 'elevated' : 'tonal'"
                 color="info"
+                :disabled="!canRegisterFullDay"
                 class="cursor-pointer font-weight-semibold"
-                @click="applyQuickVacationHours('full')"
+                @click="canRegisterFullDay && applyQuickVacationHours('full')"
               >
                 Día completo ({{ form.expected_hours || 8 }}h)
               </VChip>
             </div>
+          </div>
+
+          <div
+            v-if="registeredDailyHours > 0"
+            class="text-caption text-warning font-weight-medium mb-2"
+          >
+            Ya tiene {{ registeredDailyHours }}h registradas el {{ form.attendance_date }} (máximo adicional permitido hoy: {{ remainingDailyVacHours }}h).
           </div>
 
           <VRow dense>
@@ -569,6 +638,15 @@ const submit = async () => {
             hide-details="auto"
           />
 
+          <VAlert
+            v-if="exceedsDailyCap"
+            type="error"
+            variant="tonal"
+            density="compact"
+            class="mt-3 rounded-lg"
+          >
+            {{ dailyCapErrorMessage }}
+          </VAlert>
           <VAlert
             v-if="exceedsBalance"
             type="error"
@@ -643,7 +721,7 @@ const submit = async () => {
           color="primary"
           variant="elevated"
           :loading="saving"
-          :disabled="exceedsBalance"
+          :disabled="exceedsBalance || exceedsDailyCap"
           prepend-icon="ri-save-3-line"
           class="rounded-lg px-6 font-weight-bold"
           height="40"
