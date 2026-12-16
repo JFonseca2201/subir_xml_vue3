@@ -59,6 +59,18 @@ const fuelLevels = [
 const showClientDialog = ref(false)
 const showCompanyDialog = ref(false)
 const showVehicleDialog = ref(false)
+const showNoVehicleConfirmDialog = ref(false)
+const pendingNoVehicleAction = ref('save') // 'save' | 'draft'
+
+const confirmProceedWithoutVehicle = async () => {
+  const action = pendingNoVehicleAction.value
+  showNoVehicleConfirmDialog.value = false
+  if (action === 'draft') {
+    await saveDraft(true)
+  } else {
+    await saveWorkOrder(true)
+  }
+}
 const showAddServiceDialog = ref(false)
 const productSearch = ref(null)
 
@@ -207,22 +219,11 @@ const validateForm = async () => {
     return false
   }
 
-  if (hasServices.value && !workOrder.value.vehicle_id) {
-    await assignDefaultVehicle()
-    if (!workOrder.value.vehicle_id) {
-      validationErrorMessage.value = 'La orden contiene servicios y requiere asociar un vehículo.'
-      showValidationError.value = true
-      showNotification('La orden contiene servicios y requiere asociar un vehículo.', 'warning')
-
-      return false
-    }
-  }
-
   return true
 }
 
 
-const saveWorkOrder = async () => {
+const saveWorkOrder = async (bypassNoVehicleConfirm = false) => {
   if (!(await validateForm())) return
 
   for (const item of workOrder.value.items) {
@@ -240,6 +241,13 @@ const saveWorkOrder = async () => {
         }
       }
     }
+  }
+
+  if (bypassNoVehicleConfirm !== true && (!workOrder.value.vehicle_id || !selectedVehicle.value)) {
+    pendingNoVehicleAction.value = 'save'
+    showNoVehicleConfirmDialog.value = true
+
+    return
   }
 
   isLoading.value = true
@@ -280,8 +288,15 @@ const saveWorkOrder = async () => {
   }
 }
 
-const saveDraft = async () => {
+const saveDraft = async (bypassNoVehicleConfirm = false) => {
   if (!(await validateForm())) return
+
+  if (bypassNoVehicleConfirm !== true && (!workOrder.value.vehicle_id || !selectedVehicle.value)) {
+    pendingNoVehicleAction.value = 'draft'
+    showNoVehicleConfirmDialog.value = true
+
+    return
+  }
 
   isLoading.value = true
   try {
@@ -1315,7 +1330,7 @@ onMounted(() => {
               <VCardActions class="pa-4 bg-white d-flex flex-column gap-2">
                 <VBtn block color="primary" variant="elevated" height="44" prepend-icon="ri-save-3-line"
                   class="rounded-lg font-weight-bold elevation-2 text-none"
-                  style="font-size: 0.95rem; letter-spacing: 0.3px;" :loading="isLoading" @click="saveWorkOrder">
+                  style="font-size: 0.95rem; letter-spacing: 0.3px;" :loading="isLoading" @click="saveWorkOrder()">
                   {{ originalStatus === 'draft' ? 'Finalizar Orden de Trabajo' : 'Guardar Cambios' }}
                 </VBtn>
 
@@ -1328,7 +1343,7 @@ onMounted(() => {
 
                   <VBtn v-if="originalStatus === 'draft'" color="info" variant="flat" height="38"
                     prepend-icon="ri-draft-line" class="rounded-lg font-weight-semibold text-none" style="flex: 1;"
-                    :loading="isLoading" @click="saveDraft">
+                    :loading="isLoading" @click="saveDraft()">
                     Borrador
                   </VBtn>
 
@@ -1358,6 +1373,49 @@ onMounted(() => {
 
     <!-- Dialog para agregar servicio express -->
     <AddServiceDialog v-model:isDialogVisible="showAddServiceDialog" @service-added="handleServiceAdded" />
+
+    <!-- Confirmación cuando se guarda una orden de trabajo sin vehículo asignado -->
+    <VDialog v-model="showNoVehicleConfirmDialog" max-width="460" persistent>
+      <VCard class="custom-dialog-card elevation-24">
+        <div class="custom-dialog-header-warning">
+          <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
+            @click="showNoVehicleConfirmDialog = false" />
+          <div class="custom-dialog-avatar">
+            <VIcon icon="ri-car-line" />
+          </div>
+          <h3 class="custom-dialog-title">
+            Orden sin Vehículo
+          </h3>
+          <p class="custom-dialog-subtitle">
+            Confirmación antes de continuar
+          </p>
+        </div>
+
+        <VCardText class="pa-5 text-center">
+          <p class="text-body-1 font-weight-semibold text-high-emphasis mb-2">
+            ¿Está seguro que desea generar la orden sin un vehículo?
+          </p>
+          <p class="text-caption text-medium-emphasis mb-0">
+            No se ha seleccionado ningún vehículo para esta orden de trabajo. Si deseas vincular uno, presiona Cancelar para seleccionarlo o registrarlo.
+          </p>
+          <VAlert v-if="hasServices" type="warning" variant="tonal" density="compact" class="mt-3 text-left text-caption">
+            Esta orden incluye servicios. Puedes continuar sin vehículo si lo deseas, o cancelar para asociar el vehículo atendido.
+          </VAlert>
+        </VCardText>
+
+        <VDivider />
+        <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface">
+          <VBtn variant="outlined" color="secondary" prepend-icon="ri-close-line"
+            class="rounded-lg px-5 font-weight-medium" height="40" @click="showNoVehicleConfirmDialog = false">
+            Cancelar
+          </VBtn>
+          <VBtn color="primary" variant="elevated" prepend-icon="ri-check-line"
+            class="rounded-lg px-6 font-weight-bold" height="40" @click="confirmProceedWithoutVehicle">
+            Sí, continuar sin vehículo
+          </VBtn>
+        </VCardActions>
+      </VCard>
+    </VDialog>
 
     <!-- Diálogo para escoger vehículo cuando el cliente tiene múltiples vehículos -->
     <VDialog v-model="showVehicleSuggestionDialog" max-width="520" scrollable>

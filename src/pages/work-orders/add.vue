@@ -217,10 +217,12 @@ const validateForm = async () => {
   showValidationError.value = true
 
   let isFormRefValid = true
+  let firstFormError = ''
   if (formRef.value) {
-    const { valid } = await formRef.value.validate()
+    const { valid, errors } = await formRef.value.validate()
     if (!valid) {
       isFormRefValid = false
+      firstFormError = errors?.[0]?.errorMessages?.[0] || ''
     }
   }
 
@@ -264,18 +266,10 @@ const validateForm = async () => {
     }
   }
 
-  if (hasServices.value && (!workOrder.value.vehicle_id || !selectedVehicle.value)) {
-    await assignDefaultVehicle()
-    if (!workOrder.value.vehicle_id || !selectedVehicle.value) {
-      validationErrorMessage.value = 'La orden contiene servicios y requiere asociar un vehículo.'
-      showNotification('La orden contiene servicios y requiere asociar un vehículo.', 'warning')
-      return false
-    }
-  }
-
   if (!isFormRefValid) {
-    validationErrorMessage.value = 'Por favor, complete todos los campos obligatorios marcados con *'
-    showNotification('Por favor, complete todos los campos obligatorios marcados con *', 'warning')
+    const msg = firstFormError || 'Por favor, complete todos los campos obligatorios marcados con *'
+    validationErrorMessage.value = msg
+    showNotification(msg, 'warning')
     return false
   }
 
@@ -1090,11 +1084,8 @@ onActivated(async () => {
                   <div style="text-transform: capitalize;">
                     <VSearch v-model="selectedVehicle" :return-object="true" endpoint="vehicles/search"
                       item-title="license_plate"
-                      :label="hasServices ? 'Vehículo * (Obligatorio para servicios)' : 'Vehículo (Opcional)'"
-                      icon="ri-car-line" :initial-item="selectedVehicle"
-                      :rules="[v => (!hasServices || !!v || !!workOrder.vehicle_id) || 'Debe asociar un vehículo obligatorio para servicios']"
-                      :error="showValidationError && hasServices && (!selectedVehicle || !workOrder.vehicle_id)"
-                      :error-messages="showValidationError && hasServices && (!selectedVehicle || !workOrder.vehicle_id) ? ['Debe asociar un vehículo obligatorio para servicios'] : []">
+                      :label="hasServices ? 'Vehículo (Recomendado para servicios)' : 'Vehículo (Opcional)'"
+                      icon="ri-car-line" :initial-item="selectedVehicle">
 
                       <template #item="{ props, item }">
                         <!-- Agregamos border-b para la línea separadora entre cada vehículo -->
@@ -1602,7 +1593,7 @@ onActivated(async () => {
               <VCardActions class="pa-4 bg-white d-flex flex-column gap-2">
                 <VBtn block color="primary" variant="elevated" height="44" prepend-icon="ri-save-3-line"
                   class="rounded-lg font-weight-bold elevation-2 text-none"
-                  style="font-size: 0.95rem; letter-spacing: 0.3px;" :loading="isSubmitting" @click="saveWorkOrder">
+                  style="font-size: 0.95rem; letter-spacing: 0.3px;" :loading="isSubmitting" @click="saveWorkOrder()">
                   Guardar Orden
                 </VBtn>
 
@@ -1610,7 +1601,7 @@ onActivated(async () => {
 
                   <VBtn color="info" variant="flat" height="38" prepend-icon="ri-draft-line"
                     class="rounded-lg font-weight-semibold text-none" style="flex: 1;" :loading="isSavingDraft"
-                    @click="saveDraft">
+                    @click="saveDraft()">
                     Borrador
                   </VBtn>
 
@@ -1665,6 +1656,9 @@ onActivated(async () => {
           <p class="text-caption text-medium-emphasis mb-0">
             No se ha seleccionado ningún vehículo para esta orden de trabajo. Si deseas vincular uno, presiona Cancelar para seleccionarlo o registrarlo.
           </p>
+          <VAlert v-if="hasServices" type="warning" variant="tonal" density="compact" class="mt-3 text-left text-caption">
+            Esta orden incluye servicios. Puedes continuar sin vehículo si lo deseas, o cancelar para asociar el vehículo atendido.
+          </VAlert>
         </VCardText>
 
         <VDivider />
