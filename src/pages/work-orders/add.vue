@@ -110,6 +110,18 @@ const fuelLevels = [
 const showClientDialog = ref(false)
 const showCompanyDialog = ref(false)
 const showVehicleDialog = ref(false)
+const showNoVehicleConfirmDialog = ref(false)
+const pendingNoVehicleAction = ref('create') // 'create' | 'draft'
+
+const confirmProceedWithoutVehicle = async () => {
+  const action = pendingNoVehicleAction.value
+  showNoVehicleConfirmDialog.value = false
+  if (action === 'draft') {
+    await saveDraft(true)
+  } else {
+    await saveWorkOrder(true)
+  }
+}
 const showAddServiceDialog = ref(false)
 const productSearch = ref(null)
 
@@ -271,7 +283,7 @@ const validateForm = async () => {
 }
 
 
-const saveWorkOrder = async () => {
+const saveWorkOrder = async (bypassNoVehicleConfirm = false) => {
   if (!(await validateForm())) {
     console.log('Error de validación')
 
@@ -288,6 +300,14 @@ const saveWorkOrder = async () => {
         return
       }
     }
+  }
+
+  // Confirmar explícitamente si se genera la orden sin un vehículo asociado
+  if (bypassNoVehicleConfirm !== true && (!workOrder.value.vehicle_id || !selectedVehicle.value)) {
+    pendingNoVehicleAction.value = 'create'
+    showNoVehicleConfirmDialog.value = true
+
+    return
   }
 
   isSubmitting.value = true
@@ -336,7 +356,7 @@ const saveWorkOrder = async () => {
   }
 }
 
-const saveDraft = async () => {
+const saveDraft = async (bypassNoVehicleConfirm = false) => {
   if (!workOrder.value.client_id) {
     showNotification('Debe seleccionar un cliente para guardar el borrador', 'warning')
 
@@ -347,6 +367,13 @@ const saveDraft = async () => {
     validationErrorMessage.value = 'Debe agregar al menos un producto o servicio para guardar el borrador.'
     showValidationError.value = true
     showNotification('Debe agregar al menos un producto o servicio a la orden de trabajo', 'warning')
+
+    return
+  }
+
+  if (bypassNoVehicleConfirm !== true && (!workOrder.value.vehicle_id || !selectedVehicle.value)) {
+    pendingNoVehicleAction.value = 'draft'
+    showNoVehicleConfirmDialog.value = true
 
     return
   }
@@ -1613,6 +1640,46 @@ onActivated(async () => {
 
     <!-- Dialog para agregar servicio express -->
     <AddServiceDialog v-model:isDialogVisible="showAddServiceDialog" @service-added="handleServiceAdded" />
+
+    <!-- Confirmación cuando se genera una orden de trabajo sin vehículo asignado -->
+    <VDialog v-model="showNoVehicleConfirmDialog" max-width="460" persistent>
+      <VCard class="custom-dialog-card elevation-24">
+        <div class="custom-dialog-header-warning">
+          <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
+            @click="showNoVehicleConfirmDialog = false" />
+          <div class="custom-dialog-avatar">
+            <VIcon icon="ri-car-line" />
+          </div>
+          <h3 class="custom-dialog-title">
+            Orden sin Vehículo
+          </h3>
+          <p class="custom-dialog-subtitle">
+            Confirmación antes de continuar
+          </p>
+        </div>
+
+        <VCardText class="pa-5 text-center">
+          <p class="text-body-1 font-weight-semibold text-high-emphasis mb-2">
+            ¿Está seguro que desea generar la orden sin un vehículo?
+          </p>
+          <p class="text-caption text-medium-emphasis mb-0">
+            No se ha seleccionado ningún vehículo para esta orden de trabajo. Si deseas vincular uno, presiona Cancelar para seleccionarlo o registrarlo.
+          </p>
+        </VCardText>
+
+        <VDivider />
+        <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface">
+          <VBtn variant="outlined" color="secondary" prepend-icon="ri-close-line"
+            class="rounded-lg px-5 font-weight-medium" height="40" @click="showNoVehicleConfirmDialog = false">
+            Cancelar
+          </VBtn>
+          <VBtn color="primary" variant="elevated" prepend-icon="ri-check-line"
+            class="rounded-lg px-6 font-weight-bold" height="40" @click="confirmProceedWithoutVehicle">
+            Sí, continuar sin vehículo
+          </VBtn>
+        </VCardActions>
+      </VCard>
+    </VDialog>
 
     <!-- Diálogo para escoger vehículo cuando el cliente tiene múltiples vehículos -->
     <VDialog v-model="showVehicleSuggestionDialog" max-width="520" scrollable>

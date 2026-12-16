@@ -25,6 +25,28 @@ const dateFormatted = ref('')
 const alreadyCounted = ref(false)
 const isSealed = ref(false)
 const prevCountDetailsDialog = ref(false)
+const preloadedFromPreviousDate = ref(null)
+
+// Helpers estrictos de precisión a centavos enteros (evita errores de punto flotante y evita ocultar diferencias de ±$0,01)
+const toCents = value => {
+  const num = Number(value)
+  if (!Number.isFinite(num)) return 0
+  return Math.round(num * 100)
+}
+
+const fromCents = cents => {
+  const safe = Math.round(Number(cents) || 0)
+  return safe === 0 ? 0 : safe / 100
+}
+
+const getDenomQty = (mapObj, denom) => {
+  if (!mapObj || typeof mapObj !== 'object') return 0
+  const key = String(denom)
+  const floatKey = String(parseFloat(denom))
+  const raw = mapObj[key] ?? mapObj[floatKey] ?? 0
+  const parsed = parseInt(raw, 10)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0
+}
 
 const initialBalances = ref({
   cash: 0,
@@ -94,63 +116,101 @@ const payload = ref({
   observations: '',
 })
 
-const totalBills = computed(() => {
+const totalBillsCents = computed(() => {
   return billsList.reduce((sum, val) => {
-    const qty = parseInt(payload.value.cash_details.bills[val]) || 0
+    const qty = Math.max(0, parseInt(payload.value.cash_details.bills[val], 10) || 0)
 
-    return sum + (val * qty)
+    return sum + (toCents(val) * qty)
   }, 0)
 })
 
-const totalCoins = computed(() => {
+const totalBills = computed(() => fromCents(totalBillsCents.value))
+
+const totalCoinsCents = computed(() => {
   return coinsList.reduce((sum, val) => {
-    const qty = parseInt(payload.value.cash_details.coins[val]) || 0
+    const qty = Math.max(0, parseInt(payload.value.cash_details.coins[val], 10) || 0)
 
-    return sum + (parseFloat(val) * qty)
+    return sum + (toCents(val) * qty)
   }, 0)
 })
 
-const totalCash = computed(() => {
-  return totalBills.value + totalCoins.value
-})
+const totalCoins = computed(() => fromCents(totalCoinsCents.value))
+
+const totalCashCents = computed(() => totalBillsCents.value + totalCoinsCents.value)
+const totalCash = computed(() => fromCents(totalCashCents.value))
 
 const pichinchaVal = computed({
   get: () => payload.value.pichincha_total,
-  set: val => { payload.value.pichincha_total = parseFloat(val) || 0 },
+  set: val => { payload.value.pichincha_total = fromCents(toCents(val)) },
 })
 
 const guayaquilVal = computed({
   get: () => payload.value.guayaquil_total,
-  set: val => { payload.value.guayaquil_total = parseFloat(val) || 0 },
+  set: val => { payload.value.guayaquil_total = fromCents(toCents(val)) },
 })
 
-const grandTotal = computed(() => {
-  return totalCash.value + (parseFloat(payload.value.pichincha_total) || 0) + (parseFloat(payload.value.guayaquil_total) || 0)
+const systemTotalCents = computed(() => {
+  return toCents(systemBalances.value.cash)
+    + toCents(systemBalances.value.pichincha)
+    + toCents(systemBalances.value.guayaquil)
 })
 
-// Differences vs. live system balances
-const cashDifference = computed(() => {
-  return totalCash.value - systemBalances.value.cash
+const systemTotal = computed(() => fromCents(systemTotalCents.value))
+
+const grandTotalCents = computed(() => {
+  return totalCashCents.value
+    + toCents(payload.value.pichincha_total)
+    + toCents(payload.value.guayaquil_total)
 })
 
-const pichinchaDifference = computed(() => {
-  return (parseFloat(payload.value.pichincha_total) || 0) - systemBalances.value.pichincha
-})
+const grandTotal = computed(() => fromCents(grandTotalCents.value))
 
-const guayaquilDifference = computed(() => {
-  return (parseFloat(payload.value.guayaquil_total) || 0) - systemBalances.value.guayaquil
-})
+// Differences vs. live system balances (estrictamente en centavos enteros)
+const cashDifferenceCents = computed(() => totalCashCents.value - toCents(systemBalances.value.cash))
+const cashDifference = computed(() => fromCents(cashDifferenceCents.value))
 
-const totalDifferenceSystem = computed(() => {
-  const systemTotal = systemBalances.value.cash + systemBalances.value.pichincha + systemBalances.value.guayaquil
+const pichinchaDifferenceCents = computed(() => toCents(payload.value.pichincha_total) - toCents(systemBalances.value.pichincha))
+const pichinchaDifference = computed(() => fromCents(pichinchaDifferenceCents.value))
 
-  return grandTotal.value - systemTotal
-})
+const guayaquilDifferenceCents = computed(() => toCents(payload.value.guayaquil_total) - toCents(systemBalances.value.guayaquil))
+const guayaquilDifference = computed(() => fromCents(guayaquilDifferenceCents.value))
+
+const totalDifferenceSystemCents = computed(() => grandTotalCents.value - systemTotalCents.value)
+const totalDifferenceSystem = computed(() => fromCents(totalDifferenceSystemCents.value))
+
+// Solo se considera cuadrado cuando la diferencia exacta en centavos es 0 (nunca oculta ±$0,01)
+const isSystemBalanced = computed(() => totalDifferenceSystemCents.value === 0)
 
 // Total difference vs. previous close (carry-over check)
 const totalDifference = computed(() => {
-  return grandTotal.value - initialBalances.value.total
+  return fromCents(grandTotalCents.value - toCents(initialBalances.value.total))
 })
+
+const applyCashDetailsToPayload = details => {
+  billsList.forEach(b => {
+    payload.value.cash_details.bills[b] = getDenomQty(details?.bills, b)
+  })
+  coinsList.forEach(c => {
+    payload.value.cash_details.coins[c] = getDenomQty(details?.coins, c)
+  })
+}
+
+const clearCashCount = () => {
+  if (saving.value || loading.value || isSealed.value) return
+  billsList.forEach(b => {
+    payload.value.cash_details.bills[b] = 0
+  })
+  coinsList.forEach(c => {
+    payload.value.cash_details.coins[c] = 0
+  })
+  preloadedFromPreviousDate.value = null
+}
+
+const restorePreviousCashCount = () => {
+  if (saving.value || loading.value || isSealed.value || !initialBalances.value.cash_details) return
+  applyCashDetailsToPayload(initialBalances.value.cash_details)
+  preloadedFromPreviousDate.value = initialBalances.value.origin_date || null
+}
 
 // Helper functions for denomination steppers
 const incrementBill = denom => {
@@ -179,12 +239,14 @@ const decrementCoin = denom => {
   }
 }
 
-// Currency formatter
+// Currency formatter (normaliza -0 y garantiza siempre exactitud a 2 decimales)
 const formatCurrency = value => {
+  const safeVal = fromCents(toCents(value))
+
   return new Intl.NumberFormat('es-EC', {
     style: 'currency',
     currency: 'USD',
-  }).format(value || 0)
+  }).format(safeVal)
 }
 
 // Extraer siempre la fecha limpia YYYY-MM-DD independientemente del formato recibido (ISO, Timestamp, etc.)
@@ -281,12 +343,12 @@ const getActiveBills = cashDetails => {
   const active = []
 
   billsList.forEach(denom => {
-    const qty = parseInt(cashDetails.bills[denom]) || 0
+    const qty = getDenomQty(cashDetails.bills, denom)
     if (qty > 0) {
       active.push({
         denom,
         qty,
-        total: denom * qty,
+        total: fromCents(toCents(denom) * qty),
       })
     }
   })
@@ -299,12 +361,12 @@ const getActiveCoins = cashDetails => {
   const active = []
 
   coinsList.forEach(denom => {
-    const qty = parseInt(cashDetails.coins[denom]) || 0
+    const qty = getDenomQty(cashDetails.coins, denom)
     if (qty > 0) {
       active.push({
         denom,
         qty,
-        total: parseFloat(denom) * qty,
+        total: fromCents(toCents(denom) * qty),
       })
     }
   })
@@ -380,35 +442,31 @@ const fetchStatus = async date => {
       // Populate form if there's already counted data for selected date
       if (response.already_counted && response.current_data) {
         const data = response.current_data
+        preloadedFromPreviousDate.value = null
 
-        payload.value.pichincha_total = parseFloat(data.pichincha_total) || 0
-        payload.value.guayaquil_total = parseFloat(data.guayaquil_total) || 0
+        payload.value.pichincha_total = fromCents(toCents(data.pichincha_total))
+        payload.value.guayaquil_total = fromCents(toCents(data.guayaquil_total))
         payload.value.observations = data.observations || ''
 
         if (data.cash_details) {
-          const details = data.cash_details
-          if (details.bills) {
-            billsList.forEach(b => {
-              payload.value.cash_details.bills[b] = parseInt(details.bills[b]) || 0
-            })
-          }
-          if (details.coins) {
-            coinsList.forEach(c => {
-              payload.value.cash_details.coins[c] = parseInt(details.coins[c]) || 0
-            })
-          }
+          applyCashDetailsToPayload(data.cash_details)
+        } else {
+          clearCashCount()
         }
       } else {
-        // En un día nuevo pendiente de conteo, sincronizar automáticamente los saldos reales de sistema para los bancos
-        payload.value.pichincha_total = parseFloat(response.system_balances?.pichincha) || 0
-        payload.value.guayaquil_total = parseFloat(response.system_balances?.guayaquil) || 0
+        // En un día nuevo pendiente de conteo:
+        // 1) Sincronizar saldos bancarios con sistema
+        // 2) Precargar las denominaciones exactas dejadas en el cierre anterior (100% editables)
+        payload.value.pichincha_total = fromCents(toCents(response.system_balances?.pichincha))
+        payload.value.guayaquil_total = fromCents(toCents(response.system_balances?.guayaquil))
         payload.value.observations = ''
-        billsList.forEach(b => {
-          payload.value.cash_details.bills[b] = 0
-        })
-        coinsList.forEach(c => {
-          payload.value.cash_details.coins[c] = 0
-        })
+
+        if (response.initial_balances?.cash_details) {
+          applyCashDetailsToPayload(response.initial_balances.cash_details)
+          preloadedFromPreviousDate.value = response.initial_balances.origin_date || null
+        } else {
+          clearCashCount()
+        }
       }
     }
   } catch (error) {
@@ -539,11 +597,11 @@ watch(() => payload.value.count_date, newDate => {
 
 // Helper functions to get previous counts safely
 const getPrevBillQty = denom => {
-  return initialBalances.value.cash_details?.bills?.[denom] ?? 0
+  return getDenomQty(initialBalances.value.cash_details?.bills, denom)
 }
 
 const getPrevCoinQty = denom => {
-  return initialBalances.value.cash_details?.coins?.[denom] ?? 0
+  return getDenomQty(initialBalances.value.cash_details?.coins, denom)
 }
 
 // Initialize & Auto-refresh on navigation
@@ -1004,7 +1062,7 @@ onActivated(() => {
                       SISTEMA
                     </div>
                     <div class="font-weight-bold font-mono text-caption text-indigo text-truncate">
-                      {{ formatCurrency(systemBalances.cash + systemBalances.pichincha + systemBalances.guayaquil) }}
+                      {{ formatCurrency(systemTotal) }}
                     </div>
                   </div>
                   <div class="flex-1 pa-1.5 rounded-lg bg-white border border-success" style="flex: 1 1 0;">
@@ -1099,8 +1157,12 @@ onActivated(() => {
                       </div>
                     </td>
                     <td class="py-3 px-3 text-center">
-                      <div class="font-weight-black font-mono text-body-1 text-success">
+                      <div class="font-weight-black font-mono text-body-1"
+                        :class="cashDifferenceCents === 0 ? 'text-success' : 'text-error'">
                         {{ formatCurrency(totalCash) }}
+                      </div>
+                      <div v-if="cashDifferenceCents !== 0" class="text-caption font-mono font-weight-bold text-error">
+                        Dif: {{ cashDifferenceCents > 0 ? '+' : '' }}{{ formatCurrency(cashDifference) }}
                       </div>
                     </td>
                   </tr>
@@ -1133,8 +1195,12 @@ onActivated(() => {
                       </div>
                     </td>
                     <td class="py-3 px-3 text-center">
-                      <div class="font-weight-black font-mono text-body-1 text-success">
+                      <div class="font-weight-black font-mono text-body-1"
+                        :class="pichinchaDifferenceCents === 0 ? 'text-success' : 'text-error'">
                         {{ formatCurrency(payload.pichincha_total) }}
+                      </div>
+                      <div v-if="pichinchaDifferenceCents !== 0" class="text-caption font-mono font-weight-bold text-error">
+                        Dif: {{ pichinchaDifferenceCents > 0 ? '+' : '' }}{{ formatCurrency(pichinchaDifference) }}
                       </div>
                     </td>
                   </tr>
@@ -1167,8 +1233,12 @@ onActivated(() => {
                       </div>
                     </td>
                     <td class="py-3 px-3 text-center">
-                      <div class="font-weight-black font-mono text-body-1 text-success">
+                      <div class="font-weight-black font-mono text-body-1"
+                        :class="guayaquilDifferenceCents === 0 ? 'text-success' : 'text-error'">
                         {{ formatCurrency(payload.guayaquil_total) }}
+                      </div>
+                      <div v-if="guayaquilDifferenceCents !== 0" class="text-caption font-mono font-weight-bold text-error">
+                        Dif: {{ guayaquilDifferenceCents > 0 ? '+' : '' }}{{ formatCurrency(guayaquilDifference) }}
                       </div>
                     </td>
                   </tr>
@@ -1184,9 +1254,10 @@ onActivated(() => {
                       {{ formatCurrency(initialBalances.total) }}
                     </td>
                     <td class="py-3 px-3 text-center font-weight-black font-mono text-body-1 text-indigo">
-                      {{ formatCurrency(systemBalances.cash + systemBalances.pichincha + systemBalances.guayaquil) }}
+                      {{ formatCurrency(systemTotal) }}
                     </td>
-                    <td class="py-3 px-3 text-center font-weight-black font-mono text-body-1 text-success">
+                    <td class="py-3 px-3 text-center font-weight-black font-mono text-body-1"
+                      :class="isSystemBalanced ? 'text-success' : 'text-error'">
                       {{ formatCurrency(grandTotal) }}
                     </td>
                   </tr>
@@ -1240,26 +1311,25 @@ onActivated(() => {
                 </div>
               </div>
               <div class="text-body-1 font-weight-black font-mono text-slate-800">
-                {{ formatCurrency(systemBalances.cash + systemBalances.pichincha + systemBalances.guayaquil) }}
+                {{ formatCurrency(systemTotal) }}
               </div>
             </div>
 
-            <!-- Diferencia (Alerta Cuadrado / Descuadre) -->
+            <!-- Diferencia (Alerta Cuadrado / Descuadre con precisión exacta a 1 centavo) -->
             <div class="pa-4 rounded-xl text-center"
-              :class="Math.abs(totalDifferenceSystem) < 0.01 ? 'bg-success-tonal border-success' : 'bg-error-tonal border-error'">
+              :class="isSystemBalanced ? 'bg-success-tonal border-success' : 'bg-error-tonal border-error'">
               <div class="font-weight-bold text-caption text-uppercase mb-1"
-                :class="Math.abs(totalDifferenceSystem) < 0.01 ? 'text-success' : 'text-error'">
-                {{ Math.abs(totalDifferenceSystem) < 0.01 ? '✓ Arqueo Cuadrado' : '⚠ Diferencia con Sistema' }} </div>
-                  <div class="text-h5 font-weight-black font-mono"
-                    :class="Math.abs(totalDifferenceSystem) < 0.01 ? 'text-success' : 'text-error'">
-                    {{ formatCurrency(totalDifferenceSystem) }}
-                  </div>
-                  <div class="text-caption text-slate-600 mt-1 font-weight-medium">
-                    {{ Math.abs(totalDifferenceSystem) < 0.01 ? 'Sin diferencias registradas' : (totalDifferenceSystem >
-                      0 ?
-                      'Sobrante en caja' : 'Faltante en caja') }}
-                  </div>
+                :class="isSystemBalanced ? 'text-success' : 'text-error'">
+                {{ isSystemBalanced ? '✓ Arqueo Cuadrado' : '⚠ Diferencia con Sistema' }}
               </div>
+              <div class="text-h5 font-weight-black font-mono"
+                :class="isSystemBalanced ? 'text-success' : 'text-error'">
+                {{ totalDifferenceSystemCents > 0 ? '+' : '' }}{{ formatCurrency(totalDifferenceSystem) }}
+              </div>
+              <div class="text-caption text-slate-600 mt-1 font-weight-medium">
+                {{ isSystemBalanced ? 'Sin diferencias registradas' : (totalDifferenceSystemCents > 0 ? 'Sobrante en caja' : 'Faltante en caja') }}
+              </div>
+            </div>
           </VCardText>
         </VCard>
       </VCol>
@@ -1272,13 +1342,52 @@ onActivated(() => {
         <VCard elevation="1" class="rounded-xl border-light h-100 overflow-hidden">
           <VCardItem class="bg-white py-3 px-4 border-b">
             <template #title>
-              <div class="d-flex align-center gap-2">
-                <VAvatar color="primary" variant="tonal" size="32" class="rounded-lg">
-                  <VIcon icon="ri-coins-line" size="18" />
-                </VAvatar>
-                <span class="font-weight-bold text-subtitle-1 text-slate-900">
-                  Desglose Físico de Efectivo (Caja Chica)
-                </span>
+              <div class="d-flex align-center justify-space-between flex-wrap gap-2">
+                <div class="d-flex align-center gap-2 flex-wrap">
+                  <VAvatar color="primary" variant="tonal" size="32" class="rounded-lg">
+                    <VIcon icon="ri-coins-line" size="18" />
+                  </VAvatar>
+                  <span class="font-weight-bold text-subtitle-1 text-slate-900">
+                    Desglose Físico de Efectivo (Caja Chica)
+                  </span>
+                  <VChip
+                    v-if="!alreadyCounted && preloadedFromPreviousDate"
+                    size="x-small"
+                    color="info"
+                    variant="tonal"
+                    prepend-icon="ri-history-line"
+                    class="font-weight-semibold"
+                  >
+                    Precargado de {{ preloadedFromPreviousDate }}
+                  </VChip>
+                </div>
+
+                <div v-if="!isSealed" class="d-flex align-center gap-1">
+                  <VBtn
+                    v-if="initialBalances.cash_details && !preloadedFromPreviousDate"
+                    variant="text"
+                    color="primary"
+                    size="x-small"
+                    class="text-none font-weight-semibold"
+                    prepend-icon="ri-history-line"
+                    :disabled="saving || loading"
+                    @click="restorePreviousCashCount"
+                  >
+                    Cargar cierre anterior
+                  </VBtn>
+                  <VBtn
+                    variant="text"
+                    color="secondary"
+                    size="x-small"
+                    class="text-none font-weight-semibold"
+                    prepend-icon="ri-eraser-line"
+                    :disabled="saving || loading || totalCashCents === 0"
+                    title="Poner todos los billetes y monedas en 0 para contar desde cero"
+                    @click="clearCashCount"
+                  >
+                    Limpiar conteo
+                  </VBtn>
+                </div>
               </div>
             </template>
           </VCardItem>
@@ -1401,7 +1510,7 @@ onActivated(() => {
                       <td class="py-1.5 text-right">
                         <span class="font-mono"
                           :class="(parseInt(payload.cash_details.coins[denom]) || 0) > 0 ? 'font-weight-black text-slate-900 text-body-2' : 'font-weight-medium text-slate-400 text-caption'">
-                          {{ formatCurrency(parseFloat(denom) * (parseInt(payload.cash_details.coins[denom]) || 0)) }}
+                          {{ formatCurrency(fromCents(toCents(denom) * (parseInt(payload.cash_details.coins[denom], 10) || 0))) }}
                         </span>
                       </td>
                     </tr>
@@ -1435,9 +1544,9 @@ onActivated(() => {
                   <strong class="font-mono text-slate-900">{{ formatCurrency(systemBalances.cash) }}</strong>
                 </span>
                 <span class="text-caption font-weight-bold"
-                  :class="cashDifference >= 0 ? 'text-success' : 'text-error'">
+                  :class="cashDifferenceCents === 0 ? 'text-success' : 'text-error'">
                   Diferencia:
-                  <strong class="font-mono">{{ cashDifference > 0 ? '+' : '' }}{{ formatCurrency(cashDifference)
+                  <strong class="font-mono">{{ cashDifferenceCents > 0 ? '+' : '' }}{{ formatCurrency(cashDifference)
                   }}</strong>
                 </span>
               </div>
@@ -1485,8 +1594,8 @@ onActivated(() => {
                   color="primary" class="bank-input" :disabled="saving || loading || isSealed"
                   @focus="$event.target.select()" />
                 <div class="text-right text-caption mt-1 font-weight-bold"
-                  :class="pichinchaDifference >= 0 ? 'text-success' : 'text-error'">
-                  Dif: {{ pichinchaDifference > 0 ? '+' : '' }}{{ formatCurrency(pichinchaDifference) }}
+                  :class="pichinchaDifferenceCents === 0 ? 'text-success' : 'text-error'">
+                  Dif: {{ pichinchaDifferenceCents > 0 ? '+' : '' }}{{ formatCurrency(pichinchaDifference) }}
                 </div>
               </div>
 
@@ -1511,8 +1620,8 @@ onActivated(() => {
                   color="primary" class="bank-input" :disabled="saving || loading || isSealed"
                   @focus="$event.target.select()" />
                 <div class="text-right text-caption mt-1 font-weight-bold"
-                  :class="guayaquilDifference >= 0 ? 'text-success' : 'text-error'">
-                  Dif: {{ guayaquilDifference > 0 ? '+' : '' }}{{ formatCurrency(guayaquilDifference) }}
+                  :class="guayaquilDifferenceCents === 0 ? 'text-success' : 'text-error'">
+                  Dif: {{ guayaquilDifferenceCents > 0 ? '+' : '' }}{{ formatCurrency(guayaquilDifference) }}
                 </div>
               </div>
             </VCardText>
@@ -1684,7 +1793,7 @@ onActivated(() => {
                       {{ getPrevCoinQty(denom) }}
                     </td>
                     <td class="py-2 text-right font-weight-bold font-mono text-slate-900">
-                      {{ formatCurrency(parseFloat(denom) * getPrevCoinQty(denom)) }}
+                      {{ formatCurrency(fromCents(toCents(denom) * getPrevCoinQty(denom))) }}
                     </td>
                   </tr>
                 </tbody>

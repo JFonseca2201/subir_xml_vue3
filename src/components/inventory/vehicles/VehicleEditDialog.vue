@@ -123,6 +123,46 @@ const statusOptions = [
 const yearOptions = ref([])
 const brandOptions = ref(getBrandOptions())
 const brandSearchOptions = ref([])
+const brandSearchText = ref('')
+
+const loadCustomVehicleBrands = async () => {
+  try {
+    const resp = await $api('vehicle-brands')
+    const base = getBrandOptions()
+    const existingUpper = new Set(base.map(b => b.title.toUpperCase()))
+    const customList = Array.isArray(resp?.custom_brands) ? resp.custom_brands : []
+    const extras = customList
+      .map(name => String(name || '').trim().toUpperCase())
+      .filter(name => name && !existingUpper.has(name))
+      .map(name => ({ title: name, value: name }))
+
+    brandOptions.value = [...base, ...extras]
+  } catch (err) {
+    // Mantener lista local si falla
+  }
+}
+
+const resolveBrandPayload = rawVal => {
+  const candidate = rawVal !== null && rawVal !== undefined && rawVal !== '' ? rawVal : brandSearchText.value
+  if (candidate === null || candidate === undefined) return null
+  if (typeof candidate === 'object') {
+    return candidate.value ?? candidate.title ?? null
+  }
+  const str = String(candidate).trim()
+  if (!str) return null
+  const upper = str.toUpperCase()
+  const match = brandOptions.value.find(opt => opt.title.toUpperCase() === upper || String(opt.value) === str)
+  return match ? match.value : upper
+}
+
+const selectCustomBrand = () => {
+  const custom = String(brandSearchText.value || '').trim().toUpperCase()
+  if (!custom) return
+  if (!brandOptions.value.some(opt => opt.title.toUpperCase() === custom)) {
+    brandOptions.value.push({ title: custom, value: custom })
+  }
+  vehicleForm.value.brand = { title: custom, value: custom }
+}
 
 const generateYearOptions = () => {
   const currentYear = new Date().getFullYear()
@@ -155,7 +195,7 @@ const rules = {
     v => !!v || 'La placa es requerida',
     v => plateValidationRule(v),
   ],
-  brand: [v => !!v || 'La marca es requerida'],
+  brand: [v => !!resolveBrandPayload(v) || 'La marca es requerida'],
   model: [v => !!v || 'El modelo es requerido'],
   year: [v => !!v || 'El año es requerido'],
   color: [v => !!v || 'El color es requerido'],
@@ -169,33 +209,26 @@ const loadVehicleData = () => {
     const rawPlate = props.vehicleData.license_plate || ''
     const plate = rawPlate.includes('-') ? rawPlate : formatEcuadorianPlate(rawPlate)
 
-    // Asegurar que brand sea el ID numérico correcto
+    // Resolver marca existente del catálogo o preservar marca personalizada
     let brandValue = props.vehicleData.brand
 
-    if (brandValue !== null && brandValue !== undefined) {
-      if (typeof brandValue === 'string') {
-        const brandOption = brandOptions.value.find(opt =>
-          opt.title === brandValue.toUpperCase() ||
-          opt.title === brandValue ||
-          opt.value.toString() === brandValue,
-        )
+    if (brandValue !== null && brandValue !== undefined && brandValue !== '') {
+      const rawStr = String(brandValue).trim()
+      const brandOption = brandOptions.value.find(opt =>
+        opt.title.toUpperCase() === rawStr.toUpperCase() ||
+        String(opt.value) === rawStr,
+      )
 
-        if (brandOption) {
-          brandValue = brandOption.value
-        } else {
-          const numericBrand = parseInt(brandValue)
-          if (!isNaN(numericBrand)) {
-            brandValue = numericBrand
-          } else {
-            brandValue = null
-          }
-        }
-      } else if (typeof brandValue === 'number') {
-        const brandOption = brandOptions.value.find(opt => opt.value === brandValue)
-        if (!brandOption) {
-          brandValue = null
-        }
+      if (brandOption) {
+        brandValue = brandOption
+      } else {
+        const customLabel = rawStr.toUpperCase()
+        const customOpt = { title: customLabel, value: customLabel }
+        brandOptions.value.push(customOpt)
+        brandValue = customOpt
       }
+    } else {
+      brandValue = null
     }
 
     // Asegurar que el status sea un número válido (1 o 2)
@@ -258,6 +291,10 @@ const loadVehicleData = () => {
 }
 
 const updateVehicle = async () => {
+  if (!vehicleForm.value.brand && brandSearchText.value?.trim()) {
+    selectCustomBrand()
+  }
+
   const { valid } = await validateAndNotify(formRef, '#vehicleEditForm')
   if (!valid) return
 
@@ -269,7 +306,7 @@ const updateVehicle = async () => {
     const payload = {
       id: vehicleForm.value.id,
       license_plate: cleanEcuadorianPlate(vehicleForm.value.license_plate),
-      brand: vehicleForm.value.brand,
+      brand: resolveBrandPayload(vehicleForm.value.brand),
       model: vehicleForm.value.model,
       year: vehicleForm.value.year,
       color: vehicleForm.value.color,
@@ -328,6 +365,7 @@ onMounted(() => {
     if (newVal) {
       error.value = ''
       success.value = ''
+      loadCustomVehicleBrands().then(() => loadVehicleData())
     }
   })
 
@@ -576,23 +614,42 @@ onMounted(() => {
               cols="12"
               sm="4"
             >
-              <VAutocomplete
+              <VCombobox
                 v-model="vehicleForm.brand"
+                v-model:search="brandSearchText"
                 :items="brandOptions"
                 item-title="title"
                 item-value="value"
                 label="Marca *"
-                placeholder="Seleccione marca"
+                placeholder="Seleccione o escriba nueva marca"
                 prepend-inner-icon="ri-building-line"
                 :rules="rules.brand"
-                :filter="filterBrands"
                 density="compact"
                 variant="outlined"
-                no-data-text="No se encontraron marcas"
                 hide-details="auto"
                 clearable
-                @update:search="searchBrands"
-              />
+              >
+                <template #no-data>
+                  <VListItem
+                    v-if="brandSearchText && brandSearchText.trim()"
+                    prepend-icon="ri-add-circle-line"
+                    class="text-primary cursor-pointer"
+                    @click="selectCustomBrand"
+                  >
+                    <VListItemTitle class="text-body-2 font-weight-semibold">
+                      Agregar marca "{{ brandSearchText.trim().toUpperCase() }}"
+                    </VListItemTitle>
+                    <VListItemSubtitle class="text-caption">
+                      Haz clic o presiona Enter para usar esta nueva marca
+                    </VListItemSubtitle>
+                  </VListItem>
+                  <VListItem v-else>
+                    <VListItemTitle class="text-caption text-medium-emphasis">
+                      Escribe el nombre de la marca para buscar o crear una nueva
+                    </VListItemTitle>
+                  </VListItem>
+                </template>
+              </VCombobox>
             </VCol>
 
             <VCol
