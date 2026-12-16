@@ -876,14 +876,16 @@ onMounted(() => {
                     </VSearch>
                   </div>
 
-                  <!-- Sugerencias de Vehículos del Cliente cuando no se ha escogido un vehículo -->
-                  <div v-if="!selectedVehicle && clientVehicles.length > 0"
-                    class="mt-2.5 pa-3 rounded-xl border bg-slate-50 d-flex flex-column gap-2"
-                    style="border-color: rgba(var(--v-theme-primary), 0.3) !important;">
+                </VCol>
+
+                <!-- Sugerencias de Vehículos del Cliente cuando no se ha escogido un vehículo -->
+                <VCol v-if="!selectedVehicle && clientVehicles.length > 0" cols="12" class="pt-0">
+                  <div class="pa-3 rounded-xl border bg-slate-50 d-flex flex-column gap-2"
+                    style="border-color: rgba(var(--v-theme-primary), 0.25) !important;">
                     <div class="d-flex align-center justify-space-between flex-wrap gap-2">
-                      <div class="d-flex align-center gap-1.5 text-caption font-weight-bold text-primary">
+                      <div class="d-flex align-center gap-2 text-caption font-weight-bold text-primary">
                         <VIcon icon="ri-lightbulb-line" size="16" color="primary" />
-                        <span>Vehículo(s) registrado(s) del cliente:</span>
+                        <span>Vehículo(s) registrado(s) del cliente (clic para seleccionar):</span>
                       </div>
                       <VBtn v-if="clientVehicles.length > 1" size="x-small" variant="tonal" color="primary"
                         prepend-icon="ri-list-check" class="font-weight-medium"
@@ -892,26 +894,27 @@ onMounted(() => {
                       </VBtn>
                     </div>
 
-                    <div class="d-flex flex-wrap gap-2 align-center">
+                    <div class="d-flex flex-wrap gap-2 align-stretch">
                       <VCard v-for="veh in clientVehicles" :key="veh.id"
-                        class="pa-2 px-3 rounded-lg border bg-white cursor-pointer transition-all hover-elevate d-flex align-center gap-2 elevation-1"
-                        style="border-color: #cbd5e1 !important;" @click="selectSuggestedVehicle(veh)">
-                        <VAvatar size="28" color="primary" variant="tonal" rounded="sm">
-                          <VIcon icon="ri-car-fill" size="16" />
+                        class="pa-2 px-3 rounded-lg border bg-white cursor-pointer transition-all hover-elevate d-flex align-center gap-3 elevation-0"
+                        style="border-color: #cbd5e1 !important; max-width: 100%;" @click="selectSuggestedVehicle(veh)">
+                        <VAvatar size="32" color="primary" variant="tonal" rounded="lg" class="flex-shrink-0">
+                          <VIcon icon="ri-car-fill" size="17" />
                         </VAvatar>
-                        <div class="d-flex flex-column">
-                          <div class="d-flex align-center gap-1.5">
-                            <span class="font-mono font-weight-bold text-slate-900 text-body-2">
-                              {{ veh.license_plate }}
+                        <div class="d-flex flex-column min-w-0">
+                          <div class="d-flex align-baseline flex-wrap gap-x-2 gap-y-0">
+                            <span class="font-mono font-weight-bold text-slate-900 text-body-2 flex-shrink-0">
+                              {{ veh.formatted_plate || veh.license_plate }}
                             </span>
                             <span v-if="veh.brand || veh.model" class="text-caption font-weight-medium text-slate-700">
-                              • {{ getVehicleBrandModel(veh) }}
+                              {{ getVehicleBrandModel(veh) }}
                             </span>
                           </div>
-                          <div v-if="veh.color || veh.year" class="text-caption text-medium-emphasis"
+                          <div v-if="veh.color || veh.year" class="text-caption text-medium-emphasis mt-0.5"
                             style="font-size: 11px;">
                             <span v-if="veh.year">Año {{ veh.year }}</span>
-                            <span v-if="veh.color" class="ms-1">• Color {{ veh.color }}</span>
+                            <span v-if="veh.year && veh.color" class="mx-1">•</span>
+                            <span v-if="veh.color">Color {{ String(veh.color).toUpperCase() }}</span>
                           </div>
                         </div>
                       </VCard>
