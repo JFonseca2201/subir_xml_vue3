@@ -1141,7 +1141,8 @@ onActivated(async () => {
                 <template v-if="selectedClient || selectedVehicle || clientVehicles.length > 0">
                   <!-- Mitad Izquierda: Datos del Cliente -->
                   <VCol cols="12" sm="6" class="pt-0">
-                    <div v-if="selectedClient" class="rounded-xl border bg-slate-50 pa-3 h-100 d-flex align-center gap-3">
+                    <div v-if="selectedClient"
+                      class="rounded-xl border bg-slate-50 pa-3 h-100 d-flex align-center gap-3">
                       <VAvatar color="primary" variant="tonal" size="38" class="rounded-lg flex-shrink-0">
                         <VIcon icon="ri-id-card-line" size="20" />
                       </VAvatar>
@@ -1154,7 +1155,8 @@ onActivated(async () => {
                             • {{ selectedClient.type_client == 2 ? 'Empresa' : 'Persona Natural' }}
                           </span>
                         </div>
-                        <div class="d-flex align-center gap-x-3 gap-y-0.5 mt-0.5 text-caption text-medium-emphasis flex-wrap">
+                        <div
+                          class="d-flex align-center gap-x-3 gap-y-0.5 mt-0.5 text-caption text-medium-emphasis flex-wrap">
                           <span v-if="selectedClient.phone" class="d-flex align-center gap-1">
                             <VIcon icon="ri-phone-line" size="13" /> {{ selectedClient.phone }}
                           </span>
@@ -1172,7 +1174,8 @@ onActivated(async () => {
                   <!-- Mitad Derecha: Vehículo seleccionado o sugerencias registradas del cliente -->
                   <VCol cols="12" sm="6" class="pt-0">
                     <!-- Caso 1: Vehículo seleccionado -->
-                    <div v-if="selectedVehicle" class="rounded-xl border bg-slate-50 pa-3 h-100 d-flex align-center gap-3">
+                    <div v-if="selectedVehicle"
+                      class="rounded-xl border bg-slate-50 pa-3 h-100 d-flex align-center gap-3">
                       <VAvatar color="secondary" variant="tonal" size="38" class="rounded-lg flex-shrink-0">
                         <VIcon icon="ri-car-line" size="20" color="secondary" />
                       </VAvatar>
@@ -1181,7 +1184,8 @@ onActivated(async () => {
                           <span class="font-mono font-weight-bold text-slate-800 text-body-2">
                             {{ selectedVehicle.formatted_plate || selectedVehicle.license_plate }}
                           </span>
-                          <span v-if="selectedVehicle.year && !getVehicleBrandModel(selectedVehicle).includes(selectedVehicle.year)"
+                          <span
+                            v-if="selectedVehicle.year && !getVehicleBrandModel(selectedVehicle).includes(selectedVehicle.year)"
                             class="text-caption text-slate-500">
                             • {{ selectedVehicle.year }}
                           </span>
@@ -1216,7 +1220,8 @@ onActivated(async () => {
                       <div class="d-flex align-center justify-space-between gap-2">
                         <div class="d-flex align-center gap-1.5 text-caption font-weight-bold text-primary min-w-0">
                           <VIcon icon="ri-lightbulb-line" size="15" color="primary" class="flex-shrink-0" />
-                          <span class="text-truncate">{{ clientVehicles.length === 1 ? 'Vehículo registrado del cliente:' : 'Vehículos registrados del cliente:' }}</span>
+                          <span class="text-truncate">{{ clientVehicles.length === 1
+                            ? 'Vehículo registrado delcliente: ' : 'Vehículos registrados del cliente:' }}</span>
                         </div>
                         <div class="d-flex align-center gap-0.5 flex-shrink-0">
                           <VBtn v-if="clientVehicles.length === 1" size="x-small" variant="text" color="primary"
@@ -1667,10 +1672,15 @@ onActivated(async () => {
             ¿Está seguro que desea generar la orden sin un vehículo?
           </p>
           <p class="text-caption text-medium-emphasis mb-0">
-            No se ha seleccionado ningún vehículo para esta orden de trabajo. Si deseas vincular uno, presiona Cancelar para seleccionarlo o registrarlo.
+            No se ha seleccionado ningún vehículo para esta orden de trabajo. Si deseas vincular uno, presiona Cancelar
+            para
+            seleccionarlo o registrarlo.
           </p>
-          <VAlert v-if="hasServices" type="warning" variant="tonal" density="compact" class="mt-3 text-left text-caption">
-            Esta orden incluye servicios. Puedes continuar sin vehículo si lo deseas, o cancelar para asociar el vehículo atendido.
+          <VAlert v-if="hasServices" type="warning" variant="tonal" density="compact"
+            class="mt-3 text-left text-caption">
+            Esta orden incluye servicios. Puedes continuar sin vehículo si lo deseas, o cancelar para asociar el
+            vehículo
+            atendido.
           </VAlert>
         </VCardText>
 
@@ -1680,8 +1690,8 @@ onActivated(async () => {
             class="rounded-lg px-5 font-weight-medium" height="40" @click="showNoVehicleConfirmDialog = false">
             Cancelar
           </VBtn>
-          <VBtn color="primary" variant="elevated" prepend-icon="ri-check-line"
-            class="rounded-lg px-6 font-weight-bold" height="40" @click="confirmProceedWithoutVehicle">
+          <VBtn color="primary" variant="elevated" prepend-icon="ri-check-line" class="rounded-lg px-6 font-weight-bold"
+            height="40" @click="confirmProceedWithoutVehicle">
             Sí, continuar sin vehículo
           </VBtn>
         </VCardActions>
@@ -1714,8 +1724,7 @@ onActivated(async () => {
 
         <VCardText class="pa-5 bg-white" style="max-height: 440px;">
           <!-- Resumen del Cliente -->
-          <div v-if="selectedClient"
-            class="mb-4 pa-3 rounded-lg border d-flex align-center justify-space-between gap-3"
+          <div v-if="selectedClient" class="mb-4 pa-3 rounded-lg border d-flex align-center justify-space-between gap-3"
             style="background-color: #f8fafc; border-color: #e2e8f0 !important;">
             <div class="d-flex align-center gap-2 min-w-0">
               <VIcon icon="ri-user-line" size="17" color="primary" class="flex-shrink-0" />
@@ -1751,7 +1760,8 @@ onActivated(async () => {
                     :title="veh.model || 'Sin modelo especificado'">
                     {{ veh.model || 'Sin modelo especificado' }}
                   </div>
-                  <div v-if="veh.year || veh.color" class="d-flex align-center gap-1.5 mt-0.5 text-caption text-medium-emphasis"
+                  <div v-if="veh.year || veh.color"
+                    class="d-flex align-center gap-1.5 mt-0.5 text-caption text-medium-emphasis"
                     style="font-size: 11px;">
                     <span v-if="veh.year">Año: {{ veh.year }}</span>
                     <span v-if="veh.year && veh.color">•</span>
@@ -1772,13 +1782,12 @@ onActivated(async () => {
         <VDivider />
 
         <VCardActions class="px-5 py-3 bg-white d-flex align-center justify-space-between flex-wrap gap-2">
-          <VBtn variant="tonal" color="primary" size="small" prepend-icon="ri-add-line"
+          <VBtn variant="flat" color="primary" size="small" prepend-icon="ri-add-line"
             class="rounded-lg font-weight-semibold text-none px-3"
             @click="showVehicleSuggestionDialog = false; showVehicleDialog = true">
             Registrar Nuevo Vehículo
           </VBtn>
-          <VBtn variant="outlined" color="secondary" size="small"
-            class="rounded-lg font-weight-medium text-none px-4"
+          <VBtn variant="flat" color="secondary" size="small" class="rounded-lg font-weight-medium text-none px-4"
             @click="showVehicleSuggestionDialog = false">
             Continuar sin vehículo
           </VBtn>
