@@ -878,133 +878,124 @@ onMounted(() => {
 
                 </VCol>
 
-                <!-- Sugerencias de Vehículos del Cliente cuando no se ha escogido un vehículo -->
-                <VCol v-if="!selectedVehicle && clientVehicles.length > 0" cols="12" class="pt-0">
-                  <div class="pa-3 rounded-xl border bg-slate-50 d-flex flex-column gap-2"
-                    style="border-color: rgba(var(--v-theme-primary), 0.25) !important;">
-                    <div class="d-flex align-center justify-space-between flex-wrap gap-2">
-                      <div class="d-flex align-center gap-2 text-caption font-weight-bold text-primary">
-                        <VIcon icon="ri-lightbulb-line" size="16" color="primary" />
-                        <span>Vehículo(s) registrado(s) del cliente (clic para seleccionar):</span>
+                <!-- Fila de Resumen 50% Cliente / 50% Vehículo (siempre mitad y mitad) -->
+                <template v-if="selectedClient || selectedVehicle || clientVehicles.length > 0">
+                  <!-- Mitad Izquierda: Datos del Cliente -->
+                  <VCol cols="12" sm="6" class="pt-0">
+                    <div v-if="selectedClient" class="rounded-xl border bg-slate-50 pa-3 h-100 d-flex align-center gap-3">
+                      <VAvatar color="primary" variant="tonal" size="38" class="rounded-lg flex-shrink-0">
+                        <VIcon icon="ri-id-card-line" size="20" />
+                      </VAvatar>
+                      <div class="d-flex flex-column overflow-hidden flex-grow-1 min-w-0">
+                        <div class="d-flex align-center gap-2 flex-wrap">
+                          <span class="font-mono font-weight-bold text-slate-800 text-body-2">
+                            {{ selectedClient.n_document || 'Sin Documento' }}
+                          </span>
+                          <span v-if="selectedClient.type_client" class="text-caption text-medium-emphasis">
+                            • {{ selectedClient.type_client == 2 ? 'Empresa' : 'Persona Natural' }}
+                          </span>
+                        </div>
+                        <div class="d-flex align-center gap-x-3 gap-y-0.5 mt-0.5 text-caption text-medium-emphasis flex-wrap">
+                          <span v-if="selectedClient.phone" class="d-flex align-center gap-1">
+                            <VIcon icon="ri-phone-line" size="13" /> {{ selectedClient.phone }}
+                          </span>
+                          <span v-if="selectedClient.email" class="d-flex align-center gap-1 text-truncate">
+                            <VIcon icon="ri-mail-line" size="13" /> {{ selectedClient.email }}
+                          </span>
+                          <span v-if="selectedClient.address" class="d-flex align-center gap-1 text-truncate">
+                            <VIcon icon="ri-map-pin-line" size="13" /> {{ selectedClient.address }}
+                          </span>
+                        </div>
                       </div>
-                      <VBtn v-if="clientVehicles.length > 1" size="x-small" variant="tonal" color="primary"
-                        prepend-icon="ri-list-check" class="font-weight-medium"
-                        @click="showVehicleSuggestionDialog = true">
-                        Ver lista ({{ clientVehicles.length }})
-                      </VBtn>
                     </div>
+                  </VCol>
 
-                    <div class="d-flex flex-wrap gap-2 align-stretch">
-                      <VCard v-for="veh in clientVehicles" :key="veh.id"
-                        class="pa-2 px-3 rounded-lg border bg-white cursor-pointer transition-all hover-elevate d-flex align-center gap-3 elevation-0"
-                        style="border-color: #cbd5e1 !important; max-width: 100%;" @click="selectSuggestedVehicle(veh)">
-                        <VAvatar size="32" color="primary" variant="tonal" rounded="lg" class="flex-shrink-0">
-                          <VIcon icon="ri-car-fill" size="17" />
-                        </VAvatar>
-                        <div class="d-flex flex-column min-w-0">
-                          <div class="d-flex align-baseline flex-wrap gap-x-2 gap-y-0">
-                            <span class="font-mono font-weight-bold text-slate-900 text-body-2 flex-shrink-0">
-                              {{ veh.formatted_plate || veh.license_plate }}
-                            </span>
-                            <span v-if="veh.brand || veh.model" class="text-caption font-weight-medium text-slate-700">
-                              {{ getVehicleBrandModel(veh) }}
-                            </span>
-                          </div>
-                          <div v-if="veh.color || veh.year" class="text-caption text-medium-emphasis mt-0.5"
-                            style="font-size: 11px;">
-                            <span v-if="veh.year">Año {{ veh.year }}</span>
-                            <span v-if="veh.year && veh.color" class="mx-1">•</span>
-                            <span v-if="veh.color">Color {{ String(veh.color).toUpperCase() }}</span>
-                          </div>
+                  <!-- Mitad Derecha: Vehículo seleccionado o sugerencias registradas del cliente -->
+                  <VCol cols="12" sm="6" class="pt-0">
+                    <!-- Caso 1: Vehículo seleccionado -->
+                    <div v-if="selectedVehicle" class="rounded-xl border bg-slate-50 pa-3 h-100 d-flex align-center gap-3">
+                      <VAvatar color="secondary" variant="tonal" size="38" class="rounded-lg flex-shrink-0">
+                        <VIcon icon="ri-car-line" size="20" color="secondary" />
+                      </VAvatar>
+                      <div class="d-flex flex-column flex-grow-1 overflow-hidden min-w-0">
+                        <div class="d-flex align-center gap-2 flex-wrap">
+                          <span class="font-mono font-weight-bold text-slate-800 text-body-2">
+                            {{ selectedVehicle.formatted_plate || selectedVehicle.license_plate }}
+                          </span>
+                          <span v-if="selectedVehicle.year && !getVehicleBrandModel(selectedVehicle).includes(selectedVehicle.year)"
+                            class="text-caption text-slate-500">
+                            • {{ selectedVehicle.year }}
+                          </span>
+                          <span v-if="selectedVehicle.color" class="text-caption text-slate-500">
+                            • {{ String(selectedVehicle.color).toUpperCase() }}
+                          </span>
                         </div>
-                      </VCard>
+                        <div class="text-caption text-slate-700 font-weight-medium text-truncate mt-0.5"
+                          :title="getVehicleBrandModel(selectedVehicle)">
+                          {{ getVehicleBrandModel(selectedVehicle) }}
+                        </div>
+
+                        <!-- Dueño diferente del cliente asignado -->
+                        <div v-if="isVehicleOwnerDifferentFromClient"
+                          class="d-flex align-center justify-space-between gap-2 mt-1 px-2 py-0.5 rounded border border-warning bg-amber-50">
+                          <span class="text-caption text-amber-900 text-truncate" style="font-size: 0.75rem;">
+                            <VIcon icon="ri-user-shared-line" size="13" color="warning" class="me-1" />
+                            Dueño: <strong>{{ getVehicleOwnerName || 'Otro cliente' }}</strong>
+                          </span>
+                          <VBtn size="x-small" variant="text" color="warning" density="compact"
+                            class="font-weight-bold text-none px-1" @click="setClientToVehicleOwner">
+                            Asignar
+                          </VBtn>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </VCol>
 
+                    <!-- Caso 2: Sin vehículo seleccionado, mostrar vehículos registrados del cliente -->
+                    <div v-else-if="clientVehicles.length > 0"
+                      class="rounded-xl border bg-slate-50 pa-3 h-100 d-flex flex-column justify-center gap-2"
+                      style="border-color: rgba(var(--v-theme-primary), 0.25) !important;">
+                      <div class="d-flex align-center justify-space-between flex-wrap gap-2">
+                        <div class="d-flex align-center gap-1.5 text-caption font-weight-bold text-primary">
+                          <VIcon icon="ri-lightbulb-line" size="15" color="primary" />
+                          <span>Vehículo(s) registrado(s) del cliente:</span>
+                        </div>
+                        <VBtn v-if="clientVehicles.length > 1" size="x-small" variant="tonal" color="primary"
+                          prepend-icon="ri-list-check" class="font-weight-medium"
+                          @click="showVehicleSuggestionDialog = true">
+                          Ver lista ({{ clientVehicles.length }})
+                        </VBtn>
+                      </div>
 
-
-                <!-- Panel Unificado y Elegante de Resumen Cliente / Vehículo (Sin redundancia) -->
-                <VCol v-if="selectedClient || selectedVehicle" cols="12" class="pt-0">
-                  <div class="rounded-xl border bg-slate-50 pa-3 pa-sm-4">
-                    <VRow dense class="align-center">
-                      <!-- Datos del Cliente -->
-                      <VCol cols="12" :sm="selectedVehicle ? 6 : 12" class="d-flex align-center gap-3">
-                        <template v-if="selectedClient">
-                          <VAvatar color="primary" variant="tonal" size="38" class="rounded-lg shrink-0">
-                            <VIcon icon="ri-id-card-line" size="20" />
+                      <div class="d-flex flex-column gap-2">
+                        <VCard v-for="veh in clientVehicles.slice(0, 2)" :key="veh.id"
+                          class="pa-2 px-3 rounded-lg border bg-white cursor-pointer transition-all hover-elevate d-flex align-center gap-2.5 elevation-0 w-100"
+                          style="border-color: #cbd5e1 !important;" @click="selectSuggestedVehicle(veh)">
+                          <VAvatar size="30" color="primary" variant="tonal" rounded="lg" class="flex-shrink-0">
+                            <VIcon icon="ri-car-fill" size="16" />
                           </VAvatar>
-                          <div class="d-flex flex-column overflow-hidden flex-grow-1">
-                            <div class="d-flex align-center gap-2 flex-wrap">
-                              <span class="font-mono font-weight-bold text-slate-800 text-body-2">
-                                {{ selectedClient.n_document || 'Sin Documento' }}
+                          <div class="d-flex flex-column min-w-0 flex-grow-1">
+                            <div class="d-flex align-center gap-1.5 flex-wrap">
+                              <span class="font-mono font-weight-bold text-slate-900 text-body-2">
+                                {{ veh.formatted_plate || veh.license_plate }}
                               </span>
-                              <span v-if="selectedClient.type_client" class="text-caption text-medium-emphasis">
-                                • {{ selectedClient.type_client == 2 ? 'Empresa' : 'Persona Natural' }}
+                              <span v-if="veh.year" class="text-caption text-medium-emphasis" style="font-size: 11px;">
+                                • {{ veh.year }}
                               </span>
-                            </div>
-                            <div class="d-flex align-center gap-3 mt-0.5 text-caption text-medium-emphasis flex-wrap">
-                              <span v-if="selectedClient.phone" class="d-flex align-center gap-1">
-                                <VIcon icon="ri-phone-line" size="13" /> {{ selectedClient.phone }}
-                              </span>
-                              <span v-if="selectedClient.email" class="d-flex align-center gap-1 text-truncate">
-                                <VIcon icon="ri-mail-line" size="13" /> {{ selectedClient.email }}
-                              </span>
-                              <span v-if="selectedClient.address" class="d-flex align-center gap-1 text-truncate">
-                                <VIcon icon="ri-map-pin-line" size="13" /> {{ selectedClient.address }}
+                              <span v-if="veh.color" class="text-caption text-medium-emphasis" style="font-size: 11px;">
+                                • {{ String(veh.color).toUpperCase() }}
                               </span>
                             </div>
+                            <div v-if="veh.brand || veh.model"
+                              class="text-caption font-weight-medium text-slate-700 text-truncate"
+                              :title="getVehicleBrandModel(veh)">
+                              {{ getVehicleBrandModel(veh) }}
+                            </div>
                           </div>
-                        </template>
-                        <template v-else>
-                          <div class="text-caption text-medium-emphasis font-italic">
-                            Seleccione un cliente para ver sus datos
-                          </div>
-                        </template>
-                      </VCol>
-
-                      <!-- Datos del Vehículo -->
-                      <VCol v-if="selectedVehicle" cols="12" :sm="selectedClient ? 6 : 12"
-                        class="d-flex align-center gap-3"
-                        :class="[selectedClient ? 'border-s-sm ps-sm-4 mt-2 mt-sm-0' : '']">
-                        <VAvatar color="secondary" variant="tonal" size="38" class="rounded-lg shrink-0">
-                          <VIcon icon="ri-car-line" size="20" color="secondary" />
-                        </VAvatar>
-                        <div class="d-flex flex-column flex-grow-1 overflow-hidden">
-                          <div class="d-flex align-center gap-2 flex-wrap">
-                            <span class="font-mono font-weight-bold text-slate-800 text-body-2">
-                              {{ selectedVehicle.license_plate }}
-                            </span>
-                            <span class="text-body-2 text-slate-700 font-weight-medium text-truncate">
-                              • {{ getVehicleBrandModel(selectedVehicle) }}
-                            </span>
-                            <span v-if="selectedVehicle.color" class="text-caption text-slate-500">
-                              • {{ selectedVehicle.color }}
-                            </span>
-                            <span
-                              v-if="selectedVehicle.year && !getVehicleBrandModel(selectedVehicle).includes(selectedVehicle.year)"
-                              class="text-caption text-slate-500">
-                              ({{ selectedVehicle.year }})
-                            </span>
-                          </div>
-
-                          <!-- Dueño diferente del cliente asignado -->
-                          <div v-if="isVehicleOwnerDifferentFromClient"
-                            class="d-flex align-center justify-space-between gap-2 mt-1 px-2 py-0.5 rounded border border-warning bg-amber-50">
-                            <span class="text-caption text-amber-900 text-truncate" style="font-size: 0.75rem;">
-                              <VIcon icon="ri-user-shared-line" size="13" color="warning" class="me-1" />
-                              Dueño: <strong>{{ getVehicleOwnerName || 'Otro cliente' }}</strong>
-                            </span>
-                            <VBtn size="x-small" variant="text" color="warning" density="compact"
-                              class="font-weight-bold text-none px-1" @click="setClientToVehicleOwner">
-                              Asignar
-                            </VBtn>
-                          </div>
-                        </div>
-                      </VCol>
-                    </VRow>
-                  </div>
-                </VCol>
+                        </VCard>
+                      </div>
+                    </div>
+                  </VCol>
+                </template>
               </VRow>
             </VCardText>
           </VCard>
