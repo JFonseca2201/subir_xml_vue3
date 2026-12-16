@@ -1213,16 +1213,27 @@ onActivated(async () => {
                     <div v-else-if="clientVehicles.length > 0"
                       class="rounded-xl border bg-slate-50 pa-3 h-100 d-flex flex-column justify-center gap-2"
                       style="border-color: rgba(var(--v-theme-primary), 0.25) !important;">
-                      <div class="d-flex align-center justify-space-between flex-wrap gap-2">
-                        <div class="d-flex align-center gap-1.5 text-caption font-weight-bold text-primary">
-                          <VIcon icon="ri-lightbulb-line" size="15" color="primary" />
-                          <span>Vehículo(s) registrado(s) del cliente:</span>
+                      <div class="d-flex align-center justify-space-between gap-2">
+                        <div class="d-flex align-center gap-1.5 text-caption font-weight-bold text-primary min-w-0">
+                          <VIcon icon="ri-lightbulb-line" size="15" color="primary" class="flex-shrink-0" />
+                          <span class="text-truncate">{{ clientVehicles.length === 1 ? 'Vehículo registrado del cliente:' : 'Vehículos registrados del cliente:' }}</span>
                         </div>
-                        <VBtn v-if="clientVehicles.length > 1" size="x-small" variant="tonal" color="primary"
-                          prepend-icon="ri-list-check" class="font-weight-medium"
-                          @click="showVehicleSuggestionDialog = true">
-                          Ver lista ({{ clientVehicles.length }})
-                        </VBtn>
+                        <div class="d-flex align-center gap-0.5 flex-shrink-0">
+                          <VBtn v-if="clientVehicles.length === 1" size="x-small" variant="text" color="primary"
+                            density="compact" class="text-none font-weight-semibold px-1.5"
+                            style="min-width: auto; font-size: 0.75rem; letter-spacing: 0;"
+                            @click="selectSuggestedVehicle(clientVehicles[0])">
+                            Asignar
+                          </VBtn>
+                          <VBtn v-else size="x-small" variant="text" color="primary" density="compact"
+                            prepend-icon="ri-list-check" class="text-none font-weight-semibold px-1.5"
+                            style="min-width: auto; font-size: 0.75rem; letter-spacing: 0;"
+                            @click="showVehicleSuggestionDialog = true">
+                            Ver lista ({{ clientVehicles.length }})
+                          </VBtn>
+                          <VBtn icon="ri-close-line" size="x-small" variant="text" color="secondary" density="compact"
+                            title="Cerrar sugerencia" @click="dismissSuggestedVehicle()" />
+                        </div>
                       </div>
 
                       <div class="d-flex flex-column gap-2">
@@ -1233,29 +1244,16 @@ onActivated(async () => {
                             <VIcon icon="ri-car-fill" size="16" />
                           </VAvatar>
                           <div class="d-flex flex-column min-w-0 flex-grow-1">
-                            <div class="d-flex align-center justify-space-between gap-2">
-                              <div class="d-flex align-center gap-1.5 flex-wrap min-w-0">
-                                <span class="font-mono font-weight-bold text-slate-900 text-body-2">
-                                  {{ veh.formatted_plate || veh.license_plate }}
-                                </span>
-                                <span v-if="veh.year" class="text-caption text-medium-emphasis" style="font-size: 11px;">
-                                  • {{ veh.year }}
-                                </span>
-                                <span v-if="veh.color" class="text-caption text-medium-emphasis" style="font-size: 11px;">
-                                  • {{ String(veh.color).toUpperCase() }}
-                                </span>
-                              </div>
-                              <div class="d-flex align-center gap-0.5 flex-shrink-0">
-                                <VBtn size="x-small" variant="text" color="primary" density="compact"
-                                  class="text-none font-weight-semibold px-1.5"
-                                  style="min-width: auto; font-size: 0.72rem; letter-spacing: 0;"
-                                  @click.stop="selectSuggestedVehicle(veh)">
-                                  Asignar
-                                </VBtn>
-                                <VBtn icon="ri-close-line" size="x-small" variant="text" color="secondary"
-                                  density="compact" title="Cerrar sugerencia"
-                                  @click.stop="dismissSuggestedVehicle(veh)" />
-                              </div>
+                            <div class="d-flex align-center gap-1.5 flex-wrap">
+                              <span class="font-mono font-weight-bold text-slate-900 text-body-2">
+                                {{ veh.formatted_plate || veh.license_plate }}
+                              </span>
+                              <span v-if="veh.year" class="text-caption text-medium-emphasis" style="font-size: 11px;">
+                                • {{ veh.year }}
+                              </span>
+                              <span v-if="veh.color" class="text-caption text-medium-emphasis" style="font-size: 11px;">
+                                • {{ String(veh.color).toUpperCase() }}
+                              </span>
                             </div>
                             <div v-if="veh.brand || veh.model"
                               class="text-caption font-weight-medium text-slate-700 text-truncate"
