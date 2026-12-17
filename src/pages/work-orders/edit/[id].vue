@@ -10,6 +10,7 @@ import ClientFinalAddDialog from '@/components/inventory/clients/ClientFinalAddD
 import ClientCompanyAddDialog from '@/components/inventory/clients/ClientCompanyAddDialog.vue'
 import VehicleAddDialog from '@/components/inventory/vehicles/VehicleAddDialog.vue'
 import AddServiceDialog from '@/components/inventory/product/AddServiceDialog.vue'
+import ProductStockDialog from '@/components/inventory/product/ProductStockDialog.vue'
 import VSearch from '@/components/common/VSearch.vue'
 
 const router = useRouter()
@@ -72,6 +73,156 @@ const confirmProceedWithoutVehicle = async () => {
   }
 }
 const showAddServiceDialog = ref(false)
+const isQuickStockDialogVisible = ref(false)
+const selectedStockProduct = ref(null)
+const stockDialogRequiredQty = ref(0)
+const pendingWorkOrderStockAction = ref(null)
+
+const openQuickStockDialog = (productId, fallbackItem = null, requiredQty = 0) => {
+  const prod = products.value.find(p => Number(p.id) === Number(productId)) || fallbackItem?.product || (fallbackItem?.id ? fallbackItem : null)
+  if (!prod || Number(prod.item_type) === 2) return
+  stockDialogRequiredQty.value = Number(requiredQty) || 0
+  selectedStockProduct.value = { ...prod }
+  isQuickStockDialogVisible.value = true
+}
+
+const insufficientStockItems = computed(() => {
+  const grouped = new Map()
+  for (const item of workOrder.value.items) {
+    if (!item.product_id || item.type === 'service') continue
+    const product = products.value.find(p => Number(p.id) === Number(item.product_id)) || item.product
+    if (Number(product?.item_type ?? item.item_type ?? 1) === 2) continue
+
+    const pid = Number(item.product_id)
+    const available = getProductStock(item.product_id, item)
+    const origQty = Number(originalQuantities.value[pid] || 0)
+    const maxAllowed = available + origQty
+    const entry = grouped.get(pid) || {
+      product_id: pid,
+      name: product?.description || product?.name || item.description || 'Producto',
+      requested: 0,
+      available,
+      origQty,
+      maxAllowed,
+    }
+    entry.requested += Number(item.quantity) || 0
+    grouped.set(pid, entry)
+  }
+
+  return Array.from(grouped.values())
+    .filter(e => (e.origQty <= 0 && e.available <= 0) || e.requested > e.maxAllowed)
+    .map(e => ({
+      ...e,
+      missing: Math.max(0, Math.round((e.requested - Math.max(0, e.maxAllowed)) * 100) / 100),
+    }))
+})
+
+const reduceQuantityToAvailable = entry => {
+  if (!entry || entry.maxAllowed <= 0) return
+  const matching = workOrder.value.items.filter(i => Number(i.product_id) === Number(entry.product_id))
+  let remaining = Math.floor(entry.maxAllowed)
+  matching.forEach((it, idx) => {
+    if (idx === 0) {
+      it.quantity = Math.max(1, remaining)
+      remaining = 0
+    } else {
+      it.quantity = 0
+    }
+  })
+  workOrder.value.items = workOrder.value.items.filter(i => i.quantity > 0)
+}
+
+const getWorkOrderItemEffectiveStock = item => {
+  const available = getProductStock(item.product_id, item)
+  const origQty = Number(originalQuantities.value[item.product_id] || 0)
+  return Math.max(0, Math.floor(available + origQty))
+}
+
+const getWorkOrderItemMaxInputQty = item => {
+  if (!item || !item.product_id || item.type === 'service') return 999
+  return getWorkOrderItemEffectiveStock(item) + 1
+}
+
+const isWorkOrderItemAtStockLimit = item => {
+  if (!item || !item.product_id || item.type === 'service') return false
+  return (Number(item.quantity) || 0) >= getWorkOrderItemMaxInputQty(item)
+}
+
+const warnWorkOrderItemStock = (item, qty) => {
+  if (!item || !item.product_id || item.type === 'service') return
+  const maxAllowed = getWorkOrderItemEffectiveStock(item)
+  if (qty > maxAllowed) {
+    showNotification(`Sin stock suficiente para "${item.description}" (disp: ${maxAllowed}). Reduce la cantidad o edita el stock con el lápiz.`, 'warning')
+  }
+}
+
+const incrementWorkOrderItemQty = item => {
+  const currentQty = Number(item.quantity) || 0
+  const maxQty = getWorkOrderItemMaxInputQty(item)
+  if (currentQty >= maxQty) {
+    if (item.type !== 'service' && item.product_id) {
+      const maxAllowed = getWorkOrderItemEffectiveStock(item)
+      showNotification(`No hay más stock disponible para "${item.description}" (disp: ${maxAllowed}). Ajusta el stock con el lápiz para subir más.`, 'warning')
+    }
+    return
+  }
+  const nextQty = currentQty + 1
+  item.quantity = nextQty
+  warnWorkOrderItemStock(item, nextQty)
+}
+
+const onWorkOrderItemQtyInput = item => {
+  const maxQty = getWorkOrderItemMaxInputQty(item)
+  if (Number(item.quantity) > maxQty) {
+    item.quantity = maxQty
+    warnWorkOrderItemStock(item, maxQty)
+  }
+}
+
+const onWorkOrderItemQtyBlur = item => {
+  if (!item.quantity || item.quantity < 1) {
+    item.quantity = 1
+    return
+  }
+  const maxQty = getWorkOrderItemMaxInputQty(item)
+  if (Number(item.quantity) > maxQty) {
+    item.quantity = maxQty
+  }
+  warnWorkOrderItemStock(item, Number(item.quantity))
+}
+
+const handleQuickStockUpdated = updatedProduct => {
+  if (!updatedProduct || !updatedProduct.id) return
+  const newStock = Number(updatedProduct.stock ?? 0)
+  const idx = products.value.findIndex(p => Number(p.id) === Number(updatedProduct.id))
+  if (idx >= 0) {
+    products.value[idx] = { ...products.value[idx], ...updatedProduct, stock: newStock }
+  } else {
+    products.value.push({ ...updatedProduct, stock: newStock })
+  }
+  workOrder.value.items.forEach(item => {
+    if (Number(item.product_id) === Number(updatedProduct.id)) {
+      item.stock = newStock
+      if (item.product) item.product.stock = newStock
+    }
+  })
+
+  const pending = pendingWorkOrderStockAction.value
+  pendingWorkOrderStockAction.value = null
+  if (pending && Number(pending.product?.id) === Number(updatedProduct.id) && newStock > 0) {
+    const existingItem = workOrder.value.items.find(i => Number(i.product_id) === Number(updatedProduct.id))
+    if (pending.mode === 'set_qty' && existingItem) {
+      const targetQty = Number(pending.targetQty) || Number(existingItem.quantity)
+      const origQty = Number(pending.origQty) || 0
+      if ((targetQty - origQty) <= newStock) {
+        existingItem.quantity = targetQty
+        existingItem.stock = newStock
+      }
+    } else if (pending.mode === 'add' && !existingItem) {
+      addProductFromSearch({ ...pending.product, ...updatedProduct, stock: newStock })
+    }
+  }
+}
 const productSearch = ref(null)
 
 const loadInitialData = async () => {
@@ -226,21 +377,15 @@ const validateForm = async () => {
 const saveWorkOrder = async (bypassNoVehicleConfirm = false) => {
   if (!(await validateForm())) return
 
-  for (const item of workOrder.value.items) {
-    if (item.type === 'product' && item.product_id) {
-      const product = products.value.find(p => p.id === item.product_id)
-      if (product) {
-        const originalQty = originalQuantities.value[item.product_id] || 0
-        const additionalQty = item.quantity - originalQty
-        if (additionalQty > 0 && product.stock < additionalQty) {
-          showValidationError.value = true
-          validationErrorMessage.value = `Stock insuficiente para ${product.description || product.name || 'el producto'}. Stock disponible: ${product.stock}, Requerido adicional: ${additionalQty}`
-          showNotification(validationErrorMessage.value, 'warning')
+  if (insufficientStockItems.value.length > 0) {
+    const first = insufficientStockItems.value[0]
+    showValidationError.value = true
+    validationErrorMessage.value = first.maxAllowed <= 0
+      ? `No se puede guardar la orden: "${first.name}" tiene stock 0 (agotado). Modifica el stock con el lápiz o quítalo.`
+      : `No se puede guardar la orden: stock insuficiente para "${first.name}" (disponibles: ${first.maxAllowed}, solicitadas: ${first.requested}, faltan ${first.missing}).`
+    showNotification(validationErrorMessage.value, 'warning')
 
-          return
-        }
-      }
-    }
+    return
   }
 
   if (bypassNoVehicleConfirm !== true && (!workOrder.value.vehicle_id || !selectedVehicle.value)) {
@@ -290,6 +435,17 @@ const saveWorkOrder = async (bypassNoVehicleConfirm = false) => {
 
 const saveDraft = async (bypassNoVehicleConfirm = false) => {
   if (!(await validateForm())) return
+
+  if (insufficientStockItems.value.length > 0) {
+    const first = insufficientStockItems.value[0]
+    showValidationError.value = true
+    validationErrorMessage.value = first.maxAllowed <= 0
+      ? `No se puede guardar borrador: "${first.name}" tiene stock 0 (agotado).`
+      : `No se puede guardar borrador: stock insuficiente para "${first.name}" (disponibles: ${first.maxAllowed}, solicitadas: ${first.requested}, faltan ${first.missing}).`
+    showNotification(validationErrorMessage.value, 'warning')
+
+    return
+  }
 
   if (bypassNoVehicleConfirm !== true && (!workOrder.value.vehicle_id || !selectedVehicle.value)) {
     pendingNoVehicleAction.value = 'draft'
@@ -1193,11 +1349,22 @@ onMounted(() => {
                                 {{ item.type === 'service' ? 'Servicio' : 'Producto' }}
                               </span>
 
-                              <!-- Stock si es producto -->
-                              <span v-if="item.type === 'product'" class="stock-tag"
-                                :class="{ 'stock-low': item.quantity > getProductStock(item.product_id, item) }">
+                              <!-- Stock si es producto (clic en lápiz para ajuste rápido) -->
+                              <span v-if="item.type === 'product'" class="stock-tag cursor-pointer"
+                                :class="{ 'stock-low stock-insufficient-pill': item.quantity > getProductStock(item.product_id, item) || getProductStock(item.product_id, item) <= 0 }"
+                                title="Clic para ajustar stock del producto"
+                                @click.stop="item.product_id ? openQuickStockDialog(item.product_id, item, item.quantity) : null">
                                 <VIcon icon="ri-stack-line" size="11" class="mr-0.5" />
-                                {{ getProductStock(item.product_id, item) }} stock
+                                <template v-if="getProductStock(item.product_id, item) <= 0">
+                                  Sin stock (0)
+                                </template>
+                                <template v-else-if="item.quantity > getProductStock(item.product_id, item)">
+                                  Sin stock suficiente (disp: {{ getProductStock(item.product_id, item) }})
+                                </template>
+                                <template v-else>
+                                  {{ getProductStock(item.product_id, item) }} stock
+                                </template>
+                                <VIcon v-if="item.product_id" icon="ri-edit-line" size="11" class="ms-1" />
                               </span>
                             </div>
                           </div>
@@ -1210,10 +1377,12 @@ onMounted(() => {
                             <VIcon icon="ri-subtract-line" size="13" />
                           </button>
                           <input v-model.number="item.quantity" type="number" min="1" max="999"
-                            class="wo-qty-val font-mono" @input="item.quantity > 999 ? item.quantity = 999 : null"
-                            @blur="(!item.quantity || item.quantity < 1) ? item.quantity = 1 : null">
-                          <button type="button" class="wo-qty-btn" :disabled="item.quantity >= 999"
-                            @click="item.quantity++">
+                            class="wo-qty-val font-mono" :max="getWorkOrderItemMaxInputQty(item)"
+                            @input="onWorkOrderItemQtyInput(item)"
+                            @blur="onWorkOrderItemQtyBlur(item)">
+                          <button type="button" class="wo-qty-btn"
+                            :disabled="item.quantity >= 999 || isWorkOrderItemAtStockLimit(item)"
+                            @click="incrementWorkOrderItemQty(item)">
                             <VIcon icon="ri-add-line" size="13" />
                           </button>
                         </div>
@@ -1392,6 +1561,10 @@ onMounted(() => {
     <!-- Dialog para agregar servicio express -->
     <AddServiceDialog v-model:isDialogVisible="showAddServiceDialog" @service-added="handleServiceAdded" />
 
+    <!-- Diálogo de Ajuste Rápido de Stock (mismo que en Listado de Productos) -->
+    <ProductStockDialog v-if="selectedStockProduct" v-model:isDialogVisible="isQuickStockDialogVisible"
+      :product="selectedStockProduct" :required-quantity="stockDialogRequiredQty" @updated="handleQuickStockUpdated" />
+
     <!-- Confirmación cuando se guarda una orden de trabajo sin vehículo asignado -->
     <VDialog v-model="showNoVehicleConfirmDialog" max-width="460" persistent>
       <VCard class="custom-dialog-card elevation-24">
@@ -1548,5 +1721,24 @@ onMounted(() => {
 .wo-vehicle-option-row:hover {
   border-color: rgb(var(--v-theme-primary)) !important;
   background-color: rgba(var(--v-theme-primary), 0.03) !important;
+}
+
+.stock-insufficient-pill {
+  background-color: transparent !important;
+  color: #dc2626 !important;
+  border: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  font-size: 0.68rem !important;
+  line-height: 1.2 !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+}
+
+.stock-insufficient-pill:hover {
+  color: #b91c1c !important;
+  text-decoration: underline;
 }
 </style>

@@ -12,6 +12,10 @@ const props = defineProps({
     type: Object,
     default: null,
   },
+  requiredQuantity: {
+    type: Number,
+    default: 0,
+  },
 })
 
 const emit = defineEmits(['update:isDialogVisible', 'updated'])
@@ -19,20 +23,43 @@ const emit = defineEmits(['update:isDialogVisible', 'updated'])
 const { showNotification } = useGlobalToast()
 
 const isSubmitting = ref(false)
+const isLoadingProduct = ref(false)
 const errorMessage = ref('')
 const currentStock = ref(0)
 const initialStock = ref(0)
+const resolvedProduct = ref(null)
+
+const loadFullProduct = async prod => {
+  if (!prod) return
+  resolvedProduct.value = prod
+  const initialVal = parseFloat(prod.stock || 0)
+  currentStock.value = initialVal
+  initialStock.value = initialVal
+
+  if (!prod.id) return
+  isLoadingProduct.value = true
+  try {
+    const res = await $api(`products/${prod.id}`)
+    const full = res?.product || res?.data || null
+    if (full && full.id) {
+      resolvedProduct.value = full
+      const freshStock = parseFloat(full.stock || 0)
+      currentStock.value = freshStock
+      initialStock.value = freshStock
+    }
+  } catch (err) {
+    console.warn('No se pudo recargar el detalle completo del producto, usando caché local:', err)
+  } finally {
+    isLoadingProduct.value = false
+  }
+}
 
 watch(
-  () => props.isDialogVisible,
-  visible => {
+  () => [props.isDialogVisible, props.product?.id],
+  ([visible]) => {
     if (visible && props.product) {
       errorMessage.value = ''
-
-      const stockVal = parseFloat(props.product.stock || 0)
-
-      currentStock.value = stockVal
-      initialStock.value = stockVal
+      loadFullProduct(props.product)
     }
   },
   { immediate: true },
@@ -54,6 +81,20 @@ const delta = computed(() => {
   return Math.round(diff * 100) / 100
 })
 
+const missingUnits = computed(() => {
+  const req = Number(props.requiredQuantity || 0)
+  const cur = Number(currentStock.value || 0)
+  if (req <= 0 || cur >= req) return 0
+  return Math.round((req - cur) * 100) / 100
+})
+
+const setToRequiredQuantity = () => {
+  const req = Number(props.requiredQuantity || 0)
+  if (req > 0) {
+    currentStock.value = req
+  }
+}
+
 const closeDialog = () => {
   emit('update:isDialogVisible', false)
 }
@@ -69,7 +110,7 @@ const saveStock = async () => {
   errorMessage.value = ''
 
   try {
-    const p = props.product
+    const p = resolvedProduct.value || props.product
     const isService = p.item_type == 2
     const basePrice = parseFloat(p.price_sale || 0)
 
@@ -108,7 +149,7 @@ const saveStock = async () => {
     if (response && (response.status === 200 || response.message === 200)) {
       showNotification('Stock actualizado correctamente', 'success')
       emit('updated', response.product || {
-        ...props.product,
+        ...(resolvedProduct.value || props.product),
         stock: parseFloat(currentStock.value),
       })
       closeDialog()
@@ -152,6 +193,31 @@ const saveStock = async () => {
           @click:close="errorMessage = ''">
           {{ errorMessage }}
         </VAlert>
+
+        <div v-if="requiredQuantity > 0 && missingUnits > 0"
+          class="mb-3 pa-3 rounded-lg border d-flex align-center justify-space-between gap-2 flex-wrap"
+          style="background-color: #fff7ed; border-color: #fdba74 !important;">
+          <div class="text-caption" style="color: #9a3412;">
+            <div class="font-weight-bold d-flex align-center gap-1">
+              <VIcon icon="ri-alarm-warning-line" size="15" color="warning" />
+              <span>Faltan {{ missingUnits }} und. para cubrir el pedido</span>
+            </div>
+            <div>
+              Solicitado: <strong>{{ requiredQuantity }}</strong> • Disponible: <strong>{{ currentStock }}</strong>
+            </div>
+          </div>
+          <VBtn size="x-small" color="warning" variant="flat" class="rounded-md font-weight-bold text-none"
+            @click="setToRequiredQuantity">
+            Establecer en {{ requiredQuantity }}
+          </VBtn>
+        </div>
+
+        <div v-else-if="requiredQuantity > 0 && currentStock >= requiredQuantity"
+          class="mb-3 px-3 py-2 rounded-lg border d-flex align-center gap-2 text-caption font-weight-semibold"
+          style="background-color: #ecfdf5; border-color: #6ee7b7 !important; color: #065f46;">
+          <VIcon icon="ri-checkbox-circle-line" size="16" color="success" />
+          <span>Stock suficiente para cubrir las {{ requiredQuantity }} und. solicitadas.</span>
+        </div>
 
         <div class="quick-stock-stepper-box bg-white">
           <div class="d-flex justify-space-between align-center mb-1">
@@ -213,7 +279,7 @@ const saveStock = async () => {
         </VBtn>
 
         <VBtn color="primary" variant="flat" prepend-icon="ri-check-line" class="font-weight-bold px-5"
-          :loading="isSubmitting" @click="saveStock">
+          :loading="isSubmitting || isLoadingProduct" :disabled="isLoadingProduct" @click="saveStock">
           Actualizar Stock
         </VBtn>
       </VCardActions>

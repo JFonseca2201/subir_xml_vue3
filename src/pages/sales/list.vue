@@ -1379,8 +1379,8 @@ onActivated(() => {
                       <VListItem prepend-icon="ri-download-2-line" title="Descargar PDF"
                         class="text-primary text-body-2" @click="downloadSinglePDF(item)" />
 
-                      <!-- Acciones SRI para Facturas -->
-                      <template v-if="item.document_type === 'invoice'">
+                      <!-- Acciones SRI para Facturas (jamás en borradores) -->
+                      <template v-if="item.document_type === 'invoice' && item.status !== 'draft'">
                         <VDivider class="my-1" />
                         <VListItem v-if="item.sri_status !== 'AUTORIZADA'" prepend-icon="ri-refresh-line"
                           :title="isSriSyncing(item.id) ? 'Sincronizando con SRI...' : 'Sincronizar con SRI'"
@@ -1408,9 +1408,9 @@ onActivated(() => {
                           title="Descargar RIDE SRI" class="text-success text-body-2" @click="downloadRide(item)" />
                       </template>
 
-                      <VDivider v-if="item.document_type !== 'invoice'" class="my-1" />
-                      <VListItem v-if="item.document_type !== 'invoice'" prepend-icon="ri-pencil-line"
-                        title="Editar Venta" class="text-warning text-body-2" @click="editSale(item)" />
+                      <VDivider v-if="item.document_type !== 'invoice' || item.status === 'draft'" class="my-1" />
+                      <VListItem v-if="item.document_type !== 'invoice' || item.status === 'draft'" prepend-icon="ri-pencil-line"
+                        :title="item.status === 'draft' ? 'Editar Borrador' : 'Editar Venta'" class="text-warning text-body-2" @click="editSale(item)" />
                       <VListItem prepend-icon="ri-close-circle-line" title="Anular Venta" class="text-error text-body-2"
                         @click="cancelSale(item)" />
                     </VList>
@@ -1524,7 +1524,7 @@ onActivated(() => {
                   </div>
 
                   <!-- Estado SRI -->
-                  <div v-if="item.document_type === 'invoice' && item.sri_status" class="sri-status-tag" :class="[
+                  <div v-if="item.document_type === 'invoice' && item.status !== 'draft' && item.sri_status" class="sri-status-tag" :class="[
                     `sri-tag-${(item.sri_status || '').toLowerCase()}`,
                     {
                       'is-interactive': item.sri_status !== 'AUTORIZADA',
@@ -1782,7 +1782,7 @@ onActivated(() => {
                       </div>
 
                       <!-- Estado SRI (Solo facturas con estado SRI registrado) -->
-                      <div v-if="item.document_type === 'invoice' && item.sri_status" class="sri-status-tag" :class="[
+                      <div v-if="item.document_type === 'invoice' && item.status !== 'draft' && item.sri_status" class="sri-status-tag" :class="[
                         `sri-tag-${(item.sri_status || '').toLowerCase()}`,
                         {
                           'is-interactive': item.sri_status !== 'AUTORIZADA',
@@ -1823,8 +1823,8 @@ onActivated(() => {
                       <VMenu activator="parent" transition="slide-y-transition" align="end" location="bottom end">
                         <VList density="compact" class="py-1 rounded-lg elevation-4 border" min-width="220">
 
-                          <VListItem v-if="item.document_type !== 'invoice'" prepend-icon="ri-pencil-line"
-                            title="Editar Venta" class="text-warning text-body-2" @click="editSale(item)" />
+                          <VListItem v-if="item.document_type !== 'invoice' || item.status === 'draft'" prepend-icon="ri-pencil-line"
+                            :title="item.status === 'draft' ? 'Editar Borrador' : 'Editar Venta'" class="text-warning text-body-2" @click="editSale(item)" />
 
                           <VListItem prepend-icon="ri-printer-line" title="Imprimir Ticket"
                             class="text-info text-body-2" @click="printSale(item.id)" />
@@ -1833,8 +1833,8 @@ onActivated(() => {
                           <VListItem prepend-icon="ri-download-2-line" title="Descargar PDF"
                             class="text-primary text-body-2" @click="downloadSinglePDF(item)" />
 
-                          <!-- Acciones SRI para Facturas -->
-                          <template v-if="item.document_type === 'invoice'">
+                          <!-- Acciones SRI para Facturas (jamás en borradores) -->
+                          <template v-if="item.document_type === 'invoice' && item.status !== 'draft'">
                             <VDivider class="my-1" />
                             <VListItem v-if="item.sri_status !== 'AUTORIZADA'" prepend-icon="ri-refresh-line"
                               :title="isSriSyncing(item.id) ? 'Sincronizando con SRI...' : 'Sincronizar con SRI'"
@@ -1862,7 +1862,7 @@ onActivated(() => {
                               title="Descargar RIDE SRI" class="text-success text-body-2" @click="downloadRide(item)" />
                           </template>
 
-                          <VDivider v-if="item.document_type !== 'invoice'" class="my-1" />
+                          <VDivider v-if="item.document_type !== 'invoice' || item.status === 'draft'" class="my-1" />
 
                           <VListItem prepend-icon="ri-delete-bin-line" title="Anular Venta"
                             class="text-error text-body-2" @click="cancelSale(item)" />

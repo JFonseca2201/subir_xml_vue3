@@ -10,6 +10,7 @@ import ClientFinalAddDialog from '@/components/inventory/clients/ClientFinalAddD
 import ClientCompanyAddDialog from '@/components/inventory/clients/ClientCompanyAddDialog.vue'
 import VehicleAddDialog from '@/components/inventory/vehicles/VehicleAddDialog.vue'
 import AddServiceDialog from '@/components/inventory/product/AddServiceDialog.vue'
+import ProductStockDialog from '@/components/inventory/product/ProductStockDialog.vue'
 import SriInvoiceProgressDialog from '@/components/inventory/sales/SriInvoiceProgressDialog.vue'
 import WorkOrderImportDialog from '@/components/inventory/sales/WorkOrderImportDialog.vue'
 import SaleInvoiceConfirmDialog from '@/components/inventory/sales/SaleInvoiceConfirmDialog.vue'
@@ -326,6 +327,11 @@ const isClientCompanyAddDialogVisible = ref(false)
 const isVehicleAddDialogVisible = ref(false)
 const isWorkOrderImportDialogVisible = ref(false)
 const isAddServiceDialogVisible = ref(false)
+const isQuickStockDialogVisible = ref(false)
+const selectedStockProduct = ref(null)
+const pendingProductAfterStock = ref(null) // { product, mode: 'add' | 'increment' | 'set_qty', targetQty?: number }
+const stockErrorProductId = ref(null)
+const stockDialogRequiredQty = ref(0)
 
 const loadClients = async () => {
   try {
@@ -965,8 +971,8 @@ const onProductSelected = product => {
       products.value.push(product)
     }
 
-    const isService = product.item_type === 2 ||
-      (product.categorie && product.categorie.title && product.categorie.title.includes('SERVICIO'))
+    const isService = Number(product.item_type) === 2 ||
+      (product.categorie && product.categorie.title && product.categorie.title.toUpperCase().includes('SERVICIO'))
 
     // Calcular precio dinámico basado en el factor de la unidad y con IVA
     let calculatedPrice = getProductPriceWithTax(product)
@@ -976,11 +982,25 @@ const onProductSelected = product => {
       calculatedPrice = parseFloat((calculatedPrice * product.unit.factor).toFixed(2))
     }
 
+    const availableStock = Number(product.stock ?? 0)
     const existingItem = sale.value.items.find(i => i.product_id === product.id)
     if (existingItem) {
-      existingItem.quantity++
       existingItem.stock = Number(product.stock !== undefined ? product.stock : existingItem.stock)
+      const maxInputQty = (sale.value.document_type !== 'quote' && !isService)
+        ? Math.max(0, Math.floor(availableStock)) + 1
+        : 99
+      if (Number(existingItem.quantity) >= maxInputQty) {
+        showNotification(`No hay más stock disponible para "${product.description || product.name}" (disponible: ${availableStock}). Actualiza el stock con el ícono de lápiz para subir más.`, 'warning')
+      } else {
+        existingItem.quantity++
+        if (sale.value.document_type !== 'quote' && !isService && Number(existingItem.quantity) > availableStock) {
+          showNotification(`Sin stock suficiente para "${product.description || product.name}" (disponible: ${availableStock}). Reduce la cantidad o edita el stock con el lápiz.`, 'warning')
+        }
+      }
     } else {
+      if (sale.value.document_type !== 'quote' && !isService && availableStock <= 0) {
+        showNotification(`El producto "${product.description || product.name}" tiene stock 0 (agotado). No podrás guardar hasta ajustar el stock con el lápiz o quitarlo.`, 'warning')
+      }
       sale.value.items.push({
         product_id: product.id,
         description: product.description || product.name || '',
@@ -1156,16 +1176,9 @@ const submitForm = async () => {
     return
   }
 
-  // Validar stock de productos físicos (item_type == 1)
-  for (const item of sale.value.items) {
-    if (item.product_id) {
-      const product = products.value.find(p => p.id === item.product_id)
-      if (product && product.item_type === 1 && product.stock < item.quantity) {
-        triggerValidationError(`Stock insuficiente para ${product.description}. Stock disponible: ${product.stock}, Solicitado: ${item.quantity}`)
-
-        return
-      }
-    }
+  // Validar stock acumulado de productos físicos (item_type == 1)
+  if (!validateItemsStock()) {
+    return
   }
 
   // Validar descuentos y margen (sólo aplica para item_type == 1 / Productos Físicos)
@@ -1474,6 +1487,179 @@ const executeSaleSubmission = async () => {
   }
 }
 
+const openQuickStockDialog = (productId, fallbackObj = null, requiredQty = 0) => {
+  const prodFromCache = products.value.find(p => Number(p.id) === Number(productId))
+  const target = prodFromCache || fallbackObj?.product || (fallbackObj?.id ? fallbackObj : null)
+  if (!target || Number(target.item_type) === 2) return
+  stockDialogRequiredQty.value = Number(requiredQty) || 0
+  selectedStockProduct.value = { ...target }
+  isQuickStockDialogVisible.value = true
+}
+
+const insufficientStockItems = computed(() => {
+  if (sale.value.document_type === 'quote') return []
+
+  const grouped = new Map()
+  for (const item of sale.value.items) {
+    if (!item.product_id || isServiceItem(item)) continue
+    const product = products.value.find(p => Number(p.id) === Number(item.product_id)) || item.product
+    if (Number(product?.item_type ?? item.item_type ?? 1) === 2) continue
+
+    const pid = Number(item.product_id)
+    const available = getProductStock(item.product_id, item)
+    const entry = grouped.get(pid) || {
+      product_id: pid,
+      name: product?.description || product?.name || item.description || 'Producto',
+      requested: 0,
+      available,
+      item,
+    }
+    entry.requested += Number(item.quantity) || 0
+    grouped.set(pid, entry)
+  }
+
+  return Array.from(grouped.values())
+    .filter(e => e.available <= 0 || e.requested > e.available)
+    .map(e => ({
+      ...e,
+      missing: Math.max(0, Math.round((e.requested - Math.max(0, e.available)) * 100) / 100),
+    }))
+})
+
+const reduceQuantityToAvailable = entry => {
+  if (!entry || entry.available <= 0) return
+  const matching = sale.value.items.filter(i => Number(i.product_id) === Number(entry.product_id))
+  let remaining = Math.floor(entry.available)
+  matching.forEach((it, idx) => {
+    if (idx === 0) {
+      it.quantity = Math.max(1, remaining)
+      remaining = 0
+    } else {
+      it.quantity = 0
+    }
+  })
+  sale.value.items = sale.value.items.filter(i => i.quantity > 0)
+}
+
+const isItemQtyAtStockLimit = item => {
+  if (!item || sale.value.document_type === 'quote' || isServiceItem(item) || !item.product_id) return false
+  const available = Math.max(0, Math.floor(getProductStock(item.product_id, item)))
+  return (Number(item.quantity) || 0) >= available + 1
+}
+
+const incrementItemQuantity = item => {
+  const currentQty = Number(item.quantity) || 0
+  if (currentQty >= 99) return
+
+  if (sale.value.document_type !== 'quote' && !isServiceItem(item) && item.product_id) {
+    const available = Math.max(0, Math.floor(getProductStock(item.product_id, item)))
+    if (currentQty >= available + 1) {
+      showNotification(`No hay más stock disponible para "${item.description}" (disp: ${available}). Ajusta el stock con el lápiz para subir más.`, 'warning')
+      return
+    }
+  }
+
+  const nextQty = currentQty + 1
+  item.quantity = nextQty
+
+  if (sale.value.document_type !== 'quote' && !isServiceItem(item) && item.product_id) {
+    const available = getProductStock(item.product_id, item)
+    if (nextQty > available) {
+      showNotification(`Sin stock suficiente para "${item.description}" (disp: ${available}). Reduce la cantidad o edita el stock con el lápiz.`, 'warning')
+    }
+  }
+}
+
+const handleQuickStockUpdated = updatedProduct => {
+  if (!updatedProduct || !updatedProduct.id) return
+
+  const newStock = Number(updatedProduct.stock ?? 0)
+  const idx = products.value.findIndex(p => Number(p.id) === Number(updatedProduct.id))
+  if (idx >= 0) {
+    products.value[idx] = { ...products.value[idx], ...updatedProduct, stock: newStock }
+  } else {
+    products.value.push({ ...updatedProduct, stock: newStock })
+  }
+
+  // Sincronizar el stock actualizado en las filas ya presentes en la venta
+  sale.value.items.forEach(item => {
+    if (Number(item.product_id) === Number(updatedProduct.id)) {
+      item.stock = newStock
+      if (item.product) item.product.stock = newStock
+    }
+  })
+
+  if (Number(stockErrorProductId.value) === Number(updatedProduct.id)) {
+    stockErrorProductId.value = null
+    showValidationError.value = false
+    validationErrorMessage.value = ''
+  }
+
+  // Si se abrió al intentar agregar/aumentar un producto y ahora alcanza el stock, aplicarlo automáticamente
+  const pending = pendingProductAfterStock.value
+  pendingProductAfterStock.value = null
+  if (pending && Number(pending.product?.id) === Number(updatedProduct.id) && newStock > 0) {
+    const mergedProd = { ...pending.product, ...updatedProduct, stock: newStock }
+    const existingItem = sale.value.items.find(i => Number(i.product_id) === Number(updatedProduct.id))
+    if (pending.mode === 'set_qty' && existingItem) {
+      const targetQty = Number(pending.targetQty) || (Number(existingItem.quantity) + 1)
+      if (targetQty <= newStock) {
+        existingItem.quantity = targetQty
+        existingItem.stock = newStock
+      }
+    } else if (pending.mode === 'increment' && existingItem) {
+      if (Number(existingItem.quantity) + 1 <= newStock) {
+        existingItem.quantity++
+        existingItem.stock = newStock
+      }
+    } else if (!existingItem) {
+      onProductSelected(mergedProd)
+    }
+  }
+}
+
+// Validador estricto y acumulado de stock para productos físicos (ventas, facturas, despachos y borradores)
+const validateItemsStock = () => {
+  stockErrorProductId.value = null
+  if (sale.value.document_type === 'quote') return true
+
+  const totalsByProduct = new Map()
+  for (const item of sale.value.items) {
+    if (!item.product_id) continue
+    const product = products.value.find(p => p.id === item.product_id) || item.product
+    const isService = isServiceItem(item) || Number(product?.item_type ?? item.item_type ?? 1) === 2
+    if (isService) continue
+
+    const pid = Number(item.product_id)
+    const availableStock = Number(product?.stock !== undefined && product?.stock !== null ? product.stock : (item.stock ?? 0))
+    const prev = totalsByProduct.get(pid) || {
+      qty: 0,
+      stock: availableStock,
+      name: product?.description || product?.name || item.description || 'Producto',
+    }
+    prev.qty += Number(item.quantity) || 0
+    totalsByProduct.set(pid, prev)
+  }
+
+  for (const [pid, info] of totalsByProduct) {
+    if (info.stock <= 0) {
+      stockErrorProductId.value = pid
+      stockDialogRequiredQty.value = info.qty
+      triggerValidationError(`No se puede continuar: "${info.name}" tiene stock 0 (agotado). Modifica el stock con el ícono de lápiz o quita el producto.`)
+      return false
+    }
+    if (info.stock < info.qty) {
+      const missing = Math.round((info.qty - info.stock) * 100) / 100
+      stockErrorProductId.value = pid
+      stockDialogRequiredQty.value = info.qty
+      triggerValidationError(`No se puede continuar: stock insuficiente para "${info.name}" (disponibles: ${info.stock}, solicitadas: ${info.qty}, faltan ${missing}). Reduce la cantidad o actualiza el stock con el lápiz.`)
+      return false
+    }
+  }
+
+  return true
+}
+
 // Guardar como Borrador
 const saveDraft = async () => {
   getUserId()
@@ -1491,6 +1677,11 @@ const saveDraft = async () => {
   if (sale.value.items.length === 0) {
     triggerValidationError('Debe agregar al menos un producto o servicio para guardar el borrador')
 
+    return
+  }
+
+  // No permitir guardar borradores con productos físicos sin stock
+  if (!validateItemsStock()) {
     return
   }
 
@@ -1531,7 +1722,7 @@ const saveDraft = async () => {
   } catch (error) {
     console.error('Error guardando borrador', error)
 
-    const errMsg = error.response?._data?.message || 'Error al procesar la solicitud'
+    const errMsg = error.data?.message || error.response?._data?.message || error.message || 'Error al procesar la solicitud'
 
     showNotification(errMsg, 'error')
   } finally {
@@ -1573,16 +1764,9 @@ const dispatchSale = async () => {
     }
   }
 
-  // Validar stock solo si es producto físico (item_type == 1)
-  for (const item of sale.value.items) {
-    if (item.product_id) {
-      const product = products.value.find(p => p.id === item.product_id)
-      if (product && product.item_type === 1 && product.stock < item.quantity) {
-        triggerValidationError(`Stock insuficiente para ${product.description}. Stock disponible: ${product.stock}, Solicitado: ${item.quantity}`)
-
-        return
-      }
-    }
+  // Validar stock acumulado de productos físicos (item_type == 1)
+  if (!validateItemsStock()) {
+    return
   }
 
   // Validar descuentos y margen (sólo aplica para item_type == 1 / Productos Físicos)
@@ -2372,9 +2556,21 @@ onActivated(async () => {
                                 title="Clic para alternar entre Producto y Servicio" @click="toggleItemType(item)">
                                 {{ isServiceItem(item) ? 'Servicio' : 'Producto' }}
                               </span>
-                              <span v-if="!isServiceItem(item) && sale.document_type !== 'quote'" class="meta-stock"
-                                :class="{ 'stock-low': item.quantity > getProductStock(item.product_id, item) }">
-                                {{ getProductStock(item.product_id, item) }} stock
+                              <span v-if="!isServiceItem(item) && sale.document_type !== 'quote'"
+                                class="meta-stock cursor-pointer d-inline-flex align-center gap-1"
+                                :class="{ 'stock-low stock-insufficient-pill': item.quantity > getProductStock(item.product_id, item) || getProductStock(item.product_id, item) <= 0 }"
+                                title="Clic para ajustar stock del producto"
+                                @click.stop="item.product_id ? openQuickStockDialog(item.product_id, item, item.quantity) : null">
+                                <template v-if="getProductStock(item.product_id, item) <= 0">
+                                  Sin stock (0)
+                                </template>
+                                <template v-else-if="item.quantity > getProductStock(item.product_id, item)">
+                                  Sin stock suficiente (disp: {{ getProductStock(item.product_id, item) }})
+                                </template>
+                                <template v-else>
+                                  {{ getProductStock(item.product_id, item) }} stock
+                                </template>
+                                <VIcon v-if="item.product_id" icon="ri-edit-line" size="11" />
                               </span>
                               <span v-if="getProductSku(item.product_id) || item.sku" class="meta-sku font-mono">
                                 {{ getProductSku(item.product_id) || item.sku }}
@@ -2392,8 +2588,9 @@ onActivated(async () => {
                             <VIcon icon="ri-subtract-line" size="12" />
                           </button>
                           <span class="qty-mini-val font-mono">{{ item.quantity }}</span>
-                          <button type="button" class="qty-mini-btn" :disabled="item.quantity >= 99"
-                            @click="item.quantity++">
+                          <button type="button" class="qty-mini-btn"
+                            :disabled="item.quantity >= 99 || isItemQtyAtStockLimit(item)"
+                            @click="incrementItemQuantity(item)">
                             <VIcon icon="ri-add-line" size="12" />
                           </button>
                         </div>
@@ -2761,7 +2958,7 @@ onActivated(async () => {
                 <!-- Alerta de Validación Visible -->
                 <VAlert v-if="showValidationError && validationErrorMessage" type="warning" variant="tonal"
                   density="compact" closable class="w-100 mb-2 text-caption font-weight-bold" icon="ri-alert-fill"
-                  @click:close="showValidationError = false">
+                  @click:close="showValidationError = false; stockErrorProductId = null">
                   {{ validationErrorMessage }}
                 </VAlert>
 
@@ -2817,6 +3014,10 @@ onActivated(async () => {
     <AddServiceDialog :is-dialog-visible="isAddServiceDialogVisible"
       @update:is-dialog-visible="isAddServiceDialogVisible = $event" @service-added="handleServiceAdded" />
 
+    <!-- Diálogo de Ajuste Rápido de Stock (mismo que en Listado de Productos) -->
+    <ProductStockDialog v-if="selectedStockProduct" v-model:isDialogVisible="isQuickStockDialogVisible"
+      :product="selectedStockProduct" :required-quantity="stockDialogRequiredQty" @updated="handleQuickStockUpdated" />
+
     <!-- Diálogo de confirmación para Factura -->
     <SaleInvoiceConfirmDialog v-model:is-dialog-visible="isConfirmInvoiceDialogVisible" :client="selectedClient"
       :vehicle="selectedVehicle" :sale="sale" :payment-distributions="paymentDistributions" :accounts="accounts"
@@ -2830,3 +3031,24 @@ onActivated(async () => {
       @completed="handleSriCompleted" @error="handleSriError" />
   </div>
 </template>
+
+<style scoped>
+.stock-insufficient-pill {
+  background-color: transparent !important;
+  color: #dc2626 !important;
+  border: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  font-size: 0.68rem !important;
+  line-height: 1.2 !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+}
+
+.stock-insufficient-pill:hover {
+  color: #b91c1c !important;
+  text-decoration: underline;
+}
+</style>
