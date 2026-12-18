@@ -506,6 +506,9 @@ const getStatusInfo = item => {
   if (isSaleCanceled(item)) {
     return { color: 'error', text: 'Anulada', icon: 'ri-close-circle-line' }
   }
+  if (item.status === 'draft') {
+    return { color: 'info', text: 'Borrador', icon: 'ri-draft-line' }
+  }
   if (item.document_type === 'quote') {
     return { color: 'info', text: 'Cotización', icon: 'ri-file-list-3-line' }
   }
@@ -649,13 +652,17 @@ const goToWorkOrder = (id, number = null) => {
   }
 }
 
+const isEditableDraft = sale => {
+  return sale?.status === 'draft' && !sale?.sri_access_key && !sale?.sri_status
+}
+
 const editSale = sale => {
   if (isSaleCanceled(sale)) {
     showNotification('No se puede editar una venta anulada', 'warning')
 
     return
   }
-  if (sale.document_type === 'invoice') {
+  if (sale.document_type === 'invoice' && !isEditableDraft(sale)) {
     showNotification('Las facturas electrónicas ya creadas no pueden ser modificadas', 'warning')
 
     return
@@ -1408,8 +1415,8 @@ onActivated(() => {
                           title="Descargar RIDE SRI" class="text-success text-body-2" @click="downloadRide(item)" />
                       </template>
 
-                      <VDivider v-if="item.document_type !== 'invoice' || item.status === 'draft'" class="my-1" />
-                      <VListItem v-if="item.document_type !== 'invoice' || item.status === 'draft'" prepend-icon="ri-pencil-line"
+                      <VDivider v-if="item.document_type !== 'invoice' || isEditableDraft(item)" class="my-1" />
+                      <VListItem v-if="item.document_type !== 'invoice' || isEditableDraft(item)" prepend-icon="ri-pencil-line"
                         :title="item.status === 'draft' ? 'Editar Borrador' : 'Editar Venta'" class="text-warning text-body-2" @click="editSale(item)" />
                       <VListItem prepend-icon="ri-close-circle-line" title="Anular Venta" class="text-error text-body-2"
                         @click="cancelSale(item)" />
@@ -1518,7 +1525,7 @@ onActivated(() => {
                 <template v-else>
                   <!-- Estado de Pago -->
                   <div class="status-pill-clean"
-                    :class="`status-${item.document_type === 'quote' ? 'quote' : (item.payment_status || 'pending')}`">
+                    :class="`status-${item.status === 'draft' || item.document_type === 'quote' ? 'quote' : (item.payment_status || 'pending')}`">
                     <span class="status-dot" />
                     <span>{{ getStatusInfo(item)?.text }}</span>
                   </div>
@@ -1776,7 +1783,7 @@ onActivated(() => {
                     <template v-else>
                       <!-- Estado de Pago Principal -->
                       <div class="status-pill-clean"
-                        :class="`status-${item.document_type === 'quote' ? 'quote' : (item.payment_status || 'pending')}`">
+                        :class="`status-${item.status === 'draft' || item.document_type === 'quote' ? 'quote' : (item.payment_status || 'pending')}`">
                         <span class="status-dot" />
                         <span>{{ getStatusInfo(item)?.text }}</span>
                       </div>
@@ -1823,7 +1830,7 @@ onActivated(() => {
                       <VMenu activator="parent" transition="slide-y-transition" align="end" location="bottom end">
                         <VList density="compact" class="py-1 rounded-lg elevation-4 border" min-width="220">
 
-                          <VListItem v-if="item.document_type !== 'invoice' || item.status === 'draft'" prepend-icon="ri-pencil-line"
+                          <VListItem v-if="item.document_type !== 'invoice' || isEditableDraft(item)" prepend-icon="ri-pencil-line"
                             :title="item.status === 'draft' ? 'Editar Borrador' : 'Editar Venta'" class="text-warning text-body-2" @click="editSale(item)" />
 
                           <VListItem prepend-icon="ri-printer-line" title="Imprimir Ticket"
@@ -1862,7 +1869,7 @@ onActivated(() => {
                               title="Descargar RIDE SRI" class="text-success text-body-2" @click="downloadRide(item)" />
                           </template>
 
-                          <VDivider v-if="item.document_type !== 'invoice' || item.status === 'draft'" class="my-1" />
+                          <VDivider v-if="item.document_type !== 'invoice' || isEditableDraft(item)" class="my-1" />
 
                           <VListItem prepend-icon="ri-delete-bin-line" title="Anular Venta"
                             class="text-error text-body-2" @click="cancelSale(item)" />
