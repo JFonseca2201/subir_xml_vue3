@@ -288,10 +288,28 @@ watch(() => sale.value.payment_status, newStatus => {
   }
 })
 
+// Obtener vista previa del siguiente secuencial real (sin consumirlo) para borradores
+const fetchNextPreviewNumber = async docType => {
+  if (!docType) return
+  isDocumentNumberLoading.value = true
+  try {
+    const response = await $api(`sales/next-number?document_type=${docType}`)
+    if (response && response.data) {
+      sale.value.document_number = response.data
+    }
+  } catch (error) {
+    console.error('Error al obtener vista previa de secuencial:', error)
+  } finally {
+    isDocumentNumberLoading.value = false
+  }
+}
+
 // Watch para regenerar número cuando cambia el tipo de documento
 const onDocumentTypeChange = async () => {
-  // 0. Si es un borrador (Factura o Nota de Venta), se permite cambiar libremente entre Nota de Venta y Factura sin consumir secuencial aún
+  // 0. Si es un borrador (Factura o Nota de Venta), actualizar el número al siguiente secuencial real del tipo elegido (sin consumirlo todavía)
   if (originalStatus.value === 'draft' && sale.value.document_type !== 'quote') {
+    await fetchNextPreviewNumber(sale.value.document_type)
+
     return
   }
 
@@ -949,6 +967,11 @@ const loadSaleData = async () => {
     if (saleData.client) selectedClient.value = saleData.client
     if (saleData.vehicle) selectedVehicle.value = saleData.vehicle
 
+    // Si es un borrador con código temporal BORR-, mostrar el siguiente secuencial real listo para emitir/finalizar
+    if (saleData.status === 'draft' || String(saleData.document_number || '').toUpperCase().startsWith('BORR-')) {
+      await fetchNextPreviewNumber(saleData.document_type || 'invoice')
+    }
+
     accounts.value = extractArray(accountsRes, 'accounts').map(acc => {
       const cleaned = (acc.name || '')
         .replace(/\(EFECTIVO\)/gi, '')
@@ -1244,6 +1267,8 @@ const saveDraft = async () => {
   try {
     const payload = {
       ...sale.value,
+      // Al guardar nuevamente como borrador, conservar el código BORR- original para no consumir secuencial oficial
+      document_number: originalDocumentNumber.value || sale.value.document_number,
       subtotal: subtotal.value,
       tax_amount: taxAmount.value,
       total: total.value,
@@ -1725,13 +1750,13 @@ onMounted(() => {
                             Nota de Venta
                           </div>
                           <div class="doc-type-desc">
-                            Comprobante comercial actual
+                            {{ originalStatus === 'draft' ? 'Comprobante interno sin IVA' : 'Comprobante comercial actual' }}
                           </div>
                         </div>
                       </div>
                       <div class="d-flex align-center gap-2">
                         <span class="doc-type-badge badge-internal">
-                          Actual
+                          {{ originalStatus === 'draft' ? 'Uso Interno' : 'Actual' }}
                         </span>
                         <div class="doc-type-radio"
                           :class="{ 'radio-active-note': sale.document_type === 'sale_note' }">
@@ -1754,7 +1779,7 @@ onMounted(() => {
                             Factura Electrónica
                           </div>
                           <div class="doc-type-desc">
-                            Convertir y autorizar con el SRI
+                            {{ originalStatus === 'draft' ? 'Comprobante oficial con IVA (SRI)' : 'Convertir y autorizar con el SRI' }}
                           </div>
                         </div>
                       </div>
