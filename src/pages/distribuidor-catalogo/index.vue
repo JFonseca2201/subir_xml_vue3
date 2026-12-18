@@ -22,11 +22,15 @@ const selectedStatus = ref('all')
 const searchQuery = ref('')
 const debouncedSearch = ref('')
 const pdfResults = ref([])
+const matchingCatalogCounts = ref({})
+const matchingSupplierCounts = ref({})
 const isPdfSearching = ref(false)
 const totalPdfResults = ref(0)
 const pdfCurrentPage = ref(1)
 const currentPdfLoadedPage = ref(1)
 const pdfPerPage = ref(10)
+
+const isSearchActive = computed(() => (searchQuery.value || '').trim().length >= 2)
 
 // Modal flotante de resultados de búsqueda (v-dialog)
 const isSearchDialogVisible = ref(false)
@@ -77,6 +81,7 @@ const supplierOptions = computed(() => {
   }
 
   const list = Array.from(map.values())
+  const hasQuery = isSearchActive.value && debouncedSearch.value === (searchQuery.value || '').trim()
 
   return [
     {
@@ -85,13 +90,18 @@ const supplierOptions = computed(() => {
       name: 'Todos los Distribuidores con PDF',
       ruc: null,
     },
-    ...list.map(s => ({
-      title: `${s.name}`,
-      value: s.id,
-      name: s.name,
-      ruc: s.ruc,
-      count: s.catalog_count,
-    })),
+    ...list.map(s => {
+      const matchCount = hasQuery ? Number(matchingSupplierCounts.value?.[String(s.id)] || 0) : null
+
+      return {
+        title: matchCount !== null ? `${s.name} (${matchCount})` : `${s.name}`,
+        value: s.id,
+        name: s.name,
+        ruc: s.ruc,
+        count: s.catalog_count,
+        matchCount,
+      }
+    }),
   ]
 })
 
@@ -107,8 +117,22 @@ const filteredCatalogs = computed(() => {
     list = list.filter(c => c.status === selectedStatus.value)
   }
 
+  // Si hay una búsqueda de repuesto activa, mostrar SOLO los catálogos que tienen coincidencias
+  const currentQ = (searchQuery.value || '').trim()
+  if (currentQ.length >= 2 && debouncedSearch.value === currentQ) {
+    const counts = matchingCatalogCounts.value || {}
+    list = list.filter(c => Number(counts[String(c.id)] || 0) > 0)
+  }
+
   return list
 })
+
+const getCatalogMatchCount = catalogId => {
+  const currentQ = (searchQuery.value || '').trim()
+  if (currentQ.length < 2 || debouncedSearch.value !== currentQ) return 0
+
+  return Number(matchingCatalogCounts.value?.[String(catalogId)] || 0)
+}
 
 // KPIs / Métricas calculadas en base a los catálogos subidos
 const kpis = computed(() => {
@@ -282,15 +306,8 @@ const loadSuppliers = async () => {
 const loadUploadedCatalogs = async () => {
   isLoadingCatalogs.value = true
   try {
-    const params = {}
-    if (selectedSupplierId.value && selectedSupplierId.value !== 'all') {
-      params.supplier_id = selectedSupplierId.value
-    }
-    if (selectedStatus.value && selectedStatus.value !== 'all') {
-      params.status = selectedStatus.value
-    }
-
-    const res = await $api('distributor-catalog-pdf/list', { params })
+    // Siempre cargar todos los catálogos para no perder distribuidores en el selector al filtrar
+    const res = await $api('distributor-catalog-pdf/list')
     if (res && res.success) {
       uploadedCatalogs.value = res.data || []
       checkPollingNeeded()
@@ -339,6 +356,9 @@ const searchPdfCatalogs = async (page = 1) => {
   const query = searchQuery.value ? searchQuery.value.trim() : ''
   if (!query || query.length < 2) {
     pdfResults.value = []
+    matchingCatalogCounts.value = {}
+    matchingSupplierCounts.value = {}
+    debouncedSearch.value = ''
     totalPdfResults.value = 0
     currentPdfLoadedPage.value = 1
     pdfCurrentPage.value = 1
@@ -346,7 +366,6 @@ const searchPdfCatalogs = async (page = 1) => {
   }
 
   isPdfSearching.value = true
-  debouncedSearch.value = query
 
   try {
     const params = {
@@ -361,6 +380,9 @@ const searchPdfCatalogs = async (page = 1) => {
     const response = await $api('distributor-catalog-pdf/search', { params })
     if (response && response.success) {
       pdfResults.value = response.data || []
+      matchingCatalogCounts.value = response.matching_catalog_counts || {}
+      matchingSupplierCounts.value = response.matching_supplier_counts || {}
+      debouncedSearch.value = query
       totalPdfResults.value = response.total || 0
       const serverPage = Number(response.current_page || page)
       currentPdfLoadedPage.value = serverPage
@@ -397,6 +419,13 @@ const openSearchDialog = async () => {
   await searchPdfCatalogs(1)
 }
 
+const openSearchDialogForCatalog = async cat => {
+  if (cat?.supplier_id) {
+    selectedSupplierId.value = cat.supplier_id
+  }
+  await openSearchDialog()
+}
+
 // ==================== REQUERIMIENTO 2: BÚSQUEDA EN TIEMPO REAL (INSTANT SEARCH) ====================
 let searchDebounceTimer = null
 
@@ -411,15 +440,17 @@ watch(searchQuery, newQuery => {
     if (q.length >= 2) {
       searchPdfCatalogs(1)
     } else {
+      debouncedSearch.value = ''
       pdfResults.value = []
+      matchingCatalogCounts.value = {}
+      matchingSupplierCounts.value = {}
       totalPdfResults.value = 0
     }
   }, 300)
 })
 
-// Sincronizar cambios en el filtro de proveedor activo
-watch([selectedSupplierId, selectedStatus], () => {
-  loadUploadedCatalogs()
+// Sincronizar cambios en el filtro de proveedor activo (sin recargar/recortar la lista maestra de catálogos)
+watch(selectedSupplierId, () => {
   if (searchQuery.value && searchQuery.value.trim().length >= 2) {
     searchPdfCatalogs(1)
   }
@@ -498,6 +529,8 @@ const clearSearch = () => {
   searchQuery.value = ''
   debouncedSearch.value = ''
   pdfResults.value = []
+  matchingCatalogCounts.value = {}
+  matchingSupplierCounts.value = {}
   totalPdfResults.value = 0
   currentPdfLoadedPage.value = 1
   pdfCurrentPage.value = 1
@@ -644,7 +677,7 @@ onUnmounted(() => {
 
         <VRow dense class="gap-y-3 align-center">
           <!-- 1. VTextField con Botón de Lupa a la DERECHA y tecla Enter para abrir el v-dialog -->
-          <VCol cols="12" md="8" lg="8">
+          <VCol cols="12" md="6">
             <VTextField v-model="searchQuery" label="Buscar palabras, modelos o códigos en los PDFs"
               prepend-inner-icon="ri-file-search-line" variant="outlined" density="comfortable" hide-details="auto"
               clearable color="primary" @keyup.enter="openSearchDialog" @click:clear="clearSearch">
@@ -658,7 +691,7 @@ onUnmounted(() => {
           </VCol>
 
           <!-- 2. Filtro Estricto por Proveedores con PDF (Requerimiento 3) -->
-          <VCol cols="12" sm="7" md="4" lg="4">
+          <VCol cols="12" md="6">
             <VSelect v-model="selectedSupplierId" :items="supplierOptions" item-title="title" item-value="value"
               label="Distribuidor con Catálogo" prepend-inner-icon="ri-store-2-line" variant="outlined"
               density="comfortable" hide-details="auto" color="primary" />
@@ -669,11 +702,21 @@ onUnmounted(() => {
 
     <!-- LISTADO PRINCIPAL DE CATÁLOGOS PDF SUBIDOS EN EL SERVIDOR -->
     <div class="d-flex align-center justify-space-between mb-3 flex-wrap gap-2">
-      <div class="d-flex align-center gap-2">
+      <div class="d-flex align-center gap-2 flex-wrap">
         <VIcon icon="ri-folder-open-line" size="20" color="primary" />
         <span class="text-subtitle-1 font-weight-bold text-high-emphasis">
-          Catálogos PDF en el Sistema ({{ filteredCatalogs.length }})
+          <template v-if="isSearchActive && debouncedSearch === searchQuery.trim()">
+            Catálogos con coincidencias para «{{ debouncedSearch }}» ({{ filteredCatalogs.length }})
+          </template>
+          <template v-else>
+            Catálogos PDF en el Sistema ({{ filteredCatalogs.length }})
+          </template>
         </span>
+        <VChip v-if="isSearchActive && debouncedSearch === searchQuery.trim() && totalPdfResults > 0"
+          size="small" color="primary" variant="tonal" class="font-weight-semibold cursor-pointer"
+          prepend-icon="ri-search-eye-line" @click="openSearchDialog">
+          Ver {{ totalPdfResults }} coincidencia(s)
+        </VChip>
       </div>
 
       <div class="d-flex align-center gap-2">
@@ -683,30 +726,53 @@ onUnmounted(() => {
     </div>
 
     <!-- Skeleton Loading -->
-    <template v-if="isLoadingCatalogs && uploadedCatalogs.length === 0">
+    <template v-if="(isLoadingCatalogs && uploadedCatalogs.length === 0) || (isPdfSearching && isSearchActive && debouncedSearch !== searchQuery.trim())">
       <VCard class="rounded-xl border pa-6 bg-surface elevation-0">
         <VSkeletonLoader type="table-row@5" />
       </VCard>
     </template>
 
-    <!-- Estado Vacío: No hay catálogos subidos -->
+    <!-- Estado Vacío: Sin coincidencias de búsqueda o sin catálogos subidos -->
     <VCard v-else-if="filteredCatalogs.length === 0"
       class="rounded-xl border elevation-0 pa-8 pa-sm-10 text-center bg-surface">
-      <VAvatar size="64" color="primary" variant="tonal" class="mb-3">
-        <VIcon size="32" icon="ri-file-pdf-2-line" />
-      </VAvatar>
-      <h3 class="text-h6 font-weight-bold mb-1 text-high-emphasis">
-        No hay catálogos PDF registrados
-      </h3>
-      <p class="text-body-2 text-medium-emphasis mb-4" style="max-width: 480px; margin: 0 auto;">
-        Sube los catálogos en formato PDF de tus distribuidores. El sistema extraerá el texto plano de forma
-        independiente
-        para permitirte buscar rápidamente cualquier repuesto.
-      </p>
-      <VBtn color="primary" prepend-icon="ri-upload-cloud-2-line"
-        class="font-weight-bold rounded-lg text-none elevation-1" @click="isImportDialogVisible = true">
-        Subir Catálogo PDF Ahora
-      </VBtn>
+      <template v-if="isSearchActive">
+        <VAvatar size="64" color="secondary" variant="tonal" class="mb-3">
+          <VIcon size="32" icon="ri-file-search-line" />
+        </VAvatar>
+        <h3 class="text-h6 font-weight-bold mb-1 text-high-emphasis">
+          Ningún catálogo contiene «{{ searchQuery.trim() }}»
+        </h3>
+        <p class="text-body-2 text-medium-emphasis mb-4" style="max-width: 480px; margin: 0 auto;">
+          No se encontraron coincidencias en los catálogos PDF{{ selectedSupplierId !== 'all' ? ' del distribuidor seleccionado' : '' }}. Prueba con otro término o selecciona todos los distribuidores.
+        </p>
+        <div class="d-flex justify-center gap-2 flex-wrap">
+          <VBtn v-if="selectedSupplierId !== 'all'" color="primary" variant="tonal" prepend-icon="ri-store-2-line"
+            class="font-weight-semibold rounded-lg text-none" @click="selectedSupplierId = 'all'">
+            Buscar en Todos los Distribuidores
+          </VBtn>
+          <VBtn color="secondary" variant="outlined" prepend-icon="ri-filter-off-line"
+            class="font-weight-medium rounded-lg text-none" @click="clearSearch()">
+            Limpiar Búsqueda
+          </VBtn>
+        </div>
+      </template>
+      <template v-else>
+        <VAvatar size="64" color="primary" variant="tonal" class="mb-3">
+          <VIcon size="32" icon="ri-file-pdf-2-line" />
+        </VAvatar>
+        <h3 class="text-h6 font-weight-bold mb-1 text-high-emphasis">
+          No hay catálogos PDF registrados
+        </h3>
+        <p class="text-body-2 text-medium-emphasis mb-4" style="max-width: 480px; margin: 0 auto;">
+          Sube los catálogos en formato PDF de tus distribuidores. El sistema extraerá el texto plano de forma
+          independiente
+          para permitirte buscar rápidamente cualquier repuesto.
+        </p>
+        <VBtn color="primary" prepend-icon="ri-upload-cloud-2-line"
+          class="font-weight-bold rounded-lg text-none elevation-1" @click="isImportDialogVisible = true">
+          Subir Catálogo PDF Ahora
+        </VBtn>
+      </template>
     </VCard>
 
     <!-- Contenedor de Catálogos (Tabla Desktop y Tarjetas Móvil) -->
@@ -763,6 +829,12 @@ onUnmounted(() => {
             </span>
 
             <div class="d-flex align-center gap-1 ms-auto">
+              <VBtn v-if="getCatalogMatchCount(cat.id) > 0" size="small" variant="flat" color="primary"
+                prepend-icon="ri-search-eye-line" class="rounded-lg text-none font-weight-semibold"
+                @click="openSearchDialogForCatalog(cat)">
+                {{ getCatalogMatchCount(cat.id) }} {{ getCatalogMatchCount(cat.id) === 1 ? 'coincidencia' : 'coincidencias' }}
+              </VBtn>
+
               <VBtn v-if="cat.file_url" size="small" variant="tonal" color="primary" prepend-icon="ri-eye-line"
                 class="rounded-lg text-none" :href="cat.file_url" target="_blank">
                 Ver PDF
@@ -882,6 +954,13 @@ onUnmounted(() => {
               <!-- Acciones -->
               <td class="text-center py-4 px-3" style="width: 125px;">
                 <div class="d-inline-flex align-center justify-center gap-1.5">
+                  <VBtn v-if="getCatalogMatchCount(cat.id) > 0" size="small" variant="flat" color="primary"
+                    prepend-icon="ri-search-eye-line" class="rounded-lg text-none font-weight-semibold px-2.5"
+                    :title="`Ver ${getCatalogMatchCount(cat.id)} coincidencia(s) en este catálogo`"
+                    @click="openSearchDialogForCatalog(cat)">
+                    {{ getCatalogMatchCount(cat.id) }}
+                  </VBtn>
+
                   <VBtn v-if="cat.file_url" icon="ri-eye-line" size="small" variant="tonal" color="primary"
                     class="rounded-lg" title="Ver PDF en pestaña nueva" :href="cat.file_url" target="_blank" />
 
@@ -928,7 +1007,7 @@ onUnmounted(() => {
         <!-- REQUERIMIENTO 2: Barra de Búsqueda Instantánea en Tiempo Real dentro del Modal -->
         <div class="pa-3 px-4 px-sm-5  border-b bg-background">
           <VRow dense align="center" class="gap-y-2 py-4">
-            <VCol cols="12" sm="7" md="8">
+            <VCol cols="12" sm="6" md="6">
               <VTextField v-model="searchQuery" label="Búsqueda instantánea en el texto de los PDFs"
                 prepend-inner-icon="ri-search-2-line" variant="outlined" density="compact" hide-details="auto" clearable
                 color="primary" placeholder="Escribe repuesto, modelo o código... (busca mientras tecleas)"
@@ -944,7 +1023,7 @@ onUnmounted(() => {
               </VTextField>
             </VCol>
 
-            <VCol cols="12" sm="5" md="4">
+            <VCol cols="12" sm="6" md="6">
               <VSelect v-model="selectedSupplierId" :items="supplierOptions" item-title="title" item-value="value"
                 label="Distribuidor con PDF" prepend-inner-icon="ri-store-2-line" variant="outlined" density="compact"
                 hide-details="auto" color="primary" />

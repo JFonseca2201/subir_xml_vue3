@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { $api } from '@/utils/api'
 import { useGlobalToast } from '@/composables/useGlobalToast'
 import { useLoaderStore } from '@/stores/loader'
+import DateRangePicker from '@/components/common/DateRangePicker.vue'
 
 const router = useRouter()
 const { showNotification } = useGlobalToast()
@@ -332,20 +333,15 @@ onActivated(() => {
               @click:clear="clearSearch" />
           </VCol>
 
-          <VCol cols="12" sm="6" md="2">
+          <VCol cols="12" sm="6" md="3">
             <VSelect v-model="searchForm.type" :items="typeOptions" item-title="title" item-value="value"
               label="Tipo de Devolución" placeholder="Todos los tipos" prepend-inner-icon="ri-toggle-line"
               variant="outlined" density="comfortable" hide-details="auto" clearable color="primary" />
           </VCol>
 
-          <VCol cols="12" sm="6" md="2">
-            <VTextField v-model="searchForm.start_date" type="date" label="Desde" variant="outlined"
-              density="comfortable" hide-details="auto" clearable color="primary" />
-          </VCol>
-
-          <VCol cols="12" sm="6" md="2">
-            <VTextField v-model="searchForm.end_date" type="date" label="Hasta" variant="outlined" density="comfortable"
-              hide-details="auto" clearable color="primary" />
+          <VCol cols="12" sm="6" md="3">
+            <DateRangePicker v-model:start-date="searchForm.start_date" v-model:end-date="searchForm.end_date"
+              label="Rango de fechas" placeholder="Seleccionar rango..." />
           </VCol>
         </VRow>
       </VCardText>

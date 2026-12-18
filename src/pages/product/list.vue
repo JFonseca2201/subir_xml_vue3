@@ -841,33 +841,22 @@ watch([
         <VTable hover class="products-modern-table overflow-x-auto">
           <thead>
             <tr>
-              <th class="text-center font-weight-bold text-uppercase py-3" style="width: 70px;">
+              <th class="text-center font-weight-bold text-uppercase py-3" style="width: 72px;">
                 Img
               </th>
-              <th class="text-left font-weight-bold text-uppercase py-3" style="min-width: 250px;">
+              <th class="text-left font-weight-bold text-uppercase py-3" style="min-width: 300px;">
                 Producto / Repuesto
               </th>
-              <th class="text-left font-weight-bold text-uppercase py-3" style="min-width: 150px;">
+              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 165px;">
                 Categoría & Marca
               </th>
-              <th class="text-left font-weight-bold text-uppercase py-3" style="min-width: 130px;">
-                Almacén
-              </th>
-              <th class="text-right font-weight-bold text-uppercase py-3" style="width: 130px;">
+              <th class="text-right font-weight-bold text-uppercase py-3" style="width: 115px;">
                 P.V.P
               </th>
               <th class="text-center font-weight-bold text-uppercase py-3" style="width: 110px;">
                 Stock
               </th>
-              <th class="text-center font-weight-bold text-uppercase py-3" style="width: 120px;">
-                Estado
-              </th>
-              <!-- Columna Inventariado (Solo Superadmin y Administrador) -->
-              <th v-if="isAdminOrSuperAdmin" class="text-center font-weight-bold text-uppercase py-3"
-                style="width: 85px;" title="Control de Re-inventario Físico">
-                Inv.
-              </th>
-              <th class="text-center font-weight-bold text-uppercase py-3" style="width: 90px;">
+              <th class="text-center font-weight-bold text-uppercase py-3" style="width: 130px;">
                 Acciones
               </th>
             </tr>
@@ -876,7 +865,7 @@ watch([
             <!-- Skeleton Rows en tabla de escritorio -->
             <template v-if="loading">
               <tr v-for="n in (itemsPerPage || 6)" :key="'skel-row-' + n" class="skeleton-row align-middle">
-                <td class="py-4 text-center" style="width: 70px;">
+                <td class="py-4 text-center" style="width: 72px;">
                   <div class="shimmer-circle mx-auto" style="width: 36px; height: 36px;" />
                 </td>
                 <td class="py-4">
@@ -884,24 +873,16 @@ watch([
                   <div class="shimmer-line w-40" />
                 </td>
                 <td class="py-4">
-                  <div class="shimmer-line w-60" />
+                  <div class="shimmer-line w-60 mb-1" />
+                  <div class="shimmer-line w-40" />
                 </td>
-                <td class="py-4">
-                  <div class="shimmer-line w-60" />
-                </td>
-                <td class="py-4 text-right" style="width: 130px;">
+                <td class="py-4 text-right" style="width: 115px;">
                   <div class="shimmer-line w-50 ms-auto" />
                 </td>
                 <td class="py-4 text-center" style="width: 110px;">
                   <div class="shimmer-line w-40 mx-auto" />
                 </td>
-                <td class="py-4 text-center" style="width: 120px;">
-                  <div class="shimmer-chip mx-auto" />
-                </td>
-                <td v-if="isAdminOrSuperAdmin" class="py-4 text-center" style="width: 85px;">
-                  <div class="shimmer-circle mx-auto" style="width: 24px; height: 24px;" />
-                </td>
-                <td class="py-4 text-center" style="width: 90px;">
+                <td class="py-4 text-center" style="width: 130px;">
                   <div class="shimmer-button rounded mx-auto" />
                 </td>
               </tr>
@@ -910,32 +891,48 @@ watch([
             <!-- Filas reales de productos -->
             <template v-else>
               <tr v-for="item in products" :key="item.id" class="product-table-row">
-                <!-- Imagen o Iniciales -->
+                <!-- Imagen o Iniciales en círculo con indicador de estado (punto verde Activo / X roja Inactivo) -->
                 <td class="text-center py-3">
-                  <VAvatar v-if="hasValidImage(item)" size="38" rounded="lg"
-                    class="cursor-pointer border overflow-hidden" @click="openProductDialog(item)">
-                    <img :src="item.imagen" :alt="decodeProductDescription(item.description)" loading="lazy"
-                      decoding="async" class="w-100 h-100" style="object-fit: cover;"
-                      @error="handleImageError(item.id)">
-                  </VAvatar>
-                  <VAvatar v-else :color="getProductAvatarColor(item.description)" variant="tonal" size="38"
-                    rounded="lg" class="cursor-pointer font-weight-bold"
-                    style="font-size: 0.82rem; letter-spacing: 0.04em;"
-                    :title="decodeProductDescription(item.description)" @click="openProductDialog(item)">
-                    <span class="font-mono">{{ getProductInitials(item.description) }}</span>
-                  </VAvatar>
+                  <div class="position-relative d-inline-flex align-center justify-center">
+                    <VAvatar v-if="hasValidImage(item)" size="38" rounded="circle"
+                      class="cursor-pointer border overflow-hidden" @click="openProductDialog(item)">
+                      <img :src="item.imagen" :alt="decodeProductDescription(item.description)" loading="lazy"
+                        decoding="async" class="w-100 h-100" style="object-fit: cover;"
+                        @error="handleImageError(item.id)">
+                    </VAvatar>
+                    <VAvatar v-else :color="getProductAvatarColor(item.description)" variant="tonal" size="38"
+                      rounded="circle" class="cursor-pointer font-weight-bold"
+                      style="font-size: 0.82rem; letter-spacing: 0.04em;"
+                      :title="decodeProductDescription(item.description)" @click="openProductDialog(item)">
+                      <span class="font-mono">{{ getProductInitials(item.description) }}</span>
+                    </VAvatar>
+
+                    <VTooltip location="top">
+                      <template #activator="{ props: statusTipProps }">
+                        <span v-if="parseInt(item.state) === 1" v-bind="statusTipProps"
+                          class="position-absolute"
+                          style="bottom: 0; right: 0; width: 12px; height: 12px; border-radius: 50%; background-color: #22c55e; border: 2px solid rgb(var(--v-theme-surface)); box-shadow: 0 1px 2px rgba(0,0,0,0.18);" />
+                        <span v-else v-bind="statusTipProps"
+                          class="position-absolute d-inline-flex align-center justify-center"
+                          style="bottom: -1px; right: -1px; width: 15px; height: 15px; border-radius: 50%; background-color: #ef4444; color: #ffffff; border: 2px solid rgb(var(--v-theme-surface)); box-shadow: 0 1px 2px rgba(0,0,0,0.2);">
+                          <VIcon icon="ri-close-line" size="10" />
+                        </span>
+                      </template>
+                      <span>{{ parseInt(item.state) === 1 ? 'Activo' : 'Inactivo' }}</span>
+                    </VTooltip>
+                  </div>
                 </td>
 
                 <!-- Producto -->
-                <td class="py-3">
-                  <div class="d-flex flex-column gap-0.5">
+                <td class="py-3" style="width: 100%; max-width: 0;">
+                  <div class="d-flex flex-column gap-0.5 min-w-0 w-100">
                     <div
-                      class="font-weight-bold text-high-emphasis text-body-2 cursor-pointer hover-underline text-truncate"
-                      style="max-width: 300px;" :title="decodeProductDescription(item.description)"
+                      class="font-weight-bold text-high-emphasis text-body-2 cursor-pointer hover-underline text-truncate w-100"
+                      :title="decodeProductDescription(item.description)"
                       @click="viewProduct(item)">
                       {{ decodeProductDescription(item.description) }}
                     </div>
-                    <div class="d-flex align-center gap-2 text-caption font-mono">
+                    <div class="d-flex align-center gap-2 text-caption font-mono flex-wrap">
                       <span class="text-medium-emphasis">SKU: <strong class="text-primary font-weight-bold">{{ item.sku
                         || 'S/C' }}</strong></span>
                       <span v-if="item.code_aux" class="text-medium-emphasis">• Cód. Aux.: <strong
@@ -944,29 +941,24 @@ watch([
                   </div>
                 </td>
 
-                <!-- Categoría & Marca (Clicable para edición rápida solo si NO es servicio) -->
+                <!-- Categoría & Marca (Marca más pequeña, clicable para edición rápida solo si NO es servicio) -->
                 <td class="py-3">
-                  <div class="d-flex flex-column gap-0.5">
-                    <span class="text-body-2 text-medium-emphasis font-weight-medium"
+                  <div class="d-flex flex-column" style="gap: 2px;">
+                    <span class="text-caption text-medium-emphasis font-weight-medium text-truncate"
+                      style="max-width: 155px; font-size: 0.78rem; line-height: 1.25;"
                       :class="{ 'cursor-pointer hover-underline': item.item_type != 2 }"
-                      :title="item.item_type != 2 ? 'Clic para editar categoría' : ''"
+                      :title="item.item_type != 2 ? `${item.categorie?.title || 'Sin Categoría'} (Clic para editar)` : (item.categorie?.title || 'Sin Categoría')"
                       @click="item.item_type != 2 ? openQuickEdit(item, 'category') : null">
                       {{ item.categorie?.title || 'Sin Categoría' }}
                     </span>
-                    <span v-if="item.brand" class="text-caption text-disabled"
+                    <span v-if="item.brand" class="text-disabled text-truncate"
+                      style="max-width: 155px; font-size: 0.67rem; line-height: 1.2;"
                       :class="{ 'cursor-pointer hover-underline': item.item_type != 2 }"
-                      :title="item.item_type != 2 ? 'Clic para editar marca' : ''"
+                      :title="item.item_type != 2 ? `Marca: ${item.brand} (Clic para editar)` : `Marca: ${item.brand}`"
                       @click="item.item_type != 2 ? openQuickEdit(item, 'category') : null">
-                      Marca: <strong>{{ item.brand }}</strong>
+                      Marca: <strong class="font-weight-semibold">{{ item.brand }}</strong>
                     </span>
                   </div>
-                </td>
-
-                <!-- Almacén -->
-                <td class="py-3">
-                  <span class="text-body-2 text-medium-emphasis font-weight-medium">
-                    {{ item.warehouse?.name || 'General' }}
-                  </span>
                 </td>
 
                 <!-- Precio Venta Final (Clicable para editar precio) -->
@@ -977,62 +969,54 @@ watch([
                   </span>
                 </td>
 
-                <!-- Stock (Clicable para ajuste rápido de stock) -->
-                <td class="text-center py-3">
-                  <span v-if="item.item_type == 1"
-                    class="font-mono font-weight-bold text-body-2 px-2 py-0.5 rounded cursor-pointer hover-scale d-inline-block"
-                    :class="(item.stock || 0) > 0 ? 'bg-success-lighten-5 text-success' : 'bg-error-lighten-5 text-error'"
-                    title="Clic para ajuste rápido de stock" @click="openStockDialog(item)">
-                    {{ item.stock || 0 }}
-                  </span>
-                  <span v-else class="text-caption text-medium-emphasis font-weight-medium">
-                    Serv.
-                  </span>
-                </td>
-
-                <!-- Estado (Pill limpia aceituna / pastel con punto) -->
+                <!-- Stock + indicador discreto de inventariado -->
                 <td class="text-center py-3" style="white-space: nowrap;">
-                  <div class="status-pill-clean" :class="parseInt(item.state) === 1 ? 'status-paid' : 'status-pending'">
-                    <span class="status-dot" />
-                    <span>{{ parseInt(item.state) === 1 ? 'Activo' : 'Inactivo' }}</span>
+                  <div class="d-inline-flex align-center justify-center gap-1.5">
+                    <span v-if="item.item_type == 1"
+                      class="font-mono font-weight-bold text-body-2 px-2 py-0.5 rounded cursor-pointer hover-scale d-inline-block"
+                      :class="(item.stock || 0) > 0 ? 'bg-success-lighten-5 text-success' : 'bg-error-lighten-5 text-error'"
+                      title="Clic para ajuste rápido de stock" @click="openStockDialog(item)">
+                      {{ item.stock || 0 }}
+                    </span>
+                    <span v-else class="text-caption text-medium-emphasis font-weight-medium">
+                      Serv.
+                    </span>
+
+                    <VTooltip v-if="isAdminOrSuperAdmin" location="top">
+                      <template #activator="{ props: tooltipProps }">
+                        <span v-bind="tooltipProps" class="d-inline-flex align-center justify-center cursor-pointer">
+                          <VIcon v-if="item.inventoried_at" icon="ri-checkbox-circle-fill" color="success" size="14" />
+                          <VIcon v-else icon="ri-time-line" color="secondary" size="13" style="opacity: 0.45;" />
+                        </span>
+                      </template>
+                      <span>
+                        {{ item.inventoried_at ? `Inventariado el: ${item.inventoried_at}`
+                          : 'Pendiente de re-inventario físico' }}
+                      </span>
+                    </VTooltip>
                   </div>
                 </td>
 
-                <!-- Control de Inventario (Solo Superadmin y Administrador) -->
-                <td v-if="isAdminOrSuperAdmin" class="text-center py-3">
-                  <VTooltip location="top">
-                    <template #activator="{ props: tooltipProps }">
-                      <span v-bind="tooltipProps" class="d-inline-flex align-center justify-center cursor-pointer">
-                        <VIcon v-if="item.inventoried_at" icon="ri-checkbox-circle-fill" color="success" size="22" />
-                        <VIcon v-else icon="ri-time-line" color="secondary" size="20" style="opacity: 0.45;" />
-                      </span>
-                    </template>
-                    <span>
-                      {{ item.inventoried_at ? `Inventariado el: ${item.inventoried_at}`
-                        : 'Pendiente de re-inventario físico' }}
-                    </span>
-                  </VTooltip>
-                </td>
-
-                <!-- Acciones (Menú de 3 puntos desplegable) -->
+                <!-- Acciones: Ver, Edición Rápida visible y Menú 3 puntos (con Editar dentro) -->
                 <td class="text-center py-3">
                   <div class="d-flex justify-center align-center gap-1">
                     <!-- Ver Detalle -->
                     <VBtn size="small" color="info" variant="tonal" icon="ri-eye-line" title="Ver Detalle"
                       @click="viewProduct(item)" />
 
-                    <VBtn v-if="can('edit_product')" size="small" color="warning" variant="tonal" icon="ri-pencil-line"
-                      title="Editar producto" @click="editProduct(item)" />
+                    <!-- Edición Rápida visible directamente en Acciones -->
+                    <VBtn v-if="can('edit_product')" size="small" color="primary" variant="tonal"
+                      icon="ri-flashlight-line" title="Edición Rápida (Stock, Precio, Categoría, Marca)"
+                      @click="openQuickEdit(item, item.item_type == 2 ? 'price' : 'stock')" />
 
                     <VBtn size="small" color="secondary" variant="tonal" icon="ri-more-2-line"
                       title="Opciones del Producto">
                       <VIcon icon="ri-more-2-line" size="18" />
                       <VMenu activator="parent" transition="slide-y-transition" align="end" location="bottom end">
                         <VList density="compact" class="py-1 rounded-lg elevation-4 border" min-width="190">
-                          <!-- Edición Rápida (Stock, Precio, Categoría, Marca) -->
-                          <VListItem v-if="can('edit_product')" prepend-icon="ri-flashlight-line" title="Edición Rápida"
-                            class="text-primary text-body-2 font-weight-medium"
-                            @click="openQuickEdit(item, item.item_type == 2 ? 'price' : 'stock')" />
+                          <!-- Editar Producto completo (dentro de 3 puntos) -->
+                          <VListItem v-if="can('edit_product')" prepend-icon="ri-pencil-line" title="Editar Producto"
+                            class="text-warning text-body-2 font-weight-medium" @click="editProduct(item)" />
 
                           <!-- Ajuste Rápido de Stock -->
                           <VListItem v-if="can('edit_product') && item.item_type == 1" prepend-icon="ri-box-3-line"

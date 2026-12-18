@@ -6,6 +6,7 @@ import { $api, getApiBaseUrl } from '@/utils/api'
 import { useGlobalToast } from '@/composables/useGlobalToast'
 import { useLoaderStore } from '@/stores/loader'
 import SaleViewDialog from '@/components/inventory/sales/SaleViewDialog.vue'
+import DateRangePicker from '@/components/common/DateRangePicker.vue'
 import { getBrandNameById } from '@/data/vehicleBrands'
 import Swal from 'sweetalert2'
 
@@ -727,14 +728,9 @@ onActivated(() => {
               prepend-inner-icon="ri-search-2-line" hide-details="auto" clearable color="primary" :loading="loading" />
           </VCol>
 
-          <VCol cols="12" sm="6" md="3">
-            <VTextField v-model="searchForm.start_date" type="date" label="Desde" variant="outlined"
-              density="comfortable" hide-details="auto" clearable color="primary" />
-          </VCol>
-
-          <VCol cols="12" sm="6" md="3">
-            <VTextField v-model="searchForm.end_date" type="date" label="Hasta" variant="outlined" density="comfortable"
-              hide-details="auto" clearable color="primary" />
+          <VCol cols="12" md="6">
+            <DateRangePicker v-model:start-date="searchForm.start_date" v-model:end-date="searchForm.end_date"
+              label="Rango de fechas" placeholder="Seleccionar rango..." />
           </VCol>
         </VRow>
       </VCardText>

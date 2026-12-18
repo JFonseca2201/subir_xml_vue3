@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { $api, getApiBaseUrl } from '@/utils/api'
 import { useGlobalToast } from '@/composables/useGlobalToast'
 import { useLoaderStore } from '@/stores/loader'
+import DateRangePicker from '@/components/common/DateRangePicker.vue'
 import Swal from 'sweetalert2'
 
 const router = useRouter()
@@ -613,20 +614,15 @@ onActivated(() => {
               clearable color="primary" :loading="loading" @click:clear="clearSearch" />
           </VCol>
 
-          <VCol cols="12" sm="6" md="2">
+          <VCol cols="12" sm="6" md="3">
             <VSelect v-model="selectedStatus" :items="statusOptions" item-title="label" item-value="value"
               label="Estado del Pedido" placeholder="Todos los estados" prepend-inner-icon="ri-toggle-line"
               variant="outlined" density="comfortable" hide-details="auto" clearable color="primary" />
           </VCol>
 
-          <VCol cols="12" sm="6" md="2">
-            <VTextField v-model="startDate" type="date" label="Desde" variant="outlined" density="comfortable"
-              hide-details="auto" clearable color="primary" />
-          </VCol>
-
-          <VCol cols="12" sm="6" md="2">
-            <VTextField v-model="endDate" type="date" label="Hasta" variant="outlined" density="comfortable"
-              hide-details="auto" clearable color="primary" />
+          <VCol cols="12" sm="6" md="3">
+            <DateRangePicker v-model:start-date="startDate" v-model:end-date="endDate" label="Rango de fechas"
+              placeholder="Seleccionar rango..." />
           </VCol>
         </VRow>
       </VCardText>

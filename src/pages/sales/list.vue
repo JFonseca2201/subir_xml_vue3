@@ -15,6 +15,7 @@ import CreditNoteDialog from '@/components/inventory/sales/CreditNoteDialog.vue'
 import SriStatusDialog from '@/components/inventory/sales/SriStatusDialog.vue'
 import WorkOrderViewDialog from '@/components/dialogs/WorkOrderViewDialog.vue'
 import CanceledInvoiceShowDialog from '@/components/inventory/sales/CanceledInvoiceShowDialog.vue'
+import DateRangePicker from '@/components/common/DateRangePicker.vue'
 import { getBrandNameById } from '@/data/vehicleBrands'
 
 
@@ -1264,32 +1265,27 @@ onActivated(() => {
         </div>
 
         <VRow dense class="gap-y-3">
-          <VCol cols="12" md="4">
+          <VCol cols="12" md="6">
             <VTextField v-model="searchForm.search" label="Buscar venta"
               placeholder="# Doc, orden, cliente, cédula o placa..." variant="outlined" density="comfortable"
               prepend-inner-icon="ri-search-2-line" hide-details="auto" clearable color="primary" :loading="loading" />
           </VCol>
 
-          <VCol cols="12" sm="6" md="2">
+          <VCol cols="12" sm="4" md="2">
             <VSelect v-model="searchForm.document_type" :items="documentTypeOptions" item-title="title"
               item-value="value" label="Tipo de Comprobante" placeholder="Todos" variant="outlined"
               density="comfortable" hide-details="auto" clearable color="primary" />
           </VCol>
 
-          <VCol cols="12" sm="6" md="2">
+          <VCol cols="12" sm="4" md="2">
             <VSelect v-model="searchForm.payment_status" :items="paymentStatusOptions" item-title="title"
               item-value="value" label="Estado de Pago" placeholder="Todos" variant="outlined" density="comfortable"
               hide-details="auto" clearable color="primary" />
           </VCol>
 
-          <VCol cols="12" sm="6" md="2">
-            <VTextField v-model="searchForm.start_date" type="date" label="Desde" variant="outlined"
-              density="comfortable" hide-details="auto" clearable color="primary" />
-          </VCol>
-
-          <VCol cols="12" sm="6" md="2">
-            <VTextField v-model="searchForm.end_date" type="date" label="Hasta" variant="outlined" density="comfortable"
-              hide-details="auto" clearable color="primary" />
+          <VCol cols="12" sm="4" md="2">
+            <DateRangePicker v-model:start-date="searchForm.start_date" v-model:end-date="searchForm.end_date"
+              label="Rango de fechas" placeholder="Seleccionar rango..." />
           </VCol>
         </VRow>
       </VCardText>

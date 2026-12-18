@@ -8,6 +8,7 @@ import { getBrandNameById } from '@/data/vehicleBrands'
 import WorkOrderTimelineDialog from '@/components/dialogs/WorkOrderTimelineDialog.vue'
 import WorkOrderAdvanceDialog from '@/components/dialogs/WorkOrderAdvanceDialog.vue'
 import AttachReceiptsDialog from '@/components/common/AttachReceiptsDialog.vue'
+import DateRangePicker from '@/components/common/DateRangePicker.vue'
 import { useLoaderStore } from '@/stores/loader'
 import { usePermissions } from '@/composables/usePermissions'
 
@@ -718,20 +719,15 @@ watch(() => route.query.search, newSearch => {
               :loading="isLoading || isSearching" />
           </VCol>
 
-          <VCol cols="12" sm="6" md="2">
+          <VCol cols="12" sm="6" md="3">
             <VSelect v-model="statusFilter" :items="statusOptions" item-title="title" item-value="value"
               label="Estado de la Orden" placeholder="Todos los estados" prepend-inner-icon="ri-toggle-line"
               variant="outlined" density="comfortable" hide-details="auto" clearable color="primary" />
           </VCol>
 
-          <VCol cols="12" sm="6" md="2">
-            <VTextField v-model="startDate" type="date" label="Desde" variant="outlined" density="comfortable"
-              hide-details="auto" clearable color="primary" />
-          </VCol>
-
-          <VCol cols="12" sm="6" md="2">
-            <VTextField v-model="endDate" type="date" label="Hasta" variant="outlined" density="comfortable"
-              hide-details="auto" clearable color="primary" />
+          <VCol cols="12" sm="6" md="3">
+            <DateRangePicker v-model:start-date="startDate" v-model:end-date="endDate" label="Rango de fechas"
+              placeholder="Seleccionar rango..." />
           </VCol>
         </VRow>
       </VCardText>

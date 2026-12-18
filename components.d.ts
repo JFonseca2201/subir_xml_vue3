@@ -57,6 +57,7 @@ declare module 'vue' {
     CustomRadios: typeof import('./src/@core/components/app-form-elements/CustomRadios.vue')['default']
     CustomRadiosWithIcon: typeof import('./src/@core/components/app-form-elements/CustomRadiosWithIcon.vue')['default']
     CustomRadiosWithImage: typeof import('./src/@core/components/app-form-elements/CustomRadiosWithImage.vue')['default']
+    DateRangePicker: typeof import('./src/components/common/DateRangePicker.vue')['default']
     DeleteDialog: typeof import('./src/components/inventory/finances-records/DeleteDialog.vue')['default']
     DeleteEmployeeAdvanceDialog: typeof import('./src/components/inventory/employee-expenses/DeleteEmployeeAdvanceDialog.vue')['default']
     DeleteEmployeePaymentDialog: typeof import('./src/components/inventory/employee-expenses/DeleteEmployeePaymentDialog.vue')['default']
