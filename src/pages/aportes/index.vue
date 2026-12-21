@@ -55,6 +55,15 @@ const editingAporte = ref(null)
 // Estado para el diálogo de eliminación
 const showDeleteDialog = ref(false)
 const aporteToDelete = ref(null)
+const isDeleting = ref(false)
+
+const getPartnerInitials = name => {
+  if (!name) return 'S'
+  const parts = String(name).trim().split(/\s+/).filter(Boolean)
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase()
+
+  return parts[0].slice(0, 2).toUpperCase()
+}
 
 // Búsqueda y filtros
 const searchQuery = ref('')
@@ -331,8 +340,9 @@ const closeDeleteDialog = () => {
 }
 
 const confirmDeleteAporte = async () => {
-  if (!aporteToDelete.value) return
+  if (!aporteToDelete.value || isDeleting.value) return
 
+  isDeleting.value = true
   loader.start()
 
   try {
@@ -351,6 +361,7 @@ const confirmDeleteAporte = async () => {
     console.error('Error al eliminar aporte:', error)
     showNotification('Error al eliminar aporte', 'error')
   } finally {
+    isDeleting.value = false
     loader.stop()
   }
 }
@@ -535,7 +546,7 @@ onUnmounted(() => {
         <VCol cols="12" md="6">
           <VTextField v-model="searchQuery" prepend-inner-icon="ri-search-2-line"
             placeholder="Buscar por socio, descripción o cuenta..." hide-details clearable variant="outlined"
-            density="compact" :loading="loading" />
+            density="comfortable" color="primary" :loading="loading" />
         </VCol>
 
         <VCol cols="12" md="6" class="d-flex justify-end align-center">
@@ -549,12 +560,12 @@ onUnmounted(() => {
               </VBtn>
               <VBtn size="small" :variant="selectedFilter === 'today' ? 'elevated' : 'tonal'"
                 :color="selectedFilter === 'today' ? 'primary' : 'secondary'" class="font-weight-semibold"
-                prepend-icon="ri-file-user-line" @click="selectedFilter = 'today'">
+                prepend-icon="ri-calendar-todo-line" @click="selectedFilter = 'today'">
                 Hoy
               </VBtn>
               <VBtn size="small" :variant="selectedFilter === 'month' ? 'elevated' : 'tonal'"
                 :color="selectedFilter === 'month' ? 'primary' : 'secondary'" class="font-weight-semibold"
-                prepend-icon="ri-hand-coin-line" @click="selectedFilter = 'month'">
+                prepend-icon="ri-calendar-2-line" @click="selectedFilter = 'month'">
                 Este Mes
               </VBtn>
             </div>
@@ -631,8 +642,8 @@ onUnmounted(() => {
             <!-- Fila Superior: Socio y Hora -->
             <div class="d-flex align-center justify-space-between pb-2 border-b mb-2">
               <div class="d-flex align-center gap-2">
-                <VAvatar size="26" color="success" variant="tonal" class="rounded-circle">
-                  <VIcon size="14" icon="ri-user-star-line" color="success" />
+                <VAvatar size="28" color="success" variant="tonal" rounded="circle" class="font-weight-bold">
+                  <span style="font-size: 0.7rem;">{{ getPartnerInitials(aporte.partner_nombre) }}</span>
                 </VAvatar>
                 <span class="text-caption font-weight-bold text-slate-900">
                   {{ aporte.partner_nombre }}
@@ -686,250 +697,261 @@ onUnmounted(() => {
         </template>
       </div>
 
-      <!-- Lista Unificada de Aportes por Fecha Desktop (d-none d-md-block) -->
-      <VCard
-        class="d-none d-md-block rounded-xl border-light overflow-hidden elevation-1 transfer-table-container position-relative">
-        <VProgressLinear v-if="loading" v-slot indeterminate color="primary" height="3" class="position-absolute"
-          style="top: 0; left: 0; right: 0; z-index: 10;" />
-        <VTable hover class="transfer-table text-no-wrap">
-          <thead>
-            <tr>
-              <th class="text-left py-4" style="min-width: 260px;">
-                SOCIO
-              </th>
-              <th class="text-left py-4" style="min-width: 260px;">
-                DESCRIPCIÓN
-              </th>
-              <th class="text-left py-4" style="min-width: 200px;">
-                CUENTA DE INGRESO
-              </th>
-              <th class="text-left py-4" style="min-width: 180px;">
-                REGISTRADO POR
-              </th>
-              <th class="text-right py-4" style="width: 160px;">
-                MONTO
-              </th>
-              <th class="text-center py-4" style="width: 120px;">
-                ACCIONES
-              </th>
-            </tr>
-          </thead>
+      <!-- Lista de Aportes Separada por Día — Desktop (d-none d-md-block) -->
+      <div class="d-none d-md-flex flex-column gap-4">
+        <!-- Cargando (Skeleton) -->
+        <VCard v-if="loading" class="rounded-xl border elevation-0 overflow-hidden bg-surface">
+          <VTable class="aportes-day-table">
+            <thead>
+              <tr class="bg-grey-lighten-5">
+                <th class="text-left py-3 px-4" style="width: 24%;">SOCIO</th>
+                <th class="text-left py-3 px-4" style="width: 26%;">DESCRIPCIÓN</th>
+                <th class="text-left py-3 px-4" style="width: 16%;">CUENTA DE INGRESO</th>
+                <th class="text-left py-3 px-4" style="width: 13%;">REGISTRADO POR</th>
+                <th class="text-right py-3 px-4" style="width: 11%;">MONTO</th>
+                <th class="text-center py-3 px-4" style="width: 10%;">ACCIONES</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="n in 5" :key="'skel-ap-' + n" class="skeleton-row align-middle">
+                <td class="py-3.5 px-4">
+                  <div class="d-flex align-center gap-3">
+                    <div class="shimmer-circle flex-shrink-0" style="width: 36px; height: 36px; border-radius: 50%;" />
+                    <div class="flex-grow-1">
+                      <div class="shimmer-line w-75 mb-1.5" />
+                      <div class="shimmer-line w-45" />
+                    </div>
+                  </div>
+                </td>
+                <td class="py-3.5 px-4">
+                  <div class="shimmer-line w-85 mb-1.5" />
+                  <div class="shimmer-line w-50" />
+                </td>
+                <td class="py-3.5 px-4">
+                  <div class="d-flex align-center gap-2">
+                    <div class="shimmer-circle flex-shrink-0" style="width: 30px; height: 30px; border-radius: 50%;" />
+                    <div class="shimmer-line w-60" />
+                  </div>
+                </td>
+                <td class="py-3.5 px-4">
+                  <div class="shimmer-line w-70 mb-1.5" />
+                  <div class="shimmer-line w-40" />
+                </td>
+                <td class="py-3.5 px-4">
+                  <div class="shimmer-line w-60 ms-auto" />
+                </td>
+                <td class="py-3.5 px-4 text-center">
+                  <div class="d-flex justify-center gap-1.5">
+                    <div class="shimmer-button rounded" />
+                    <div class="shimmer-button rounded" />
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </VTable>
+        </VCard>
 
-          <!-- Cargando (Skeleton Rows) -->
-          <tbody v-if="loading">
-            <tr v-for="n in 5" :key="n" class="skeleton-row align-middle">
-              <td class="py-4">
-                <div class="shimmer-line w-60" />
-              </td>
-              <td class="py-4">
-                <div class="shimmer-line w-75" />
-              </td>
-              <td class="py-4">
-                <div class="shimmer-chip" />
-              </td>
-              <td class="py-4">
-                <div class="shimmer-line w-50" />
-              </td>
-              <td class="py-4">
-                <div class="shimmer-line w-40 ms-auto" />
-              </td>
-              <td class="py-4 text-center">
-                <div class="d-flex justify-center gap-2">
-                  <div class="shimmer-button" />
-                  <div class="shimmer-button" />
-                </div>
-              </td>
-            </tr>
-          </tbody>
+        <!-- Sin resultados filtrados -->
+        <VCard v-else-if="!filteredAportes.length" class="rounded-xl border elevation-0 pa-12 text-center bg-surface">
+          <VAvatar color="primary" variant="tonal" size="64" class="mb-3">
+            <VIcon icon="ri-inbox-line" size="32" color="primary" />
+          </VAvatar>
+          <div class="text-h6 font-weight-bold text-high-emphasis">
+            Sin resultados para la búsqueda
+          </div>
+          <div class="text-body-2 text-medium-emphasis mt-1">
+            Prueba cambiando el término de búsqueda o limpia el filtro aplicado.
+          </div>
+        </VCard>
 
-          <!-- Sin resultados filtrados -->
-          <tbody v-else-if="!filteredAportes.length">
-            <tr>
-              <td colspan="6" class="text-center py-12 text-medium-emphasis">
-                <VAvatar color="primary" variant="tonal" size="64" class="mb-3">
-                  <VIcon icon="ri-inbox-line" size="32" color="primary" />
+        <!-- Tarjetas Independientes por Día (espaciadas y sobrias) -->
+        <template v-else>
+          <VCard v-for="dia in filteredAportes" :key="dia.fecha"
+            class="aportes-day-card rounded-xl border elevation-0 bg-surface overflow-hidden">
+            <!-- Cabecera del Día -->
+            <div class="aportes-day-header d-flex align-center justify-space-between flex-wrap gap-3 px-5 py-3 border-b">
+              <div class="d-flex align-center gap-3">
+                <VAvatar color="primary" variant="tonal" size="36" rounded="circle" class="flex-shrink-0">
+                  <VIcon icon="ri-calendar-event-line" size="18" color="primary" />
                 </VAvatar>
-                <div class="text-h6 font-weight-bold text-high-emphasis">
-                  Sin resultados para la búsqueda
+                <div class="d-flex align-center gap-2.5 flex-wrap">
+                  <span class="text-subtitle-1 font-weight-bold text-high-emphasis">
+                    {{ dia.label }}
+                  </span>
+                  <div class="status-pill-clean status-transfer">
+                    <span class="status-dot" />
+                    <span>{{ dia.aportes.length }} {{ dia.aportes.length === 1 ? 'aporte' : 'aportes' }}</span>
+                  </div>
                 </div>
-                <div class="text-body-2 text-medium-emphasis mt-1">
-                  Prueba cambiando el término de búsqueda o limpia el
-                  filtro aplicado.
-                </div>
-              </td>
-            </tr>
-          </tbody>
+              </div>
 
-          <!-- Datos reales -->
-          <tbody v-else>
-            <template v-for="dia in filteredAportes" :key="dia.fecha">
-              <!-- Fila de Encabezado por Fecha -->
-              <tr class="transfer-date-header-row">
-                <td colspan="6">
-                  <div class="d-flex align-center justify-space-between flex-wrap gap-2 py-1">
-                    <div class="d-flex align-center gap-3">
-                      <VAvatar color="primary" variant="tonal" size="36" class="rounded-lg">
-                        <VIcon icon="ri-calendar-event-line" size="20" color="primary" />
+              <div class="d-flex align-center gap-2.5">
+                <span class="text-caption text-medium-emphasis text-uppercase font-weight-bold"
+                  style="letter-spacing: 0.04em;">
+                  Total del Día:
+                </span>
+                <div class="status-pill-clean status-paid font-mono">
+                  <span class="status-dot" />
+                  <span>+{{ formatCurrency(dia.total_dia || dia.aportes.reduce((acc, a) => acc + parseFloat(a.monto || 0), 0)) }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tabla de Aportes del Día -->
+            <VTable hover class="aportes-day-table">
+              <thead>
+                <tr class="aportes-thead-row">
+                  <th class="text-left py-2.5 px-4" style="width: 24%;">
+                    SOCIO
+                  </th>
+                  <th class="text-left py-2.5 px-4" style="width: 26%;">
+                    DESCRIPCIÓN
+                  </th>
+                  <th class="text-left py-2.5 px-4" style="width: 16%;">
+                    CUENTA DE INGRESO
+                  </th>
+                  <th class="text-left py-2.5 px-4" style="width: 13%;">
+                    REGISTRADO POR
+                  </th>
+                  <th class="text-right py-2.5 pe-6 ps-4" style="width: 11%;">
+                    MONTO
+                  </th>
+                  <th class="text-center py-2.5 px-4" style="width: 10%;">
+                    ACCIONES
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="aporte in dia.aportes" :key="aporte.id" class="aporte-row">
+                  <!-- Socio -->
+                  <td class="py-3.5 px-4">
+                    <div class="d-flex align-center gap-3 min-w-0">
+                      <VAvatar size="36" color="success" variant="tonal" rounded="circle"
+                        class="flex-shrink-0 font-weight-bold elevation-0">
+                        <span style="font-size: 0.78rem;">{{ getPartnerInitials(aporte.partner_nombre) }}</span>
                       </VAvatar>
-                      <div class="d-flex align-center gap-2">
-                        <span class="text-subtitle-2 font-weight-bold text-slate-900">
-                          {{ dia.label }}
-                        </span>
-                        <div class="status-pill-clean status-transfer">
-                          <span class="status-dot" />
-                          <span>{{ dia.aportes.length }} {{ dia.aportes.length === 1 ? 'aporte' : 'aportes' }}</span>
+                      <div class="min-w-0">
+                        <div class="text-body-2 font-weight-bold text-high-emphasis text-truncate"
+                          :title="aporte.partner_nombre">
+                          {{ aporte.partner_nombre }}
+                        </div>
+                        <div class="text-caption text-medium-emphasis" style="font-size: 0.72rem;">
+                          Socio inversionista
                         </div>
                       </div>
                     </div>
+                  </td>
 
-                    <div class="d-flex align-center gap-2 me-2">
-                      <span class="text-caption text-medium-emphasis text-uppercase font-weight-bold">Total del
-                        Día:</span>
-                      <div class="status-pill-clean status-paid">
-                        <span class="status-dot" />
-                        <span>{{formatCurrency(dia.total_dia || dia.aportes.reduce((acc, a) => acc + parseFloat(a.monto
-                          || 0), 0))}}</span>
+                  <!-- Descripción -->
+                  <td class="py-3.5 px-4">
+                    <div class="text-body-2 font-weight-medium text-high-emphasis aportes-desc-clamp"
+                      :title="aporte.descripcion || 'Aporte de Capital'">
+                      {{ aporte.descripcion || 'Aporte de Capital' }}
+                    </div>
+                  </td>
+
+                  <!-- Cuenta & Método -->
+                  <td class="py-3.5 px-4">
+                    <div class="d-flex align-center gap-2.5 min-w-0">
+                      <VAvatar size="32" :color="aporte.metodo_pago === 'EFECTIVO' ? 'success' : 'primary'"
+                        variant="tonal" rounded="circle" class="flex-shrink-0">
+                        <VIcon :icon="aporte.metodo_pago === 'EFECTIVO' ? 'ri-money-dollar-circle-line' : 'ri-bank-line'"
+                          size="16" />
+                      </VAvatar>
+                      <div class="min-w-0">
+                        <div class="text-body-2 font-weight-semibold text-high-emphasis text-truncate">
+                          {{ cleanAccountName(aporte.cuenta) }}
+                        </div>
+                        <div class="text-caption text-medium-emphasis text-capitalize" style="font-size: 0.72rem;">
+                          {{ (aporte.metodo_pago || '').toLowerCase() }}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </td>
-              </tr>
+                  </td>
 
-              <!-- Filas de Aportes -->
-              <tr v-for="aporte in dia.aportes" :key="aporte.id" class="transfer-row">
-                <!-- Socio -->
-                <td class="py-3">
-                  <div class="d-flex align-center gap-3">
-                    <VAvatar size="36" color="success" variant="tonal" class="rounded-circle shrink-0 font-weight-bold">
-                      <VIcon size="20" icon="ri-user-star-line" color="success" />
-                    </VAvatar>
-                    <div class="d-flex flex-column text-left">
-                      <span class="text-body-2 font-weight-bold text-slate-900">
-                        {{ aporte.partner_nombre }}
-                      </span>
-                      <span class="text-caption text-medium-emphasis">
-                        Socio Inversionista
-                      </span>
+                  <!-- Registrado por -->
+                  <td class="py-3.5 px-4">
+                    <div class="d-flex align-center gap-2 min-w-0">
+                      <VAvatar size="28" color="secondary" variant="tonal" rounded="circle" class="flex-shrink-0">
+                        <VIcon icon="ri-user-line" size="14" />
+                      </VAvatar>
+                      <div class="min-w-0">
+                        <div class="text-body-2 font-weight-medium text-high-emphasis text-truncate">
+                          {{ aporte.user_nombre || 'Super-Admin' }}
+                        </div>
+                        <div class="text-caption text-medium-emphasis d-flex align-center gap-1"
+                          style="font-size: 0.72rem;">
+                          <VIcon icon="ri-time-line" size="11" />
+                          <span>{{ aporte.hora || '—' }}</span>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </td>
+                  </td>
 
-                <!-- Descripción -->
-                <td class="py-3">
-                  <div class="text-body-2 font-weight-medium text-slate-800 text-wrap"
-                    style="max-width: 280px; line-height: 1.35;">
-                    {{ aporte.descripcion || 'Aporte de Capital' }}
-                  </div>
-                </td>
+                  <!-- Monto -->
+                  <td class="py-3.5 pe-6 ps-4 text-right" style="white-space: nowrap;">
+                    <span class="font-mono text-body-1 font-weight-black text-success">
+                      +{{ formatCurrency(aporte.monto) }}
+                    </span>
+                  </td>
 
-                <!-- Cuenta & Método -->
-                <td class="py-3">
-                  <div class="d-flex align-center gap-2">
-                    <VAvatar size="30" :color="aporte.metodo_pago === 'EFECTIVO' ? 'success' : 'primary'"
-                      variant="tonal" class="rounded-lg shrink-0">
-                      <VIcon :icon="aporte.metodo_pago === 'EFECTIVO' ? 'ri-money-dollar-circle-line' : 'ri-bank-line'"
-                        size="16" />
-                    </VAvatar>
-                    <div class="d-flex flex-column">
-                      <span class="text-body-2 font-weight-bold text-slate-900">
-                        {{ cleanAccountName(aporte.cuenta) }}
-                      </span>
-                      <span class="text-caption text-medium-emphasis text-capitalize">
-                        {{ (aporte.metodo_pago || '').toLowerCase() }}
-                      </span>
+                  <!-- Acciones -->
+                  <td class="py-3.5 px-4 text-center" style="white-space: nowrap;">
+                    <div class="d-flex align-center justify-center gap-1.5">
+                      <VBtn icon="ri-eye-line" variant="tonal" color="info" size="small"
+                        title="Ver Nota y Comprobantes" @click="openAporteNoteDialog(aporte)" />
+
+                      <VBtn size="small" color="warning" variant="tonal" icon="ri-pencil-line"
+                        title="Editar Aporte" @click="openEditDialog(aporte)" />
+
+                      <VMenu location="bottom end" transition="slide-y-transition">
+                        <template #activator="{ props: menuProps }">
+                          <VBtn v-bind="menuProps" size="small" variant="tonal" color="secondary" icon="ri-more-2-line"
+                            title="Más opciones" />
+                        </template>
+
+                        <VList density="compact" elevation="6" class="py-1 rounded-lg border" min-width="210">
+                          <VListItem @click="openAttachDialog(aporte)">
+                            <template #prepend>
+                              <VIcon icon="ri-attachment-2" color="secondary" size="18" class="me-2" />
+                            </template>
+                            <VListItemTitle class="font-weight-medium text-body-2">
+                              Adjuntar Comprobante
+                            </VListItemTitle>
+                          </VListItem>
+
+                          <VDivider class="my-1" />
+
+                          <VListItem class="text-error" @click="deleteAporte(aporte)">
+                            <template #prepend>
+                              <VIcon icon="ri-delete-bin-line" color="error" size="18" class="me-2" />
+                            </template>
+                            <VListItemTitle class="font-weight-medium text-body-2 text-error">
+                              Eliminar Aporte
+                            </VListItemTitle>
+                          </VListItem>
+                        </VList>
+                      </VMenu>
                     </div>
-                  </div>
-                </td>
+                  </td>
+                </tr>
+              </tbody>
+            </VTable>
+          </VCard>
 
-                <!-- Registrado por -->
-                <td class="py-3">
-                  <div class="d-flex align-center gap-2">
-                    <VAvatar size="28" color="secondary" variant="tonal" class="rounded-circle shrink-0">
-                      <VIcon icon="ri-user-settings-line" size="15" />
-                    </VAvatar>
-                    <div class="d-flex flex-column">
-                      <span class="text-body-2 font-weight-medium text-slate-800">
-                        {{ aporte.user_nombre || 'Super-Admin' }}
-                      </span>
-                      <span class="text-caption text-medium-emphasis d-flex align-center gap-1">
-                        <VIcon icon="ri-time-line" size="12" />
-                        {{ aporte.hora || '' }}
-                      </span>
-                    </div>
-                  </div>
-                </td>
+          <!-- Indicador de carga en Scroll Infinito Desktop -->
+          <div v-if="loadingMore" class="d-flex align-center justify-center gap-2 py-3 text-caption text-primary font-weight-semibold">
+            <VProgressCircular indeterminate size="20" width="2" color="primary" />
+            <span>Cargando más aportes...</span>
+          </div>
 
-                <!-- Monto -->
-                <td class="py-3 text-right">
-                  <span class="text-subtitle-1 font-weight-black text-success">
-                    +{{ formatCurrency(aporte.monto) }}
-                  </span>
-                </td>
-
-                <!-- Acciones -->
-                <td class="py-3 text-center">
-                  <div class="d-flex align-center justify-center gap-1">
-                    <!-- Botón Principal: Ver Nota y Comprobantes -->
-                    <VBtn icon="ri-eye-line" variant="tonal" color="primary" size="small" class="action-btn"
-                      title="Ver Nota y Comprobantes" @click="openAporteNoteDialog(aporte)" />
-
-
-                    <VBtn size="small" color="warning" variant="tonal" icon="ri-pencil-line"
-                      @click="openEditDialog(aporte)" />
-
-                    <!-- Menú Pro de Acciones Secundarias -->
-                    <VMenu location="bottom end" transition="scale-transition">
-                      <template #activator="{ props: menuProps }">
-                        <VBtn v-bind="menuProps" size="small" variant="text" color="secondary" icon="ri-more-2-fill"
-                          class="action-btn" title="Más opciones" />
-                      </template>
-
-                      <VList density="compact" elevation="6" class="py-1 rounded-lg" min-width="200">
-                        <VListItem @click="openAttachDialog(aporte)">
-                          <template #prepend>
-                            <VIcon icon="ri-attachment-2" color="secondary" size="18" class="me-2" />
-                          </template>
-                          <VListItemTitle class="font-weight-medium text-body-2">
-                            Adjuntar Comprobante
-                          </VListItemTitle>
-                        </VListItem>
-
-
-
-                        <VDivider class="my-1" />
-
-                        <VListItem class="text-error" @click="deleteAporte(aporte)">
-                          <template #prepend>
-                            <VIcon icon="ri-delete-bin-line" color="error" size="18" class="me-2" />
-                          </template>
-                          <VListItemTitle class="font-weight-medium text-body-2 text-error">
-                            Eliminar Aporte
-                          </VListItemTitle>
-                        </VListItem>
-                      </VList>
-                    </VMenu>
-                  </div>
-                </td>
-              </tr>
-            </template>
-
-            <!-- Fila de carga en Scroll Infinito Desktop -->
-            <tr v-if="loadingMore">
-              <td colspan="6" class="text-center py-3 bg-slate-50">
-                <div class="d-flex align-center justify-center gap-2 text-caption text-primary font-weight-semibold">
-                  <VProgressCircular indeterminate size="20" width="2" color="primary" />
-                  <span>Cargando más aportes...</span>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
-
-        <!-- Fin del listado alcanzado Desktop -->
-        <div v-if="!hasMore && rawAportesList.length > 0" class="py-3 px-4 border-t text-center text-caption text-medium-emphasis bg-slate-50">
-          Has llegado al final de los aportes registrados ({{ totalAportesCount }} aportes)
-        </div>
-      </VCard>
+          <!-- Fin del listado alcanzado Desktop -->
+          <div v-else-if="!hasMore && rawAportesList.length > 0"
+            class="py-3 px-4 rounded-xl border text-center text-caption text-medium-emphasis bg-surface">
+            Has llegado al final de los aportes registrados ({{ totalAportesCount }} aportes)
+          </div>
+        </template>
+      </div>
 
       <!-- Centinela de Scroll Infinito Desktop y Móvil -->
       <div ref="infiniteScrollSentinel" class="py-4 text-center">
@@ -970,7 +992,7 @@ onUnmounted(() => {
       <!-- Header Banner Primary (Color del sistema) -->
       <div class="custom-dialog-header-primary bg-primary text-white">
         <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
-          :disabled="loader.loading" @click="closeDeleteDialog" />
+          :disabled="isDeleting" @click="closeDeleteDialog" />
         <div class="custom-dialog-avatar">
           <VIcon icon="ri-delete-bin-line" />
         </div>
@@ -1050,11 +1072,11 @@ onUnmounted(() => {
       <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface"
         style="position: sticky; bottom: 0; z-index: 2;">
         <VBtn variant="outlined" color="secondary" prepend-icon="ri-close-line"
-          class="rounded-lg px-6 font-weight-medium" height="40" :disabled="loader.loading" @click="closeDeleteDialog">
+          class="rounded-lg px-6 font-weight-medium" height="40" :disabled="isDeleting" @click="closeDeleteDialog">
           Cancelar
         </VBtn>
         <VBtn color="error" variant="elevated" prepend-icon="ri-delete-bin-line"
-          class="rounded-lg px-6 font-weight-bold elevation-2" height="40" :loading="loader.loading"
+          class="rounded-lg px-6 font-weight-bold elevation-2" height="40" :loading="isDeleting" :disabled="isDeleting"
           @click="confirmDeleteAporte">
           Confirmar Eliminación
         </VBtn>
@@ -1067,3 +1089,39 @@ onUnmounted(() => {
 meta:
   navActiveLink: 'aportes'
 </route>
+
+<style scoped>
+.aportes-day-card {
+  transition: box-shadow 0.2s ease;
+}
+
+.aportes-day-header {
+  background-color: rgba(var(--v-theme-on-surface), 0.02);
+}
+
+.aportes-day-table :deep(table) {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.aportes-thead-row th {
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em;
+  color: rgba(var(--v-theme-on-surface), 0.62) !important;
+  background-color: rgba(var(--v-theme-on-surface), 0.015);
+  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+
+.aporte-row td {
+  vertical-align: middle;
+}
+
+.aportes-desc-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.4;
+}
+</style>
