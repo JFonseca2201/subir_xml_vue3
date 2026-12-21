@@ -531,25 +531,19 @@ onActivated(() => {
         <VTable hover class="client-modern-table overflow-x-auto">
           <thead>
             <tr class="bg-grey-lighten-5">
-              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 70px;">
-                ID
-              </th>
-              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 170px;">
-                Identificación
-              </th>
-              <th class="text-left font-weight-bold text-uppercase py-3" style="min-width: 250px;">
+              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 35%;">
                 Cliente / Razón Social
               </th>
-              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 240px;">
+              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 15%;">
+                Identificación
+              </th>
+              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 24%;">
                 Contacto
               </th>
-              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 140px;">
+              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 14%;">
                 Tipo
               </th>
-              <th class="text-center font-weight-bold text-uppercase py-3" style="width: 120px;">
-                Estado
-              </th>
-              <th class="text-center font-weight-bold text-uppercase py-3" style="width: 140px;">
+              <th class="text-center font-weight-bold text-uppercase py-3" style="width: 12%;">
                 Acciones
               </th>
             </tr>
@@ -557,31 +551,25 @@ onActivated(() => {
           <tbody>
             <template v-if="loading">
               <tr v-for="n in 5" :key="'skel-client-row-' + n" class="skeleton-row align-middle">
-                <td>
-                  <div class="shimmer-line" style="width: 35px; height: 16px;" />
-                </td>
-                <td>
-                  <div class="shimmer-line mb-1.5" style="width: 50px; height: 12px;" />
-                  <div class="shimmer-line" style="width: 90px; height: 16px;" />
-                </td>
                 <td class="py-3">
                   <div class="d-flex align-center gap-3">
-                    <div class="shimmer-circle" style="width: 38px; height: 38px; border-radius: 8px;" />
+                    <div class="shimmer-circle flex-shrink-0" style="width: 38px; height: 38px; border-radius: 50%;" />
                     <div class="flex-grow-1">
-                      <div class="shimmer-line mb-1.5" style="width: 140px; height: 16px;" />
-                      <div class="shimmer-line" style="width: 100px; height: 12px;" />
+                      <div class="shimmer-line mb-1.5" style="width: 70%; height: 15px;" />
+                      <div class="shimmer-line" style="width: 45%; height: 12px;" />
                     </div>
                   </div>
                 </td>
+                <td>
+                  <div class="shimmer-line mb-1.5" style="width: 50px; height: 11px;" />
+                  <div class="shimmer-line" style="width: 95px; height: 15px;" />
+                </td>
                 <td class="py-3">
-                  <div class="shimmer-line mb-1.5" style="width: 130px; height: 14px;" />
-                  <div class="shimmer-line" style="width: 90px; height: 12px;" />
+                  <div class="shimmer-line mb-1.5" style="width: 75%; height: 13px;" />
+                  <div class="shimmer-line" style="width: 50%; height: 12px;" />
                 </td>
                 <td>
-                  <div class="shimmer-chip" style="width: 100px; height: 26px;" />
-                </td>
-                <td class="text-center py-3">
-                  <div class="shimmer-chip mx-auto" style="width: 70px; height: 26px;" />
+                  <div class="shimmer-chip" style="width: 100px; height: 24px;" />
                 </td>
                 <td class="text-center">
                   <div class="d-flex justify-center align-center gap-1">
@@ -594,71 +582,79 @@ onActivated(() => {
             </template>
             <template v-else>
               <tr v-for="client in clients" :key="client.id" class="client-table-row">
-                <td class="font-weight-bold text-disabled">
-                  #{{ client.id }}
+                <!-- Cliente / Razón Social con avatar circular e indicador de estado -->
+                <td class="py-3">
+                  <div class="d-flex align-center gap-3 min-w-0">
+                    <div class="position-relative d-inline-flex align-center justify-center flex-shrink-0">
+                      <VAvatar size="38" :color="isCompanyClient(client) ? 'warning' : 'primary'" variant="tonal"
+                        rounded="circle" class="font-weight-bold elevation-0 cursor-pointer" @click="showClient(client)">
+                        <VIcon v-if="isCompanyClient(client)" icon="ri-building-line" size="19" />
+                        <span v-else class="text-caption font-weight-bold">{{ getClientInitials(client) }}</span>
+                      </VAvatar>
+
+                      <VTooltip location="top">
+                        <template #activator="{ props: statusTipProps }">
+                          <span v-if="parseInt(client.state) === 1" v-bind="statusTipProps"
+                            class="position-absolute"
+                            style="bottom: 0; right: 0; width: 11px; height: 11px; border-radius: 50%; background-color: #22c55e; border: 2px solid rgb(var(--v-theme-surface)); box-shadow: 0 1px 2px rgba(0,0,0,0.18);" />
+                          <span v-else v-bind="statusTipProps"
+                            class="position-absolute d-inline-flex align-center justify-center"
+                            style="bottom: -1px; right: -1px; width: 15px; height: 15px; border-radius: 50%; background-color: #ef4444; color: #ffffff; border: 2px solid rgb(var(--v-theme-surface)); box-shadow: 0 1px 2px rgba(0,0,0,0.2);">
+                            <VIcon icon="ri-close-line" size="10" />
+                          </span>
+                        </template>
+                        <span>{{ parseInt(client.state) === 1 ? 'Activo' : 'Inactivo' }}</span>
+                      </VTooltip>
+                    </div>
+
+                    <div class="d-flex flex-column gap-0.5 min-w-0 flex-grow-1">
+                      <div
+                        class="font-weight-bold text-high-emphasis text-uppercase text-body-2 cursor-pointer hover-underline text-truncate"
+                        :title="client.full_name || `${client.name} ${client.surname}`" @click="showClient(client)">
+                        {{ client.full_name || `${client.name} ${client.surname}` }}
+                      </div>
+                      <div v-if="client.address"
+                        class="text-caption text-disabled text-uppercase text-truncate d-flex align-center gap-1"
+                        :title="client.address">
+                        <VIcon icon="ri-map-pin-line" size="12" class="flex-shrink-0" />
+                        <span class="text-truncate">{{ client.address }}</span>
+                      </div>
+                    </div>
+                  </div>
                 </td>
 
                 <!-- Identificación -->
-                <td>
-                  <div class="text-caption text-disabled text-uppercase font-weight-bold">
+                <td class="py-3" style="white-space: nowrap;">
+                  <div class="text-caption text-disabled text-uppercase font-weight-bold"
+                    style="font-size: 0.66rem; line-height: 1.2;">
                     {{ client.type_document === 2 || client.type_document === '2' ? 'RUC' : (client.type_document === 3
                       || client.type_document === '3' ? 'Pasaporte' : 'Cédula') }}
                   </div>
-                  <div class="font-weight-bold text-high-emphasis font-mono">
+                  <div class="font-weight-bold text-high-emphasis font-mono text-body-2">
                     {{ client.n_document || 'Sin documento' }}
-                  </div>
-                </td>
-
-                <!-- Cliente / Razón Social -->
-                <td class="py-3">
-                  <div class="d-flex align-center gap-3">
-                    <VAvatar size="38" :color="isCompanyClient(client) ? 'warning' : 'primary'" variant="tonal"
-                      rounded="lg" class="font-weight-bold elevation-0">
-                      <VIcon v-if="isCompanyClient(client)" icon="ri-building-line" size="20" />
-                      <span v-else class="text-caption font-weight-bold">{{ getClientInitials(client) }}</span>
-                    </VAvatar>
-                    <div class="min-w-0">
-                      <div class="font-weight-bold text-high-emphasis text-uppercase text-body-1 text-truncate"
-                        style="max-width: 280px;" :title="client.full_name || `${client.name} ${client.surname}`">
-                        {{ client.full_name || `${client.name} ${client.surname}` }}
-                      </div>
-                      <div v-if="client.address" class="text-caption text-disabled text-uppercase text-truncate"
-                        style="max-width: 280px;">
-                        {{ client.address }}
-                      </div>
-                    </div>
                   </div>
                 </td>
 
                 <!-- Contacto -->
                 <td class="py-3">
-                  <div class="d-flex flex-column">
-                    <div class="text-body-2 text-medium-emphasis text-truncate" style="max-width: 220px;"
+                  <div class="d-flex flex-column gap-0.5 min-w-0">
+                    <div class="text-caption text-medium-emphasis text-truncate d-flex align-center gap-1"
                       :title="client.email">
-                      <VIcon icon="ri-mail-line" size="14" class="me-1" />
-                      {{ client.email || '-' }}
+                      <VIcon icon="ri-mail-line" size="13" class="flex-shrink-0" />
+                      <span class="text-truncate">{{ client.email || '-' }}</span>
                     </div>
-                    <div class="text-caption text-disabled">
-                      <VIcon icon="ri-phone-line" size="14" class="me-1" />
-                      {{ client.phone || '-' }}
+                    <div class="text-caption text-disabled d-flex align-center gap-1 font-mono">
+                      <VIcon icon="ri-phone-line" size="13" class="flex-shrink-0" />
+                      <span>{{ client.phone || '-' }}</span>
                     </div>
                   </div>
                 </td>
 
                 <!-- Tipo -->
-                <td>
+                <td style="white-space: nowrap;">
                   <div class="status-pill-clean" :class="isCompanyClient(client) ? 'status-partial' : 'status-primary'">
                     <span class="status-dot" />
                     <span>{{ isCompanyClient(client) ? 'Jurídico / Empresa' : 'Natural' }}</span>
-                  </div>
-                </td>
-
-                <!-- Estado (Pill limpia aceituna / pastel con punto) -->
-                <td class="text-center py-3" style="white-space: nowrap;">
-                  <div class="status-pill-clean"
-                    :class="parseInt(client.state) === 1 ? 'status-paid' : 'status-pending'">
-                    <span class="status-dot" />
-                    <span>{{ parseInt(client.state) === 1 ? 'Activo' : 'Inactivo' }}</span>
                   </div>
                 </td>
 
@@ -733,3 +729,10 @@ onActivated(() => {
     <ImportData v-model:is-dialog-visible="isImportDialogVisible" default-tab="clients" @import-success="loadClients" />
   </div>
 </template>
+
+<style scoped>
+.client-modern-table :deep(table) {
+  table-layout: fixed;
+  width: 100%;
+}
+</style>

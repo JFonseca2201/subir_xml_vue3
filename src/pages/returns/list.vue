@@ -514,9 +514,29 @@ onActivated(() => {
               <tr v-for="(item, index) in returns" :key="item?.id || index" class="return-table-row">
                 <!-- N° Devolución -->
                 <td class="py-3" style="white-space: nowrap;">
-                  <div class="font-mono font-weight-bold text-primary cursor-pointer hover-underline text-body-1"
-                    @click="viewReturn(item)">
-                    {{ item.return_number }}
+                  <div class="d-flex align-center gap-2.5">
+                    <div class="position-relative d-inline-flex align-center justify-center flex-shrink-0">
+                      <VAvatar size="34" :color="item.type === 'total' ? 'error' : 'warning'" variant="tonal"
+                        rounded="circle" class="elevation-0 cursor-pointer" @click="viewReturn(item)">
+                        <VIcon icon="ri-arrow-go-back-line" size="16" />
+                      </VAvatar>
+                      <VTooltip location="top">
+                        <template #activator="{ props: tipProps }">
+                          <span v-if="item.status !== 'canceled'" v-bind="tipProps" class="position-absolute"
+                            style="bottom: 0; right: 0; width: 10px; height: 10px; border-radius: 50%; background-color: #22c55e; border: 2px solid rgb(var(--v-theme-surface));" />
+                          <span v-else v-bind="tipProps"
+                            class="position-absolute d-inline-flex align-center justify-center"
+                            style="bottom: -1px; right: -1px; width: 14px; height: 14px; border-radius: 50%; background-color: #ef4444; color: #fff; border: 2px solid rgb(var(--v-theme-surface));">
+                            <VIcon icon="ri-close-line" size="9" />
+                          </span>
+                        </template>
+                        <span>{{ item.status !== 'canceled' ? 'Activa' : 'Inactiva / Anulada' }}</span>
+                      </VTooltip>
+                    </div>
+                    <div class="font-mono font-weight-bold text-primary cursor-pointer hover-underline text-body-1"
+                      @click="viewReturn(item)">
+                      {{ item.return_number }}
+                    </div>
                   </div>
                 </td>
 

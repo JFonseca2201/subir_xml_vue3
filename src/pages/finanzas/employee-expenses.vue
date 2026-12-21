@@ -629,7 +629,7 @@ onMounted(() => {
 
             <!-- Fila Central: Avatar, Empleado y Descripción -->
             <div class="d-flex align-start gap-3 mb-2.5">
-              <VAvatar size="40" :color="item.type === 'payment' ? 'primary' : 'warning'" variant="tonal" rounded="lg"
+              <VAvatar size="40" :color="item.type === 'payment' ? 'primary' : 'warning'" variant="tonal" rounded="circle"
                 class="flex-shrink-0 mt-0.5">
                 <VIcon :icon="item.type === 'payment' ? 'ri-file-user-line' : 'ri-hand-coin-line'" size="20" />
               </VAvatar>
@@ -755,7 +755,7 @@ onMounted(() => {
                 <td class="py-3" style="white-space: nowrap;">
                   <!-- PAGO DE NÓMINA -->
                   <div v-if="item.type === 'payment'" class="d-flex align-center gap-3">
-                    <VAvatar size="34" rounded="lg" class="elevation-0 flex-shrink-0"
+                    <VAvatar size="34" rounded="circle" class="elevation-0 flex-shrink-0"
                       style="background-color: rgba(99, 102, 241, 0.12); color: #6366f1;">
                       <VIcon icon="ri-file-user-line" size="18" style="color: #6366f1;" />
                     </VAvatar>
@@ -776,7 +776,7 @@ onMounted(() => {
 
                   <!-- ADELANTO DEDUCIDO -->
                   <div v-else-if="item.is_deducted" class="d-flex align-center gap-3">
-                    <VAvatar size="34" rounded="lg" class="elevation-0 flex-shrink-0"
+                    <VAvatar size="34" rounded="circle" class="elevation-0 flex-shrink-0"
                       style="background-color: rgba(16, 185, 129, 0.12); color: #059669;">
                       <VIcon icon="ri-checkbox-circle-line" size="18" style="color: #059669;" />
                     </VAvatar>
@@ -794,7 +794,7 @@ onMounted(() => {
 
                   <!-- ADELANTO PENDIENTE -->
                   <div v-else class="d-flex align-center gap-3">
-                    <VAvatar size="34" rounded="lg" class="elevation-0 flex-shrink-0"
+                    <VAvatar size="34" rounded="circle" class="elevation-0 flex-shrink-0"
                       style="background-color: rgba(245, 158, 11, 0.12); color: #d97706;">
                       <VIcon icon="ri-hand-coin-line" size="18" style="color: #d97706;" />
                     </VAvatar>
@@ -814,7 +814,7 @@ onMounted(() => {
                 <!-- Empleado -->
                 <td class="py-3" style="max-width: 240px;">
                   <div class="d-flex align-center gap-3" style="min-width: 0;">
-                    <VAvatar size="34" color="primary" variant="tonal" rounded="lg"
+                    <VAvatar size="34" color="primary" variant="tonal" rounded="circle"
                       class="elevation-0 flex-shrink-0 font-weight-bold">
                       <span style="font-size: 0.8rem;">{{ getEmployeeInitials(item.employee_name) }}</span>
                     </VAvatar>
@@ -844,7 +844,7 @@ onMounted(() => {
                   <div class="d-flex align-center gap-2.5">
                     <VAvatar size="28"
                       :color="item.account_name && item.account_name.toLowerCase().includes('efectivo') ? 'success' : 'primary'"
-                      variant="tonal" rounded="lg" class="flex-shrink-0">
+                      variant="tonal" rounded="circle" class="flex-shrink-0">
                       <VIcon
                         :icon="item.account_name && item.account_name.toLowerCase().includes('efectivo') ? 'ri-money-dollar-circle-line' : 'ri-bank-line'"
                         size="15" />

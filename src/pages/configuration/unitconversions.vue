@@ -343,28 +343,55 @@ definePage({ meta: { permission: "settings" } })
               class="skeleton-row align-middle"
             >
               <td
-                class="py-4"
-                style="width: 70px;"
+                class="py-3"
+                style="width: 33%;"
               >
-                <div class="shimmer-line w-40" />
-              </td>
-              <td class="py-4">
-                <div class="shimmer-line w-60" />
-              </td>
-              <td class="py-4">
-                <div class="shimmer-line w-60" />
+                <div class="d-flex align-center gap-2.5">
+                  <div
+                    class="shimmer-circle flex-shrink-0"
+                    style="width: 36px; height: 36px; border-radius: 50%;"
+                  />
+                  <div class="flex-grow-1">
+                    <div class="shimmer-line w-65 mb-1.5" />
+                    <div class="shimmer-line w-35" />
+                  </div>
+                </div>
               </td>
               <td
-                class="py-4"
-                style="width: 140px;"
+                class="py-3 text-center"
+                style="width: 6%;"
               >
-                <div class="shimmer-line w-50" />
+                <div class="shimmer-line mx-auto" style="width: 18px;" />
               </td>
               <td
-                class="py-4 text-center"
-                style="width: 120px;"
+                class="py-3"
+                style="width: 33%;"
               >
-                <div class="shimmer-button rounded mx-auto" />
+                <div class="d-flex align-center gap-2.5">
+                  <div
+                    class="shimmer-circle flex-shrink-0"
+                    style="width: 36px; height: 36px; border-radius: 50%;"
+                  />
+                  <div class="flex-grow-1">
+                    <div class="shimmer-line w-65 mb-1.5" />
+                    <div class="shimmer-line w-35" />
+                  </div>
+                </div>
+              </td>
+              <td
+                class="py-3"
+                style="width: 16%;"
+              >
+                <div class="shimmer-chip" />
+              </td>
+              <td
+                class="py-3 text-center"
+                style="width: 12%;"
+              >
+                <div class="d-flex justify-center gap-1">
+                  <div class="shimmer-button rounded" />
+                  <div class="shimmer-button rounded" />
+                </div>
               </td>
             </tr>
           </tbody>
@@ -457,7 +484,7 @@ definePage({ meta: { permission: "settings" } })
                 size="32"
                 color="primary"
                 variant="tonal"
-                rounded="lg"
+                rounded="circle"
                 class="flex-shrink-0"
               >
                 <VIcon
@@ -502,7 +529,7 @@ definePage({ meta: { permission: "settings" } })
                 size="32"
                 color="secondary"
                 variant="tonal"
-                rounded="lg"
+                rounded="circle"
                 class="flex-shrink-0"
               >
                 <VIcon
@@ -533,35 +560,29 @@ definePage({ meta: { permission: "settings" } })
             <tr class="bg-grey-lighten-5">
               <th
                 class="text-left font-weight-bold text-uppercase py-3"
-                style="width: 70px;"
-              >
-                #
-              </th>
-              <th
-                class="text-left font-weight-bold text-uppercase py-3"
-                style="min-width: 240px;"
+                style="width: 33%;"
               >
                 Unidad Origen
               </th>
               <th
                 class="text-center font-weight-bold text-uppercase py-3"
-                style="width: 60px;"
+                style="width: 6%;"
               />
               <th
                 class="text-left font-weight-bold text-uppercase py-3"
-                style="min-width: 240px;"
+                style="width: 33%;"
               >
                 Unidad Destino
               </th>
               <th
                 class="text-left font-weight-bold text-uppercase py-3"
-                style="width: 180px;"
+                style="width: 16%;"
               >
                 Factor Multiplicador
               </th>
               <th
                 class="text-center font-weight-bold text-uppercase py-3"
-                style="width: 120px;"
+                style="width: 12%;"
               >
                 Acciones
               </th>
@@ -569,30 +590,38 @@ definePage({ meta: { permission: "settings" } })
           </thead>
           <tbody>
             <tr
-              v-for="(item, index) in filteredConversions"
+              v-for="item in filteredConversions"
               :key="item.id"
               class="conversion-table-row"
             >
-              <td class="font-weight-bold text-disabled">
-                #{{ index + 1 }}
-              </td>
-
               <!-- Unidad Origen -->
               <td class="py-3">
-                <div class="d-flex align-center gap-2">
-                  <VAvatar
-                    size="32"
-                    color="primary"
-                    variant="tonal"
-                    rounded="lg"
-                  >
-                    <VIcon
-                      icon="ri-ruler-line"
-                      size="18"
-                    />
-                  </VAvatar>
-                  <div>
-                    <span class="font-weight-bold text-high-emphasis text-uppercase text-body-1">
+                <div class="d-flex align-center gap-2.5 min-w-0">
+                  <div class="position-relative d-inline-flex align-center justify-center flex-shrink-0">
+                    <VAvatar
+                      size="36"
+                      color="primary"
+                      variant="tonal"
+                      rounded="circle"
+                    >
+                      <VIcon
+                        icon="ri-ruler-line"
+                        size="18"
+                      />
+                    </VAvatar>
+                    <VTooltip location="top">
+                      <template #activator="{ props: tipProps }">
+                        <span
+                          v-bind="tipProps"
+                          class="position-absolute"
+                          style="bottom: 0; right: 0; width: 10px; height: 10px; border-radius: 50%; background-color: #22c55e; border: 2px solid rgb(var(--v-theme-surface));"
+                        />
+                      </template>
+                      <span>Activa</span>
+                    </VTooltip>
+                  </div>
+                  <div class="min-w-0 flex-grow-1 text-truncate">
+                    <span class="font-weight-bold text-high-emphasis text-uppercase text-body-2">
                       {{ item.from_unit?.name || 'Sin nombre' }}
                     </span>
                     <span
@@ -610,26 +639,27 @@ definePage({ meta: { permission: "settings" } })
                 <VIcon
                   icon="ri-arrow-right-line"
                   color="medium-emphasis"
-                  size="20"
+                  size="18"
                 />
               </td>
 
               <!-- Unidad Destino -->
               <td class="py-3">
-                <div class="d-flex align-center gap-2">
+                <div class="d-flex align-center gap-2.5 min-w-0">
                   <VAvatar
-                    size="32"
+                    size="36"
                     color="secondary"
                     variant="tonal"
-                    rounded="lg"
+                    rounded="circle"
+                    class="flex-shrink-0"
                   >
                     <VIcon
                       icon="ri-ruler-2-line"
                       size="18"
                     />
                   </VAvatar>
-                  <div>
-                    <span class="font-weight-bold text-high-emphasis text-uppercase text-body-1">
+                  <div class="min-w-0 flex-grow-1 text-truncate">
+                    <span class="font-weight-bold text-high-emphasis text-uppercase text-body-2">
                       {{ item.to_unit?.name || 'Sin nombre' }}
                     </span>
                     <span

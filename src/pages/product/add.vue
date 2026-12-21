@@ -490,15 +490,19 @@ const itemTypes = ref([
 ])
 
 const state = ref(1)
+const isSaving = ref(false)
 
 const store = async () => {
+  if (isSaving.value) return
   error_exist.value = null
   warning.value = null
+  isSaving.value = true
   loader.start()
 
   if (formRef.value && typeof formRef.value.validate === 'function') {
     const valid = await formRef.value.validate()
     if (!valid.valid) {
+      isSaving.value = false
       loader.stop()
       warning.value = 'Por favor, completa todos los campos obligatorios'
 
@@ -510,6 +514,7 @@ const store = async () => {
     const minStock = parseFloat(product.value.min_stock) || 0
     const maxStock = parseFloat(product.value.max_stock) || 0
     if (maxStock > 0 && minStock > maxStock) {
+      isSaving.value = false
       loader.stop()
       warning.value = 'El stock mínimo no puede ser mayor que el stock máximo.'
       showNotification('Error en los valores de stock', 'warning')
@@ -520,6 +525,7 @@ const store = async () => {
 
   const activeUserId = JSON.parse(localStorage.getItem('user'))?.id
   if (!activeUserId) {
+    isSaving.value = false
     loader.stop()
     warning.value = 'No se ha podido identificar al usuario activo. Por favor, recarga la página o inicia sesión nuevamente.'
     showNotification('Error de sesión', 'error')
@@ -607,6 +613,7 @@ const store = async () => {
       error_exist.value = msg
     }
   } finally {
+    isSaving.value = false
     loader.stop()
     isLoading.value = false
   }
@@ -1308,14 +1315,14 @@ const loadInitialData = async () => {
               <VCardActions class="pa-4 bg-white d-flex flex-column gap-2.5">
                 <VBtn block type="submit" color="primary" variant="elevated" height="42" prepend-icon="ri-save-3-line"
                   class="rounded-lg font-weight-bold elevation-1 text-none"
-                  style="font-size: 0.92rem; letter-spacing: 0.2px;" :loading="loader.loading"
-                  :disabled="loader.loading || isLoading">
+                  style="font-size: 0.92rem; letter-spacing: 0.2px;" :loading="isSaving"
+                  :disabled="isSaving || isLoading">
                   Guardar Producto
                 </VBtn>
 
                 <VBtn block color="secondary" variant="outlined" height="42" prepend-icon="ri-close-line"
                   class="rounded-lg font-weight-semibold text-none" style="font-size: 0.92rem; letter-spacing: 0.2px;"
-                  :disabled="isLoading || loader.loading" @click="cancelAndReturn">
+                  :disabled="isLoading || isSaving" @click="cancelAndReturn">
                   Cancelar
                 </VBtn>
               </VCardActions>

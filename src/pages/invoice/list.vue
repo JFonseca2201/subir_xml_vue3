@@ -9,6 +9,7 @@ import InvoiceDeleteDialog from '@/components/inventory/invoices/InvoiceDeleteDi
 import InvoiceProcessDialog from '@/components/inventory/invoices/InvoiceProcessDialog.vue'
 import InvoiceShowDialog from '@/components/inventory/invoices/InvoiceShowDialog.vue'
 import InvoicePdfPreviewDialog from '@/components/inventory/invoices/InvoicePdfPreviewDialog.vue'
+import DateRangePicker from '@/components/common/DateRangePicker.vue'
 
 const invoiceSelected = ref(null)
 const currentPage = ref(1)
@@ -52,8 +53,8 @@ const list = async () => {
     let data = {
       type: type.value,
       search: search.value || '',
-      start_date: range_date.value ? range_date.value.split("to")[0] : "",
-      end_date: range_date.value ? range_date.value.split("to")[1] : "",
+      start_date: from_date.value || "",
+      end_date: to_date.value || "",
       supplier_id: supplier_id.value || null,
       per_page: 10, // Items por página
     }
@@ -174,10 +175,15 @@ const debouncedLoadInvoices = useDebounceFn(() => {
   })
 }, 350)
 
-watch([search, supplier_id, range_date], () => {
+watch([search, supplier_id], () => {
   isSearching.value = true
   debouncedLoadInvoices()
 })
+
+const onDateRangeChange = () => {
+  currentPage.value = 1
+  list()
+}
 
 // Método de refresco para reiniciar todos los filtros
 const refresh = () => {
@@ -207,7 +213,8 @@ const hasActiveFilters = computed(() => {
   return !!(
     (search.value && search.value.trim()) ||
     supplier_id.value ||
-    range_date.value
+    from_date.value ||
+    to_date.value
   )
 })
 
@@ -368,9 +375,14 @@ onActivated(() => {
           </VCol>
 
           <VCol cols="12" sm="6" md="3">
-            <AppDateTimePicker v-model="range_date" label="Rango de fecha" placeholder="Seleccionar período..."
-              :config="{ mode: 'range' }" variant="outlined" density="comfortable" hide-details="auto"
-              color="primary" />
+            <DateRangePicker
+              v-model:start-date="from_date"
+              v-model:end-date="to_date"
+              label="Rango de fechas"
+              placeholder="Seleccionar período..."
+              density="comfortable"
+              @change="onDateRangeChange"
+            />
           </VCol>
         </VRow>
       </VCardText>
@@ -469,7 +481,7 @@ onActivated(() => {
 
             <!-- Proveedor -->
             <div class="d-flex align-center gap-3 mb-2.5">
-              <VAvatar size="38" color="primary" variant="tonal" rounded="lg" class="elevation-0 flex-shrink-0 mt-0.5">
+              <VAvatar size="38" color="primary" variant="tonal" rounded="circle" class="elevation-0 flex-shrink-0 mt-0.5">
                 <VIcon icon="ri-store-2-line" size="20" />
               </VAvatar>
               <div class="min-w-0 flex-grow-1">
@@ -629,9 +641,9 @@ onActivated(() => {
                 <!-- Proveedor -->
                 <td class="py-3">
                   <div class="d-flex align-center">
-                    <VAvatar size="36" color="primary" variant="tonal" rounded="lg"
-                      class="elevation-0 flex-shrink-0 me-4">
-                      <VIcon icon="ri-store-2-line" size="20" />
+                    <VAvatar size="36" color="primary" variant="tonal" rounded="circle"
+                      class="elevation-0 flex-shrink-0 me-3">
+                      <VIcon icon="ri-store-2-line" size="19" />
                     </VAvatar>
                     <div class="min-w-0">
                       <div class="font-weight-bold text-high-emphasis text-body-2 text-truncate"

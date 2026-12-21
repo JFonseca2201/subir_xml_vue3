@@ -88,6 +88,23 @@ const getBrandColor = brandId => {
   return 'primary'
 }
 
+const formatLicensePlate = plate => {
+  if (!plate) return ''
+  const clean = String(plate).trim().toUpperCase()
+  if (clean.includes('-')) return clean
+  const match = clean.match(/^([A-Z]{2,3})(\d{3,4})$/)
+
+  return match ? `${match[1]}-${match[2]}` : clean
+}
+
+const getOwnerInitials = name => {
+  if (!name) return '?'
+  const parts = String(name).trim().split(/\s+/).filter(Boolean)
+  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+
+  return parts[0].substring(0, 2).toUpperCase()
+}
+
 const hasActiveFilters = computed(() => {
   return !!(
     (searchForm.value.search && searchForm.value.search.trim()) ||
@@ -399,70 +416,8 @@ onActivated(() => {
       </VCardText>
     </VCard>
 
-    <!-- ESTADO DE CARGA -->
-    <div v-if="loading">
-      <!-- Skeleton Móvil -->
-      <div class="d-md-none d-flex flex-column gap-3">
-        <VCard v-for="n in 4" :key="'mob-skel-veh-' + n" class="mobile-vehicle-card elevation-0 pa-4">
-          <div class="d-flex align-center justify-space-between mb-3 pb-2 border-b">
-            <div class="shimmer-line" style="width: 70px; height: 16px;" />
-            <div class="d-flex gap-1">
-              <div class="shimmer-button rounded" style="width: 28px; height: 28px;" />
-              <div class="shimmer-button rounded" style="width: 28px; height: 28px;" />
-            </div>
-          </div>
-          <div class="d-flex align-center gap-3 mb-3">
-            <div class="shimmer-circle" style="width: 42px; height: 42px; border-radius: 10px;" />
-            <div class="flex-grow-1">
-              <div class="shimmer-line w-75 mb-2" style="height: 16px;" />
-              <div class="shimmer-line w-50" style="height: 12px;" />
-            </div>
-          </div>
-
-          <div class="shimmer-box w-100 mb-3" style="height: 52px; border-radius: 8px;" />
-          <div class="d-flex justify-space-between pt-2 border-t">
-            <div class="shimmer-line" style="width: 80px; height: 16px;" />
-            <div class="shimmer-chip" style="width: 70px; height: 24px;" />
-          </div>
-        </VCard>
-      </div>
-
-      <!-- Skeleton Escritorio -->
-      <VCard class="d-none d-md-block rounded-xl border overflow-hidden elevation-0 bg-surface">
-        <VTable>
-          <tbody>
-            <tr v-for="n in 5" :key="n" class="skeleton-row align-middle">
-              <td class="py-4" style="width: 70px;">
-                <div class="shimmer-line w-40" />
-              </td>
-              <td class="py-4" style="width: 160px;">
-                <div class="shimmer-chip" style="width: 110px; height: 32px;" />
-              </td>
-              <td class="py-4">
-                <div class="shimmer-line w-75 mb-2" />
-                <div class="shimmer-line w-50" />
-              </td>
-              <td class="py-4">
-                <div class="shimmer-line w-75 mb-2" />
-                <div class="shimmer-line w-50" />
-              </td>
-              <td class="py-4" style="width: 130px;">
-                <div class="shimmer-chip mx-auto" />
-              </td>
-              <td class="py-4 text-center" style="width: 160px;">
-                <div class="d-flex justify-center gap-2">
-                  <div class="shimmer-button rounded" />
-                  <div class="shimmer-button rounded" />
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
-      </VCard>
-    </div>
-
     <!-- ESTADO VACÍO -->
-    <VCard v-else-if="isInitialLoadDone && (!vehicles || !vehicles.length)"
+    <VCard v-if="!loading && isInitialLoadDone && (!vehicles || !vehicles.length)"
       class="rounded-xl border elevation-0 pa-10 text-center bg-surface my-4">
       <VAvatar size="64" color="primary" variant="tonal" class="mb-3">
         <VIcon size="32" icon="ri-car-line" />
@@ -647,25 +602,19 @@ onActivated(() => {
 
       <!-- VISTA ESCRITORIO: TABLA MODERNA (d-none d-md-block) -->
       <VCard class="d-none d-md-block rounded-xl border overflow-hidden elevation-0 bg-surface">
-        <VTable hover class="vehicle-modern-table text-no-wrap overflow-x-auto">
+        <VTable hover class="vehicle-modern-table overflow-x-auto">
           <thead>
             <tr class="bg-grey-lighten-5">
-              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 70px;">
-                ID
-              </th>
-              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 160px; min-width: 150px;">
-                Placa
-              </th>
-              <th class="text-left font-weight-bold text-uppercase py-3" style="min-width: 250px;">
+              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 40%;">
                 Vehículo y Especificaciones
               </th>
-              <th class="text-left font-weight-bold text-uppercase py-3" style="min-width: 220px;">
+              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 33%;">
                 Propietario / Cliente
               </th>
-              <th class="text-center font-weight-bold text-uppercase py-3" style="width: 130px;">
-                Estado
+              <th class="text-center font-weight-bold text-uppercase py-3" style="width: 14%;">
+                Placa
               </th>
-              <th class="text-center font-weight-bold text-uppercase py-3" style="width: 160px;">
+              <th class="text-center font-weight-bold text-uppercase py-3" style="width: 13%;">
                 Acciones
               </th>
             </tr>
@@ -673,32 +622,26 @@ onActivated(() => {
           <tbody>
             <template v-if="loading">
               <tr v-for="n in 5" :key="'skel-veh-row-' + n" class="skeleton-row align-middle">
-                <td>
-                  <div class="shimmer-line" style="width: 35px; height: 16px;" />
-                </td>
-                <td class="py-3">
-                  <div class="shimmer-chip" style="width: 90px; height: 26px;" />
-                </td>
                 <td class="py-3">
                   <div class="d-flex align-center gap-3">
-                    <div class="shimmer-circle" style="width: 36px; height: 36px; border-radius: 8px;" />
-                    <div>
-                      <div class="shimmer-line mb-1.5" style="width: 140px; height: 16px;" />
-                      <div class="shimmer-line" style="width: 100px; height: 12px;" />
+                    <div class="shimmer-circle flex-shrink-0" style="width: 38px; height: 38px; border-radius: 50%;" />
+                    <div class="flex-grow-1">
+                      <div class="shimmer-line mb-1.5" style="width: 65%; height: 15px;" />
+                      <div class="shimmer-line" style="width: 45%; height: 12px;" />
                     </div>
                   </div>
                 </td>
                 <td class="py-3">
-                  <div class="d-flex align-center gap-2">
-                    <div class="shimmer-circle" style="width: 32px; height: 32px; border-radius: 50%;" />
-                    <div>
-                      <div class="shimmer-line mb-1.5" style="width: 120px; height: 14px;" />
-                      <div class="shimmer-line" style="width: 80px; height: 12px;" />
+                  <div class="d-flex align-center gap-2.5">
+                    <div class="shimmer-circle flex-shrink-0" style="width: 34px; height: 34px; border-radius: 50%;" />
+                    <div class="flex-grow-1">
+                      <div class="shimmer-line mb-1.5" style="width: 70%; height: 14px;" />
+                      <div class="shimmer-line" style="width: 45%; height: 12px;" />
                     </div>
                   </div>
                 </td>
-                <td class="text-center py-3">
-                  <div class="shimmer-chip mx-auto" style="width: 70px; height: 24px;" />
+                <td class="py-3 text-center">
+                  <div class="shimmer-line mx-auto" style="width: 78px; height: 16px;" />
                 </td>
                 <td class="text-center">
                   <div class="d-flex justify-center align-center gap-1">
@@ -711,33 +654,38 @@ onActivated(() => {
             </template>
             <template v-else>
               <tr v-for="vehicle in vehicles" :key="vehicle.id" class="vehicle-table-row">
-                <td class="font-weight-bold text-disabled">
-                  #{{ vehicle.id }}
-                </td>
-
-                <!-- Placa -->
+                <!-- Vehículo y Especificaciones con ícono circular e indicador de estado -->
                 <td class="py-3">
-                  <div v-if="vehicle.license_plate"
-                    class="font-weight-bold text-high-emphasis text-uppercase text-body-2">
-                    {{ vehicle.license_plate.toUpperCase() }}
-                  </div>
-                  <VChip v-else color="warning" size="small" variant="tonal" class="font-weight-bold text-uppercase">
-                    Sin placa
-                  </VChip>
-                </td>
+                  <div class="d-flex align-center gap-3 min-w-0">
+                    <div class="position-relative d-inline-flex align-center justify-center flex-shrink-0">
+                      <VAvatar size="38" rounded="circle" :color="getBrandColor(vehicle.brand)" variant="tonal"
+                        class="elevation-0 cursor-pointer" @click="showVehicle(vehicle)">
+                        <VIcon icon="ri-roadster-line" size="20" />
+                      </VAvatar>
 
-                <!-- Vehículo -->
-                <td class="py-3">
-                  <div class="d-flex align-center gap-3">
-                    <VAvatar size="36" rounded="lg" :color="getBrandColor(vehicle.brand)" variant="tonal"
-                      class="elevation-0">
-                      <VIcon icon="ri-roadster-line" size="20" />
-                    </VAvatar>
-                    <div>
-                      <div class="font-weight-bold text-high-emphasis text-uppercase text-body-2">
+                      <VTooltip location="top">
+                        <template #activator="{ props: statusTipProps }">
+                          <span v-if="parseInt(vehicle.status) === 1" v-bind="statusTipProps"
+                            class="position-absolute"
+                            style="bottom: 0; right: 0; width: 11px; height: 11px; border-radius: 50%; background-color: #22c55e; border: 2px solid rgb(var(--v-theme-surface)); box-shadow: 0 1px 2px rgba(0,0,0,0.18);" />
+                          <span v-else v-bind="statusTipProps"
+                            class="position-absolute d-inline-flex align-center justify-center"
+                            style="bottom: -1px; right: -1px; width: 15px; height: 15px; border-radius: 50%; background-color: #ef4444; color: #ffffff; border: 2px solid rgb(var(--v-theme-surface)); box-shadow: 0 1px 2px rgba(0,0,0,0.2);">
+                            <VIcon icon="ri-close-line" size="10" />
+                          </span>
+                        </template>
+                        <span>{{ parseInt(vehicle.status) === 1 ? 'Activo' : 'Inactivo' }}</span>
+                      </VTooltip>
+                    </div>
+
+                    <div class="d-flex flex-column gap-0.5 min-w-0 flex-grow-1">
+                      <div
+                        class="font-weight-bold text-high-emphasis text-uppercase text-body-2 cursor-pointer hover-underline text-truncate"
+                        :title="`${getBrandNameById(vehicle.brand) || 'Sin marca'} ${vehicle.model || ''}`"
+                        @click="showVehicle(vehicle)">
                         {{ getBrandNameById(vehicle.brand) || 'Sin marca' }} {{ vehicle.model || '' }}
                       </div>
-                      <div class="d-flex align-center gap-1 text-caption text-medium-emphasis mt-0.5 flex-wrap">
+                      <div class="d-flex align-center gap-1 text-caption text-medium-emphasis text-truncate">
                         <span v-if="vehicle.vehicle_type" class="font-weight-medium">
                           {{ getVehicleTypeLabel(vehicle.vehicle_type) }}
                         </span>
@@ -755,31 +703,42 @@ onActivated(() => {
                   </div>
                 </td>
 
-                <!-- Propietario -->
+                <!-- Propietario / Cliente con avatar circular -->
                 <td class="py-3">
-                  <div class="d-flex align-center gap-2">
-                    <VAvatar size="32" color="primary" variant="tonal" rounded="circle">
-                      <VIcon icon="ri-user-line" size="16" />
+                  <div class="d-flex align-center gap-2.5 min-w-0">
+                    <VAvatar size="34" color="primary" variant="tonal" rounded="circle" class="flex-shrink-0">
+                      <span v-if="vehicle.client?.full_name" class="text-caption font-weight-bold"
+                        style="font-size: 0.72rem;">
+                        {{ getOwnerInitials(vehicle.client.full_name) }}
+                      </span>
+                      <VIcon v-else icon="ri-user-line" size="16" />
                     </VAvatar>
-                    <div class="min-w-0">
+                    <div class="min-w-0 flex-grow-1">
                       <div class="font-weight-bold text-high-emphasis text-uppercase text-body-2 text-truncate"
-                        style="max-width: 220px;" :title="vehicle.client?.full_name">
+                        :title="vehicle.client?.full_name || 'Sin dueño asignado'">
                         {{ vehicle.client?.full_name || 'Sin dueño asignado' }}
                       </div>
-                      <div v-if="vehicle.client?.phone" class="text-caption text-medium-emphasis">
-                        {{ vehicle.client.phone }}
+                      <div v-if="vehicle.client?.phone"
+                        class="text-caption text-medium-emphasis font-mono d-flex align-center gap-1">
+                        <VIcon icon="ri-phone-line" size="12" class="text-disabled flex-shrink-0" />
+                        <span>{{ vehicle.client.phone }}</span>
                       </div>
                     </div>
                   </div>
                 </td>
 
-                <!-- Estado (Pill limpia aceituna / pastel con punto) -->
-                <td class="text-center py-3" style="white-space: nowrap;">
-                  <div class="status-pill-clean"
-                    :class="parseInt(vehicle.status) === 1 ? 'status-paid' : 'status-pending'">
-                    <span class="status-dot" />
-                    <span>{{ parseInt(vehicle.status) === 1 ? 'Activo' : 'Inactivo' }}</span>
-                  </div>
+                <!-- Placa limpia sin recuadro -->
+                <td class="py-3 text-center" style="white-space: nowrap;">
+                  <span v-if="vehicle.license_plate"
+                    class="font-mono font-weight-bold text-high-emphasis text-uppercase text-body-2 cursor-pointer hover-underline"
+                    style="letter-spacing: 0.06em;"
+                    :title="`Placa: ${formatLicensePlate(vehicle.license_plate)}`"
+                    @click="showVehicle(vehicle)">
+                    {{ formatLicensePlate(vehicle.license_plate) }}
+                  </span>
+                  <span v-else class="text-caption font-weight-bold text-warning text-uppercase">
+                    Sin placa
+                  </span>
                 </td>
 
                 <!-- Acciones -->
@@ -847,5 +806,12 @@ onActivated(() => {
       @import-success="loadVehicles" />
   </div>
 </template>
+
+<style scoped>
+.vehicle-modern-table :deep(table) {
+  table-layout: fixed;
+  width: 100%;
+}
+</style>
 
 

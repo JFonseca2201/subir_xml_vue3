@@ -362,28 +362,40 @@ onMounted(() => {
               class="skeleton-row align-middle"
             >
               <td
-                class="py-4"
-                style="width: 70px;"
+                class="py-3"
+                style="width: 38%;"
               >
-                <div class="shimmer-line w-40" />
+                <div class="d-flex align-center gap-3">
+                  <div
+                    class="shimmer-circle flex-shrink-0"
+                    style="width: 38px; height: 38px; border-radius: 50%;"
+                  />
+                  <div class="flex-grow-1">
+                    <div class="shimmer-line w-60 mb-1.5" />
+                    <div class="shimmer-line w-40" />
+                  </div>
+                </div>
               </td>
-              <td class="py-4">
+              <td
+                class="py-3"
+                style="width: 18%;"
+              >
                 <div class="shimmer-line w-60" />
               </td>
               <td
-                class="py-4"
-                style="width: 140px;"
+                class="py-3"
+                style="width: 30%;"
               >
-                <div class="shimmer-line w-50" />
-              </td>
-              <td class="py-4">
-                <div class="shimmer-line w-40" />
+                <div class="shimmer-chip" />
               </td>
               <td
-                class="py-4 text-center"
-                style="width: 120px;"
+                class="py-3 text-center"
+                style="width: 14%;"
               >
-                <div class="shimmer-button rounded mx-auto" />
+                <div class="d-flex justify-center gap-1">
+                  <div class="shimmer-button rounded" />
+                  <div class="shimmer-button rounded" />
+                </div>
               </td>
             </tr>
           </tbody>
@@ -490,7 +502,7 @@ onMounted(() => {
               :color="getRoleColor(item.name)"
               variant="tonal"
               size="42"
-              rounded="lg"
+              rounded="circle"
               class="elevation-0"
             >
               <VIcon
@@ -545,31 +557,25 @@ onMounted(() => {
             <tr class="bg-grey-lighten-5">
               <th
                 class="text-left font-weight-bold text-uppercase py-3"
-                style="width: 70px;"
-              >
-                ID
-              </th>
-              <th
-                class="text-left font-weight-bold text-uppercase py-3"
-                style="min-width: 250px;"
+                style="width: 38%;"
               >
                 Perfil de Rol
               </th>
               <th
                 class="text-left font-weight-bold text-uppercase py-3"
-                style="width: 150px;"
+                style="width: 18%;"
               >
                 Fecha Reg.
               </th>
               <th
                 class="text-left font-weight-bold text-uppercase py-3"
-                style="min-width: 220px;"
+                style="width: 30%;"
               >
                 Permisos Asignados
               </th>
               <th
                 class="text-center font-weight-bold text-uppercase py-3"
-                style="width: 120px;"
+                style="width: 14%;"
               >
                 Acciones
               </th>
@@ -581,27 +587,39 @@ onMounted(() => {
               :key="item.id"
               class="role-table-row"
             >
-              <td class="font-weight-bold text-disabled">
-                #{{ item.id }}
-              </td>
-
-              <!-- Rol con Avatar e Icono -->
+              <!-- Rol con Avatar circular e indicador activo -->
               <td class="py-3">
-                <div class="d-flex align-center gap-3">
-                  <VAvatar
-                    :color="getRoleColor(item.name)"
-                    variant="tonal"
-                    size="38"
-                    rounded="lg"
-                    class="elevation-0"
-                  >
-                    <VIcon
-                      :icon="getRoleIcon(item.name)"
-                      size="22"
-                    />
-                  </VAvatar>
-                  <div>
-                    <div class="font-weight-bold text-high-emphasis text-uppercase text-body-1">
+                <div class="d-flex align-center gap-3 min-w-0">
+                  <div class="position-relative d-inline-flex align-center justify-center flex-shrink-0">
+                    <VAvatar
+                      :color="getRoleColor(item.name)"
+                      variant="tonal"
+                      size="38"
+                      rounded="circle"
+                      class="elevation-0 cursor-pointer"
+                      @click="viewItem(item)"
+                    >
+                      <VIcon
+                        :icon="getRoleIcon(item.name)"
+                        size="20"
+                      />
+                    </VAvatar>
+                    <VTooltip location="top">
+                      <template #activator="{ props: tipProps }">
+                        <span
+                          v-bind="tipProps"
+                          class="position-absolute"
+                          style="bottom: 0; right: 0; width: 11px; height: 11px; border-radius: 50%; background-color: #22c55e; border: 2px solid rgb(var(--v-theme-surface)); box-shadow: 0 1px 2px rgba(0,0,0,0.18);"
+                        />
+                      </template>
+                      <span>Activo</span>
+                    </VTooltip>
+                  </div>
+                  <div class="min-w-0 flex-grow-1">
+                    <div
+                      class="font-weight-bold text-high-emphasis text-uppercase text-body-2 text-truncate cursor-pointer hover-underline"
+                      @click="viewItem(item)"
+                    >
                       {{ item.name }}
                     </div>
                   </div>

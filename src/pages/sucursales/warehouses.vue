@@ -350,34 +350,40 @@ onMounted(() => {
               class="skeleton-row align-middle"
             >
               <td
-                class="py-4"
-                style="width: 70px;"
+                class="py-3"
+                style="width: 34%;"
               >
-                <div class="shimmer-line w-40" />
+                <div class="d-flex align-center gap-3">
+                  <div
+                    class="shimmer-circle flex-shrink-0"
+                    style="width: 38px; height: 38px; border-radius: 50%;"
+                  />
+                  <div class="flex-grow-1">
+                    <div class="shimmer-line w-70 mb-1.5" />
+                    <div class="shimmer-line w-40" />
+                  </div>
+                </div>
               </td>
-              <td class="py-4">
-                <div class="shimmer-line w-75 mb-2" /><div class="shimmer-line w-40" />
+              <td
+                class="py-3"
+                style="width: 38%;"
+              >
+                <div class="shimmer-line w-75" />
               </td>
-              <td class="py-4">
+              <td
+                class="py-3"
+                style="width: 15%;"
+              >
                 <div class="shimmer-line w-60" />
               </td>
               <td
-                class="py-4"
-                style="width: 120px;"
+                class="py-3 text-center"
+                style="width: 13%;"
               >
-                <div class="shimmer-chip" />
-              </td>
-              <td
-                class="py-4"
-                style="width: 130px;"
-              >
-                <div class="shimmer-line w-50" />
-              </td>
-              <td
-                class="py-4 text-center"
-                style="width: 120px;"
-              >
-                <div class="shimmer-button rounded mx-auto" />
+                <div class="d-flex justify-center gap-1">
+                  <div class="shimmer-button rounded" />
+                  <div class="shimmer-button rounded" />
+                </div>
               </td>
             </tr>
           </tbody>
@@ -473,7 +479,7 @@ onMounted(() => {
               color="primary"
               variant="tonal"
               size="40"
-              rounded="lg"
+              rounded="circle"
               class="elevation-0 mt-0.5"
             >
               <VIcon
@@ -519,37 +525,25 @@ onMounted(() => {
             <tr class="bg-grey-lighten-5">
               <th
                 class="text-left font-weight-bold text-uppercase py-3"
-                style="width: 70px;"
-              >
-                ID
-              </th>
-              <th
-                class="text-left font-weight-bold text-uppercase py-3"
-                style="min-width: 250px;"
+                style="width: 34%;"
               >
                 Almacén
               </th>
               <th
                 class="text-left font-weight-bold text-uppercase py-3"
-                style="min-width: 280px;"
+                style="width: 38%;"
               >
                 Dirección
               </th>
               <th
-                class="text-center font-weight-bold text-uppercase py-3"
-                style="width: 130px;"
-              >
-                Estado
-              </th>
-              <th
                 class="text-left font-weight-bold text-uppercase py-3"
-                style="width: 140px;"
+                style="width: 15%;"
               >
                 Fecha Reg.
               </th>
               <th
                 class="text-center font-weight-bold text-uppercase py-3"
-                style="width: 120px;"
+                style="width: 13%;"
               >
                 Acciones
               </th>
@@ -561,27 +555,50 @@ onMounted(() => {
               :key="warehouse.id"
               class="warehouse-table-row"
             >
-              <td class="font-weight-bold text-disabled">
-                #{{ warehouse.id }}
-              </td>
-
-              <!-- Almacén con Avatar -->
+              <!-- Almacén con ícono circular e indicador de estado -->
               <td class="py-3">
-                <div class="d-flex align-center gap-3">
-                  <VAvatar
-                    color="primary"
-                    variant="tonal"
-                    size="38"
-                    rounded="lg"
-                    class="elevation-0"
-                  >
-                    <VIcon
-                      icon="ri-store-3-line"
-                      size="22"
-                    />
-                  </VAvatar>
-                  <div>
-                    <div class="font-weight-bold text-high-emphasis text-uppercase text-body-1">
+                <div class="d-flex align-center gap-3 min-w-0">
+                  <div class="position-relative d-inline-flex align-center justify-center flex-shrink-0">
+                    <VAvatar
+                      color="primary"
+                      variant="tonal"
+                      size="38"
+                      rounded="circle"
+                      class="elevation-0"
+                    >
+                      <VIcon
+                        icon="ri-store-3-line"
+                        size="20"
+                      />
+                    </VAvatar>
+                    <VTooltip location="top">
+                      <template #activator="{ props: tipProps }">
+                        <span
+                          v-if="parseInt(warehouse.state) === 1 || warehouse.state === 'active'"
+                          v-bind="tipProps"
+                          class="position-absolute"
+                          style="bottom: 0; right: 0; width: 11px; height: 11px; border-radius: 50%; background-color: #22c55e; border: 2px solid rgb(var(--v-theme-surface)); box-shadow: 0 1px 2px rgba(0,0,0,0.18);"
+                        />
+                        <span
+                          v-else
+                          v-bind="tipProps"
+                          class="position-absolute d-inline-flex align-center justify-center"
+                          style="bottom: -1px; right: -1px; width: 15px; height: 15px; border-radius: 50%; background-color: #ef4444; color: #fff; border: 2px solid rgb(var(--v-theme-surface)); box-shadow: 0 1px 2px rgba(0,0,0,0.2);"
+                        >
+                          <VIcon
+                            icon="ri-close-line"
+                            size="10"
+                          />
+                        </span>
+                      </template>
+                      <span>{{ parseInt(warehouse.state) === 1 || warehouse.state === 'active' ? 'Activo' : 'Inactivo' }}</span>
+                    </VTooltip>
+                  </div>
+                  <div class="min-w-0 flex-grow-1">
+                    <div
+                      class="font-weight-bold text-high-emphasis text-uppercase text-body-2 text-truncate"
+                      :title="warehouse.name"
+                    >
                       {{ warehouse.name }}
                     </div>
                   </div>
@@ -590,7 +607,7 @@ onMounted(() => {
 
               <!-- Dirección (Texto limpio sin vchip) -->
               <td class="py-3">
-                <div class="d-flex align-center gap-1.5 text-medium-emphasis text-body-2">
+                <div class="d-flex align-center gap-1.5 text-medium-emphasis text-body-2 min-w-0">
                   <VIcon
                     icon="ri-map-pin-line"
                     size="16"
@@ -598,7 +615,6 @@ onMounted(() => {
                   />
                   <span
                     class="text-truncate"
-                    style="max-width: 280px;"
                     :title="warehouse.address"
                   >
                     {{ warehouse.address || 'Sin dirección registrada' }}
@@ -606,22 +622,11 @@ onMounted(() => {
                 </div>
               </td>
 
-              <!-- Estado (Pill limpia aceituna / pastel con punto) -->
+              <!-- Fecha -->
               <td
-                class="text-center py-3"
+                class="py-3"
                 style="white-space: nowrap;"
               >
-                <div
-                  class="status-pill-clean"
-                  :class="parseInt(warehouse.state) === 1 || warehouse.state === 'active' ? 'status-paid' : 'status-pending'"
-                >
-                  <span class="status-dot" />
-                  <span>{{ parseInt(warehouse.state) === 1 || warehouse.state === 'active' ? 'Activo' : 'Inactivo' }}</span>
-                </div>
-              </td>
-
-              <!-- Fecha -->
-              <td class="py-3">
                 <span class="text-caption text-medium-emphasis">
                   {{ formatDate(warehouse.created_at) }}
                 </span>

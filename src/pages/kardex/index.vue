@@ -2,6 +2,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { $api, getApiBaseUrl } from '@/utils/api'
 import { useGlobalToast } from '@/composables/useGlobalToast'
+import DateRangePicker from '@/components/common/DateRangePicker.vue'
 
 const { showNotification } = useGlobalToast()
 
@@ -476,8 +477,8 @@ definePage({ meta: { permission: 'kardex' } })
           <!-- Buscador -->
           <VCol
             cols="12"
-            sm="6"
-            md="4"
+            sm="12"
+            md="6"
           >
             <VTextField
               v-model="search"
@@ -496,7 +497,7 @@ definePage({ meta: { permission: 'kardex' } })
           <VCol
             cols="12"
             sm="6"
-            md="4"
+            md="3"
           >
             <VSelect
               v-model="movimientoTipo"
@@ -516,7 +517,7 @@ definePage({ meta: { permission: 'kardex' } })
           <VCol
             cols="12"
             sm="6"
-            md="4"
+            md="3"
           >
             <VSelect
               v-model="selectedRange"
@@ -537,52 +538,35 @@ definePage({ meta: { permission: 'kardex' } })
           dense
           class="mt-2"
         >
-          <!-- Rango de Fechas -->
+          <!-- Rango de Fechas unificado -->
           <VCol
             cols="12"
-            sm="6"
-            md="4"
+            sm="8"
+            md="6"
           >
-            <VTextField
-              v-model="startDate"
-              type="date"
-              label="Desde"
+            <DateRangePicker
+              v-model:start-date="startDate"
+              v-model:end-date="endDate"
+              label="Rango de fechas"
+              placeholder="Seleccionar período..."
               density="comfortable"
-              variant="outlined"
-              hide-details
-              clearable
-            />
-          </VCol>
-
-          <VCol
-            cols="12"
-            sm="6"
-            md="4"
-          >
-            <VTextField
-              v-model="endDate"
-              type="date"
-              label="Hasta"
-              density="comfortable"
-              variant="outlined"
-              hide-details
-              clearable
+              @change="applyFilters"
             />
           </VCol>
 
           <!-- Botones de Acción -->
           <VCol
             cols="12"
-            sm="12"
-            md="4"
-            class="d-flex align-center gap-2"
+            sm="4"
+            md="6"
+            class="d-flex align-center justify-end gap-2"
           >
             <VBtn
               color="primary"
               variant="elevated"
               :loading="isFiltering"
               :disabled="isRefreshing || isClearing"
-              class="flex-grow-1"
+              class="px-6"
               @click="applyFilters"
             >
               Filtrar

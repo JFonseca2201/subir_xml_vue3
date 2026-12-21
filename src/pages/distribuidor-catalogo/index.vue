@@ -784,8 +784,8 @@ onUnmounted(() => {
           <!-- Fila Superior: Distribuidor y Estado -->
           <div class="d-flex align-center justify-space-between pb-2 border-b mb-2.5">
             <div class="d-flex align-center gap-2 min-w-0">
-              <VAvatar size="28" color="primary" variant="tonal" rounded="md">
-                <VIcon icon="ri-building-line" size="16" />
+              <VAvatar size="28" color="primary" variant="tonal" rounded="circle">
+                <VIcon icon="ri-building-line" size="15" />
               </VAvatar>
               <span class="text-caption font-weight-bold text-high-emphasis text-truncate text-uppercase">
                 {{ cat.supplier_name }}
@@ -800,8 +800,8 @@ onUnmounted(() => {
 
           <!-- Fila Central: Título del Catálogo y Archivo -->
           <div class="d-flex align-start gap-3 mb-2.5">
-            <VAvatar size="40" color="primary" variant="tonal" rounded="lg" class="flex-shrink-0 mt-0.5">
-              <VIcon icon="ri-file-pdf-2-line" size="22" />
+            <VAvatar size="40" color="primary" variant="tonal" rounded="circle" class="flex-shrink-0 mt-0.5">
+              <VIcon icon="ri-file-pdf-2-line" size="21" />
             </VAvatar>
             <div class="min-w-0 flex-grow-1">
               <div class="font-weight-bold text-high-emphasis text-body-2 text-truncate" :title="cat.title">
@@ -877,9 +877,25 @@ onUnmounted(() => {
               <!-- Distribuidor (Repartición 50% con Catálogo / text-truncate con title) -->
               <td class="py-4 px-4" style="width: 32%;">
                 <div class="d-flex align-center gap-3 min-w-0">
-                  <VAvatar size="36" color="primary" variant="tonal" rounded="lg" class="flex-shrink-0">
-                    <VIcon icon="ri-store-2-line" size="18" />
-                  </VAvatar>
+                  <div class="position-relative d-inline-flex align-center justify-center flex-shrink-0">
+                    <VAvatar size="36" color="primary" variant="tonal" rounded="circle">
+                      <VIcon icon="ri-store-2-line" size="18" />
+                    </VAvatar>
+                    <VTooltip location="top">
+                      <template #activator="{ props: tipProps }">
+                        <span v-if="cat.status === 'completed'" v-bind="tipProps" class="position-absolute"
+                          style="bottom: 0; right: 0; width: 10px; height: 10px; border-radius: 50%; background-color: #22c55e; border: 2px solid rgb(var(--v-theme-surface));" />
+                        <span v-else-if="cat.status === 'failed'" v-bind="tipProps"
+                          class="position-absolute d-inline-flex align-center justify-center"
+                          style="bottom: -1px; right: -1px; width: 14px; height: 14px; border-radius: 50%; background-color: #ef4444; color: #fff; border: 2px solid rgb(var(--v-theme-surface));">
+                          <VIcon icon="ri-close-line" size="9" />
+                        </span>
+                        <span v-else v-bind="tipProps" class="position-absolute"
+                          style="bottom: 0; right: 0; width: 10px; height: 10px; border-radius: 50%; background-color: #f59e0b; border: 2px solid rgb(var(--v-theme-surface));" />
+                      </template>
+                      <span>{{ getStatusBadge(cat.status).text }}</span>
+                    </VTooltip>
+                  </div>
                   <div class="min-w-0 flex-grow-1 overflow-hidden">
                     <div class="font-weight-bold text-high-emphasis text-body-2 text-truncate"
                       :title="cat.supplier_name"
@@ -898,7 +914,7 @@ onUnmounted(() => {
               <!-- Catálogo / Archivo PDF (Repartición 50% con Distribuidor / text-truncate con title) -->
               <td class="py-4 px-4" style="width: 32%;">
                 <div class="d-flex align-center gap-3 min-w-0">
-                  <VAvatar size="36" color="primary" variant="tonal" rounded="lg" class="flex-shrink-0">
+                  <VAvatar size="36" color="primary" variant="tonal" rounded="circle" class="flex-shrink-0">
                     <VIcon icon="ri-file-pdf-2-line" size="18" />
                   </VAvatar>
                   <div class="min-w-0 flex-grow-1 overflow-hidden">

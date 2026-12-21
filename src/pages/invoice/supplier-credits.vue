@@ -490,11 +490,11 @@ onMounted(() => {
                   size="36"
                   color="primary"
                   variant="tonal"
-                  rounded="lg"
+                  rounded="circle"
                 >
                   <VIcon
                     icon="ri-store-2-line"
-                    size="20"
+                    size="19"
                   />
                 </VAvatar>
                 <div class="min-w-0">
@@ -636,14 +636,30 @@ onMounted(() => {
                 >
                   <!-- Proveedor -->
                   <td class="py-3 px-4">
-                    <div class="text-body-2 font-weight-bold text-grey-darken-4">
-                      {{ item.supplier?.name || 'Proveedor #' + item.supplier_id }}
-                    </div>
-                    <div
-                      v-if="item.supplier?.ruc"
-                      class="text-caption text-medium-emphasis"
-                    >
-                      RUC: {{ item.supplier.ruc }}
+                    <div class="d-flex align-center gap-3 min-w-0">
+                      <VAvatar
+                        size="34"
+                        color="primary"
+                        variant="tonal"
+                        rounded="circle"
+                        class="flex-shrink-0"
+                      >
+                        <VIcon
+                          icon="ri-store-2-line"
+                          size="18"
+                        />
+                      </VAvatar>
+                      <div class="min-w-0">
+                        <div class="text-body-2 font-weight-bold text-grey-darken-4 text-truncate">
+                          {{ item.supplier?.name || 'Proveedor #' + item.supplier_id }}
+                        </div>
+                        <div
+                          v-if="item.supplier?.ruc"
+                          class="text-caption text-medium-emphasis"
+                        >
+                          RUC: {{ item.supplier.ruc }}
+                        </div>
+                      </div>
                     </div>
                   </td>
 

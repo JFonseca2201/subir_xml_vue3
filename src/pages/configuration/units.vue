@@ -458,7 +458,7 @@ onMounted(() => {
               color="primary"
               variant="tonal"
               size="40"
-              rounded="lg"
+              rounded="circle"
               class="elevation-0 mt-0.5"
             >
               <VIcon
@@ -503,37 +503,25 @@ onMounted(() => {
             <tr class="bg-grey-lighten-5">
               <th
                 class="text-left font-weight-bold text-uppercase py-3"
-                style="width: 70px;"
-              >
-                ID
-              </th>
-              <th
-                class="text-left font-weight-bold text-uppercase py-3"
-                style="min-width: 200px;"
+                style="width: 30%;"
               >
                 Unidad
               </th>
               <th
                 class="text-left font-weight-bold text-uppercase py-3"
-                style="min-width: 250px;"
+                style="width: 40%;"
               >
                 Descripción
               </th>
               <th
-                class="text-center font-weight-bold text-uppercase py-3"
-                style="width: 120px;"
-              >
-                Estado
-              </th>
-              <th
                 class="text-left font-weight-bold text-uppercase py-3"
-                style="width: 140px;"
+                style="width: 15%;"
               >
                 Fecha Reg.
               </th>
               <th
                 class="text-center font-weight-bold text-uppercase py-3"
-                style="width: 150px;"
+                style="width: 15%;"
               >
                 Acciones
               </th>
@@ -546,27 +534,21 @@ onMounted(() => {
                 :key="'skel-unit-row-' + n"
                 class="skeleton-row align-middle"
               >
-                <td class="py-4" style="width: 70px;">
-                  <div class="shimmer-line" style="width: 35px; height: 16px;" />
-                </td>
                 <td class="py-4">
                   <div class="d-flex align-center gap-3">
-                    <div class="shimmer-circle" style="width: 38px; height: 38px; border-radius: 8px;" />
+                    <div class="shimmer-circle flex-shrink-0" style="width: 38px; height: 38px; border-radius: 50%;" />
                     <div class="flex-grow-1">
-                      <div class="shimmer-line mb-1.5" style="width: 140px; height: 16px;" />
+                      <div class="shimmer-line" style="width: 65%; height: 15px;" />
                     </div>
                   </div>
                 </td>
                 <td class="py-4">
                   <div class="shimmer-line w-60" style="height: 14px;" />
                 </td>
-                <td class="text-center py-4" style="width: 120px;">
-                  <div class="shimmer-chip mx-auto" style="width: 70px; height: 24px;" />
-                </td>
-                <td class="py-4" style="width: 140px;">
+                <td class="py-4">
                   <div class="shimmer-line" style="width: 80px; height: 14px;" />
                 </td>
-                <td class="text-center py-4" style="width: 150px;">
+                <td class="text-center py-4">
                   <div class="d-flex justify-center align-center gap-1">
                     <div class="shimmer-button rounded" style="width: 32px; height: 32px;" />
                     <div class="shimmer-button rounded" style="width: 32px; height: 32px;" />
@@ -581,27 +563,50 @@ onMounted(() => {
                 :key="item.id"
                 class="unit-table-row"
               >
-                <td class="font-weight-bold text-disabled">
-                  #{{ item.id }}
-                </td>
-
-                <!-- Unidad con Avatar -->
+                <!-- Unidad con ícono circular e indicador de estado -->
                 <td class="py-3">
-                  <div class="d-flex align-center gap-3">
-                    <VAvatar
-                      color="primary"
-                      variant="tonal"
-                      size="38"
-                      rounded="lg"
-                      class="elevation-0"
-                    >
-                      <VIcon
-                        icon="ri-ruler-2-line"
-                        size="22"
-                      />
-                    </VAvatar>
-                    <div>
-                      <div class="font-weight-bold text-high-emphasis text-uppercase text-body-1">
+                  <div class="d-flex align-center gap-3 min-w-0">
+                    <div class="position-relative d-inline-flex align-center justify-center flex-shrink-0">
+                      <VAvatar
+                        color="primary"
+                        variant="tonal"
+                        size="38"
+                        rounded="circle"
+                        class="elevation-0"
+                      >
+                        <VIcon
+                          icon="ri-ruler-2-line"
+                          size="20"
+                        />
+                      </VAvatar>
+                      <VTooltip location="top">
+                        <template #activator="{ props: tipProps }">
+                          <span
+                            v-if="item.state == 1"
+                            v-bind="tipProps"
+                            class="position-absolute"
+                            style="bottom: 0; right: 0; width: 11px; height: 11px; border-radius: 50%; background-color: #22c55e; border: 2px solid rgb(var(--v-theme-surface)); box-shadow: 0 1px 2px rgba(0,0,0,0.18);"
+                          />
+                          <span
+                            v-else
+                            v-bind="tipProps"
+                            class="position-absolute d-inline-flex align-center justify-center"
+                            style="bottom: -1px; right: -1px; width: 15px; height: 15px; border-radius: 50%; background-color: #ef4444; color: #fff; border: 2px solid rgb(var(--v-theme-surface)); box-shadow: 0 1px 2px rgba(0,0,0,0.2);"
+                          >
+                            <VIcon
+                              icon="ri-close-line"
+                              size="10"
+                            />
+                          </span>
+                        </template>
+                        <span>{{ item.state == 1 ? 'Activo' : 'Inactivo' }}</span>
+                      </VTooltip>
+                    </div>
+                    <div class="min-w-0 flex-grow-1">
+                      <div
+                        class="font-weight-bold text-high-emphasis text-uppercase text-body-2 text-truncate"
+                        :title="item.name"
+                      >
                         {{ item.name }}
                       </div>
                     </div>
@@ -610,27 +615,16 @@ onMounted(() => {
 
                 <!-- Descripción (Texto limpio sin vchip) -->
                 <td class="py-3">
-                  <span class="text-body-2 text-medium-emphasis">
+                  <span class="text-body-2 text-medium-emphasis text-truncate d-block" :title="item.description">
                     {{ item.description || '-' }}
                   </span>
                 </td>
 
-                <!-- Estado (Pill limpia aceituna / pastel con punto) -->
+                <!-- Fecha -->
                 <td
-                  class="text-center py-3"
+                  class="py-3"
                   style="white-space: nowrap;"
                 >
-                  <div
-                    class="status-pill-clean"
-                    :class="item.state == 1 ? 'status-paid' : 'status-pending'"
-                  >
-                    <span class="status-dot" />
-                    <span>{{ item.state == 1 ? 'Activo' : 'Inactivo' }}</span>
-                  </div>
-                </td>
-
-                <!-- Fecha -->
-                <td class="py-3">
                   <span class="text-caption text-medium-emphasis">
                     {{ item.created_at ? new Date(item.created_at).toLocaleDateString() : '-' }}
                   </span>

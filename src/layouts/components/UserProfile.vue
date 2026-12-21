@@ -25,6 +25,7 @@ const isMenuOpen = ref(false)
 const isProfileDialogVisible = ref(false)
 const isShortcutsDialogVisible = ref(false)
 const isThemeExpanded = ref(false)
+const isLoggingOut = ref(false)
 
 const {
   badgeCount,
@@ -129,19 +130,24 @@ watch(isMenuOpen, val => {
 })
 
 const logout = async () => {
+  if (isLoggingOut.value) return
+  isLoggingOut.value = true
   isMenuOpen.value = false
   loader.start()
-  localStorage.removeItem("user")
-  localStorage.removeItem("token")
-  setTimeout(() => {
-    loader.stop()
-  }, 500)
 
-  const currentPath = route.fullPath
-  if (currentPath && currentPath !== '/' && currentPath !== '/login') {
-    await router.push({ name: 'login', query: { to: currentPath } })
-  } else {
-    await router.push("/login")
+  try {
+    localStorage.removeItem("user")
+    localStorage.removeItem("token")
+
+    const currentPath = route.fullPath
+    if (currentPath && currentPath !== '/' && currentPath !== '/login') {
+      await router.push({ name: 'login', query: { to: currentPath } })
+    } else {
+      await router.push("/login")
+    }
+  } finally {
+    isLoggingOut.value = false
+    loader.forceStop()
   }
 }
 </script>
@@ -441,8 +447,8 @@ const logout = async () => {
             <VDivider class="border-opacity-50" />
             <div class="pa-3 user-profile-footer">
               <VBtn block color="error" variant="tonal" prepend-icon="ri-logout-box-r-line"
-                class="rounded-xl font-weight-bold logout-action-btn" size="large" height="44" :loading="loader.loading"
-                :disabled="loader.loading" @click="logout">
+                class="rounded-xl font-weight-bold logout-action-btn" size="large" height="44" :loading="isLoggingOut"
+                :disabled="isLoggingOut" @click="logout">
                 <span class="text-body-2 font-weight-bold text-uppercase letter-spacing-1">Cerrar Sesión</span>
               </VBtn>
             </div>

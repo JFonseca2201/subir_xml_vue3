@@ -738,10 +738,28 @@ onActivated(() => {
 
               <td class="py-3">
                 <div class="d-flex align-center gap-3">
-                  <VAvatar size="38" color="primary" variant="tonal" rounded="lg"
-                    class="font-weight-bold elevation-0 flex-shrink-0">
-                    <span>{{ getEmployeeInitials(row.employee) }}</span>
-                  </VAvatar>
+                  <div class="position-relative d-inline-flex align-center justify-center flex-shrink-0">
+                    <VAvatar size="38" color="primary" variant="tonal" rounded="circle"
+                      class="font-weight-bold elevation-0">
+                      <span class="text-caption font-weight-bold">{{ getEmployeeInitials(row.employee) }}</span>
+                    </VAvatar>
+                    <VTooltip location="top">
+                      <template #activator="{ props: tipProps }">
+                        <span v-if="!row.balance?.is_depleted && !row.balance?.is_low_balance" v-bind="tipProps"
+                          class="position-absolute"
+                          style="bottom: 0; right: 0; width: 11px; height: 11px; border-radius: 50%; background-color: #22c55e; border: 2px solid rgb(var(--v-theme-surface));" />
+                        <span v-else-if="row.balance?.is_low_balance && !row.balance?.is_depleted" v-bind="tipProps"
+                          class="position-absolute"
+                          style="bottom: 0; right: 0; width: 11px; height: 11px; border-radius: 50%; background-color: #f59e0b; border: 2px solid rgb(var(--v-theme-surface));" />
+                        <span v-else v-bind="tipProps"
+                          class="position-absolute d-inline-flex align-center justify-center"
+                          style="bottom: -1px; right: -1px; width: 15px; height: 15px; border-radius: 50%; background-color: #ef4444; color: #fff; border: 2px solid rgb(var(--v-theme-surface));">
+                          <VIcon icon="ri-close-line" size="10" />
+                        </span>
+                      </template>
+                      <span>{{ row.balance?.is_depleted ? 'Vacaciones agotadas (0h)' : row.balance?.is_low_balance ? 'Saldo bajo' : 'Activo · Con saldo disponible' }}</span>
+                    </VTooltip>
+                  </div>
                   <div class="min-w-0">
                     <div class="font-weight-bold text-high-emphasis text-uppercase text-body-1">
                       {{ row.employee.full_name }}

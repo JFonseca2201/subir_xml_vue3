@@ -838,7 +838,7 @@ watch(() => route.query.search, newSearch => {
 
             <!-- Cliente -->
             <div class="d-flex align-center gap-2 mb-2">
-              <VAvatar size="32" color="primary" variant="tonal" rounded="lg" class="font-weight-bold flex-shrink-0">
+              <VAvatar size="32" color="primary" variant="tonal" rounded="circle" class="font-weight-bold flex-shrink-0">
                 <span style="font-size: 0.75rem;">{{ getClientInitials(item.client) }}</span>
               </VAvatar>
               <div class="min-w-0 flex-grow-1">
@@ -979,11 +979,26 @@ watch(() => route.query.search, newSearch => {
 
                 <!-- Cliente -->
                 <td class="py-3" style="overflow: hidden;">
-                  <div class="d-flex align-center gap-2 overflow-hidden w-100">
-                    <VAvatar size="34" color="primary" variant="tonal" rounded="lg"
-                      class="font-weight-bold elevation-0 flex-shrink-0">
-                      <span style="font-size: 0.8rem;">{{ getClientInitials(item.client) }}</span>
-                    </VAvatar>
+                  <div class="d-flex align-center gap-2.5 overflow-hidden w-100">
+                    <div class="position-relative d-inline-flex align-center justify-center flex-shrink-0">
+                      <VAvatar size="34" color="primary" variant="tonal" rounded="circle"
+                        class="font-weight-bold elevation-0">
+                        <span style="font-size: 0.78rem;">{{ getClientInitials(item.client) }}</span>
+                      </VAvatar>
+                      <VTooltip v-if="item.client && item.client.state !== undefined && item.client.state !== null"
+                        location="top">
+                        <template #activator="{ props: tipProps }">
+                          <span v-if="parseInt(item.client.state) === 1" v-bind="tipProps" class="position-absolute"
+                            style="bottom: 0; right: 0; width: 10px; height: 10px; border-radius: 50%; background-color: #22c55e; border: 2px solid rgb(var(--v-theme-surface));" />
+                          <span v-else v-bind="tipProps"
+                            class="position-absolute d-inline-flex align-center justify-center"
+                            style="bottom: -1px; right: -1px; width: 14px; height: 14px; border-radius: 50%; background-color: #ef4444; color: #fff; border: 2px solid rgb(var(--v-theme-surface));">
+                            <VIcon icon="ri-close-line" size="9" />
+                          </span>
+                        </template>
+                        <span>Cliente {{ parseInt(item.client.state) === 1 ? 'Activo' : 'Inactivo' }}</span>
+                      </VTooltip>
+                    </div>
                     <div class="min-w-0 flex-grow-1 overflow-hidden" style="width: 0;">
                       <span class="font-weight-bold text-high-emphasis text-body-2"
                         style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block;"
@@ -1001,10 +1016,24 @@ watch(() => route.query.search, newSearch => {
 
                 <!-- Vehículo -->
                 <td class="py-3" style="overflow: hidden;">
-                  <div v-if="item.vehicle" class="d-flex align-center gap-2 overflow-hidden w-100">
-                    <VAvatar size="34" color="secondary" variant="tonal" rounded="lg" class="elevation-0 flex-shrink-0">
-                      <VIcon icon="ri-car-line" size="18" color="secondary" />
-                    </VAvatar>
+                  <div v-if="item.vehicle" class="d-flex align-center gap-2.5 overflow-hidden w-100">
+                    <div class="position-relative d-inline-flex align-center justify-center flex-shrink-0">
+                      <VAvatar size="34" color="secondary" variant="tonal" rounded="circle" class="elevation-0">
+                        <VIcon icon="ri-roadster-line" size="18" color="secondary" />
+                      </VAvatar>
+                      <VTooltip v-if="item.vehicle.status !== undefined && item.vehicle.status !== null" location="top">
+                        <template #activator="{ props: tipProps }">
+                          <span v-if="parseInt(item.vehicle.status) === 1" v-bind="tipProps" class="position-absolute"
+                            style="bottom: 0; right: 0; width: 10px; height: 10px; border-radius: 50%; background-color: #22c55e; border: 2px solid rgb(var(--v-theme-surface));" />
+                          <span v-else v-bind="tipProps"
+                            class="position-absolute d-inline-flex align-center justify-center"
+                            style="bottom: -1px; right: -1px; width: 14px; height: 14px; border-radius: 50%; background-color: #ef4444; color: #fff; border: 2px solid rgb(var(--v-theme-surface));">
+                            <VIcon icon="ri-close-line" size="9" />
+                          </span>
+                        </template>
+                        <span>Vehículo {{ parseInt(item.vehicle.status) === 1 ? 'Activo' : 'Inactivo' }}</span>
+                      </VTooltip>
+                    </div>
                     <div class="min-w-0 flex-grow-1 overflow-hidden" style="width: 0;">
                       <span class="font-mono"
                         :class="item.vehicle.license_plate ? 'vehicle-plate-large text-high-emphasis' : 'text-body-2 font-weight-medium text-disabled'"
@@ -1019,10 +1048,10 @@ watch(() => route.query.search, newSearch => {
                       </span>
                     </div>
                   </div>
-                  <div v-else class="d-flex align-center gap-2 text-disabled text-caption overflow-hidden w-100">
-                    <VAvatar size="34" color="secondary" variant="tonal" rounded="lg"
+                  <div v-else class="d-flex align-center gap-2.5 text-disabled text-caption overflow-hidden w-100">
+                    <VAvatar size="34" color="secondary" variant="tonal" rounded="circle"
                       class="elevation-0 flex-shrink-0 opacity-40">
-                      <VIcon icon="ri-car-line" size="18" />
+                      <VIcon icon="ri-roadster-line" size="18" />
                     </VAvatar>
                     <span class="text-truncate">Sin vehículo</span>
                   </div>

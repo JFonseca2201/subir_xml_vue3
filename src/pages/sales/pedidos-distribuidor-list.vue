@@ -720,7 +720,7 @@ onActivated(() => {
 
             <!-- Distribuidor Móvil -->
             <div class="d-flex align-start gap-3 mb-2">
-              <VAvatar size="38" color="primary" variant="tonal" rounded="lg" class="elevation-0 flex-shrink-0 mt-0.5">
+              <VAvatar size="38" color="primary" variant="tonal" rounded="circle" class="elevation-0 flex-shrink-0 mt-0.5">
                 <VIcon icon="ri-store-2-line" size="20" />
               </VAvatar>
               <div class="min-w-0 flex-grow-1">
@@ -851,10 +851,26 @@ onActivated(() => {
                 <!-- Distribuidor -->
                 <td class="py-3">
                   <div class="d-flex align-center gap-3">
-                    <VAvatar size="36" color="primary" variant="tonal" rounded="lg"
-                      class="font-weight-bold elevation-0">
-                      <VIcon icon="ri-store-2-line" size="18" />
-                    </VAvatar>
+                    <div class="position-relative d-inline-flex align-center justify-center flex-shrink-0">
+                      <VAvatar size="36" color="primary" variant="tonal" rounded="circle"
+                        class="font-weight-bold elevation-0">
+                        <VIcon icon="ri-store-2-line" size="18" />
+                      </VAvatar>
+                      <VTooltip v-if="item.distribuidor && (item.distribuidor.state !== undefined || item.distribuidor.status !== undefined)"
+                        location="top">
+                        <template #activator="{ props: tipProps }">
+                          <span v-if="parseInt(item.distribuidor.state ?? item.distribuidor.status) === 1"
+                            v-bind="tipProps" class="position-absolute"
+                            style="bottom: 0; right: 0; width: 10px; height: 10px; border-radius: 50%; background-color: #22c55e; border: 2px solid rgb(var(--v-theme-surface));" />
+                          <span v-else v-bind="tipProps"
+                            class="position-absolute d-inline-flex align-center justify-center"
+                            style="bottom: -1px; right: -1px; width: 14px; height: 14px; border-radius: 50%; background-color: #ef4444; color: #fff; border: 2px solid rgb(var(--v-theme-surface));">
+                            <VIcon icon="ri-close-line" size="9" />
+                          </span>
+                        </template>
+                        <span>Distribuidor {{ parseInt(item.distribuidor.state ?? item.distribuidor.status) === 1 ? 'Activo' : 'Inactivo' }}</span>
+                      </VTooltip>
+                    </div>
                     <div class="min-w-0">
                       <div class="font-weight-bold text-high-emphasis text-body-2 text-truncate"
                         :title="item.distribuidor?.name || 'Distribuidor no especificado'">

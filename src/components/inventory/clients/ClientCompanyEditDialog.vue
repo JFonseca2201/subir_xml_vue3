@@ -142,10 +142,12 @@ const rules = {
     v => validateEcuadorianRUC(v) || 'RUC ecuatoriano inválido',
   ],
   email: [
-    v => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || 'Email inválido',
+    v => !!(v && String(v).trim()) || 'El correo electrónico es obligatorio',
+    v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || '').trim()) || 'Correo electrónico inválido',
   ],
   phone: [
-    v => !v || /^\d{10}$/.test(String(v).replace(/\D/g, '')) || 'El teléfono debe tener 10 dígitos',
+    v => !!(v && String(v).trim()) || 'El teléfono es obligatorio',
+    v => /^\d{9,10}$/.test(String(v || '').replace(/\D/g, '')) || 'Debe tener 9 dígitos (convencional) o 10 dígitos (celular)',
   ],
   state: [
     v => !!v || 'El estado es requerido',
@@ -582,8 +584,8 @@ onMounted(() => {
             >
               <VTextField
                 v-model="clientForm.phone"
-                label="Teléfono Corporativo"
-                placeholder="0991234567"
+                label="Teléfono Corporativo *"
+                placeholder="Ej: 022123456 / 0991234567"
                 prepend-inner-icon="ri-phone-line"
                 :rules="rules.phone"
                 density="compact"
@@ -601,7 +603,7 @@ onMounted(() => {
             >
               <VTextField
                 v-model="clientForm.email"
-                label="Correo Electrónico"
+                label="Correo Electrónico *"
                 placeholder="empresa@correo.com"
                 prepend-inner-icon="ri-mail-line"
                 :rules="rules.email"

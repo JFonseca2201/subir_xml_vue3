@@ -726,7 +726,7 @@ onActivated(() => {
 
           <!-- Fila Central: Avatar, Descripción y Flujo de Cuentas -->
           <div class="d-flex align-start gap-3 mb-2.5">
-            <VAvatar size="40" color="info" variant="tonal" rounded="lg" class="flex-shrink-0 mt-0.5">
+            <VAvatar size="40" color="info" variant="tonal" rounded="circle" class="flex-shrink-0 mt-0.5">
               <VIcon icon="ri-arrow-left-right-line" size="20" />
             </VAvatar>
             <div class="min-w-0 flex-grow-1">
@@ -907,7 +907,7 @@ onActivated(() => {
               <!-- 3. Cuenta Origen -->
               <td class="py-3" style="white-space: nowrap;">
                 <div class="d-flex align-center gap-2">
-                  <VAvatar size="26" color="secondary" variant="tonal" rounded="lg" class="flex-shrink-0">
+                  <VAvatar size="28" color="secondary" variant="tonal" rounded="circle" class="flex-shrink-0">
                     <VIcon size="14"
                       :icon="getAccountName(transfer.source_account).toLowerCase().includes('efectivo') || getAccountName(transfer.source_account).toLowerCase().includes('caja') ? 'ri-money-dollar-circle-line' : 'ri-bank-line'" />
                   </VAvatar>
@@ -925,7 +925,7 @@ onActivated(() => {
               <!-- 5. Cuenta Destino -->
               <td class="py-3" style="white-space: nowrap;">
                 <div class="d-flex align-center gap-2">
-                  <VAvatar size="26" color="primary" variant="tonal" rounded="lg" class="flex-shrink-0">
+                  <VAvatar size="28" color="primary" variant="tonal" rounded="circle" class="flex-shrink-0">
                     <VIcon size="14"
                       :icon="getAccountName(transfer.destination_account).toLowerCase().includes('efectivo') || getAccountName(transfer.destination_account).toLowerCase().includes('caja') ? 'ri-money-dollar-circle-line' : 'ri-bank-line'" />
                   </VAvatar>

@@ -21,6 +21,7 @@ const emit = defineEmits([
 const warning = ref(null)
 const error_exist = ref(null)
 const loader = useLoaderStore()
+const isDeleting = ref(false)
 
 // Notificaciones
 const notificationShow = ref(false)
@@ -34,10 +35,9 @@ const showNotification = (message, type = 'success') => {
 }
 
 const confirmDelete = async () => {
-  console.log(props.warehouseSelected)
+  if (!props.warehouseSelected || isDeleting.value) return
 
-  if (!props.warehouseSelected) return
-
+  isDeleting.value = true
   loader.start()
   warning.value = null
   error_exist.value = null
@@ -60,12 +60,12 @@ const confirmDelete = async () => {
 
     // Cerrar diálogo
     emit('update:isDialogVisible', false)
-
-    loader.stop()
   } catch (error) {
     console.error('Error al eliminar almacén:', error)
     error_exist.value = error
     showNotification('Error al eliminar almacén', 'error')
+  } finally {
+    isDeleting.value = false
     loader.stop()
   }
 }
@@ -149,7 +149,7 @@ const cancelDelete = () => {
           prepend-icon="ri-close-line"
           class="rounded-lg px-6 font-weight-medium"
           height="40"
-          :disabled="loader.loading"
+          :disabled="isDeleting"
           @click="cancelDelete"
         >
           Cancelar
@@ -161,8 +161,8 @@ const cancelDelete = () => {
           prepend-icon="ri-delete-bin-line"
           class="rounded-lg px-6 font-weight-bold"
           height="40"
-          :loading="loader.loading"
-          :disabled="loader.loading"
+          :loading="isDeleting"
+          :disabled="isDeleting"
           @click="confirmDelete"
         >
           Eliminar Almacén

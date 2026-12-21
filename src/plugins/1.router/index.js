@@ -1,6 +1,7 @@
 import { setupLayouts } from "virtual:generated-layouts"
 import { createRouter, createWebHistory } from "vue-router/auto"
 import { setupGuards } from "./guards"
+import { useLoaderStore } from "@/stores/loader"
 
 function recursiveLayouts(route) {
   if (route.children) {
@@ -79,6 +80,14 @@ const router = createRouter({
 })
 
 setupGuards(router)
+
+router.afterEach(() => {
+  try {
+    useLoaderStore().forceStop()
+  } catch {
+    // Pinia aún no inicializado en el primer tick
+  }
+})
 
 export { router }
 export default function (app) {

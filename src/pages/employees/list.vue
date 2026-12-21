@@ -383,7 +383,7 @@ onActivated(() => {
 
             <!-- Empleado y Cargo -->
             <div class="d-flex align-start gap-3 mb-2">
-              <VAvatar size="40" color="primary" variant="tonal" rounded="lg"
+              <VAvatar size="40" color="primary" variant="tonal" rounded="circle"
                 class="font-weight-bold elevation-0 flex-shrink-0 mt-0.5">
                 <span>{{ getEmployeeInitials(item.first_name, item.last_name) }}</span>
               </VAvatar>
@@ -420,22 +420,19 @@ onActivated(() => {
         <VTable hover class="employees-modern-table overflow-x-auto">
           <thead>
             <tr class="bg-grey-lighten-5">
-              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 160px;">
-                Identificación
-              </th>
-              <th class="text-left font-weight-bold text-uppercase py-3" style="min-width: 250px;">
+              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 34%;">
                 Empleado
               </th>
-              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 240px;">
+              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 15%;">
+                Identificación
+              </th>
+              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 23%;">
                 Email
               </th>
-              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 180px;">
+              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 16%;">
                 Cargo / Puesto
               </th>
-              <th class="text-center font-weight-bold text-uppercase py-3" style="width: 120px;">
-                Estado
-              </th>
-              <th class="text-center font-weight-bold text-uppercase py-3" style="width: 130px;">
+              <th class="text-center font-weight-bold text-uppercase py-3" style="width: 12%;">
                 Acciones
               </th>
             </tr>
@@ -443,27 +440,24 @@ onActivated(() => {
           <tbody>
             <template v-if="loading">
               <tr v-for="n in 5" :key="'skel-emp-row-' + n" class="skeleton-row align-middle">
-                <td class="py-4" style="width: 160px;">
-                  <div class="shimmer-line" style="width: 100px; height: 16px;" />
-                </td>
                 <td class="py-4">
                   <div class="d-flex align-center gap-3">
-                    <div class="shimmer-circle" style="width: 38px; height: 38px; border-radius: 8px;" />
+                    <div class="shimmer-circle flex-shrink-0" style="width: 38px; height: 38px; border-radius: 50%;" />
                     <div class="flex-grow-1">
-                      <div class="shimmer-line mb-1.5" style="width: 150px; height: 16px;" />
+                      <div class="shimmer-line" style="width: 70%; height: 15px;" />
                     </div>
                   </div>
                 </td>
-                <td class="py-4" style="width: 240px;">
-                  <div class="shimmer-line" style="width: 160px; height: 14px;" />
+                <td class="py-4">
+                  <div class="shimmer-line" style="width: 100px; height: 15px;" />
                 </td>
-                <td class="py-4" style="width: 180px;">
-                  <div class="shimmer-line" style="width: 110px; height: 14px;" />
+                <td class="py-4">
+                  <div class="shimmer-line" style="width: 75%; height: 14px;" />
                 </td>
-                <td class="py-4 text-center" style="width: 120px;">
-                  <div class="shimmer-chip mx-auto" style="width: 70px; height: 24px;" />
+                <td class="py-4">
+                  <div class="shimmer-line" style="width: 70%; height: 14px;" />
                 </td>
-                <td class="py-4 text-center" style="width: 130px;">
+                <td class="py-4 text-center">
                   <div class="d-flex justify-center align-center gap-1">
                     <div class="shimmer-button rounded" style="width: 32px; height: 32px;" />
                     <div class="shimmer-button rounded" style="width: 32px; height: 32px;" />
@@ -473,49 +467,56 @@ onActivated(() => {
             </template>
             <template v-else>
               <tr v-for="item in employees" :key="item.id" class="employee-table-row">
-                <!-- Identificación -->
+                <!-- Empleado con avatar circular e indicador de estado -->
                 <td class="py-3">
-                  <span class="font-weight-bold text-high-emphasis font-mono">
-                    {{ item.identification || 'Sin cédula' }}
-                  </span>
-                </td>
-
-                <!-- Empleado -->
-                <td class="py-3">
-                  <div class="d-flex align-center gap-3">
-                    <VAvatar size="38" color="primary" variant="tonal" rounded="lg"
-                      class="font-weight-bold elevation-0">
-                      <span>{{ getEmployeeInitials(item.first_name, item.last_name) }}</span>
-                    </VAvatar>
-                    <div>
-                      <div class="font-weight-bold text-high-emphasis text-uppercase text-body-1">
+                  <div class="d-flex align-center gap-3 min-w-0">
+                    <div class="position-relative d-inline-flex align-center justify-center flex-shrink-0">
+                      <VAvatar size="38" color="primary" variant="tonal" rounded="circle"
+                        class="font-weight-bold elevation-0 cursor-pointer" @click="openViewDialog(item)">
+                        <span class="text-caption font-weight-bold">{{ getEmployeeInitials(item.first_name, item.last_name) }}</span>
+                      </VAvatar>
+                      <VTooltip location="top">
+                        <template #activator="{ props: statusTipProps }">
+                          <span v-if="isEmployeeActive(item)" v-bind="statusTipProps" class="position-absolute"
+                            style="bottom: 0; right: 0; width: 11px; height: 11px; border-radius: 50%; background-color: #22c55e; border: 2px solid rgb(var(--v-theme-surface)); box-shadow: 0 1px 2px rgba(0,0,0,0.18);" />
+                          <span v-else v-bind="statusTipProps"
+                            class="position-absolute d-inline-flex align-center justify-center"
+                            style="bottom: -1px; right: -1px; width: 15px; height: 15px; border-radius: 50%; background-color: #ef4444; color: #fff; border: 2px solid rgb(var(--v-theme-surface)); box-shadow: 0 1px 2px rgba(0,0,0,0.2);">
+                            <VIcon icon="ri-close-line" size="10" />
+                          </span>
+                        </template>
+                        <span>{{ isEmployeeActive(item) ? 'Activo' : 'Inactivo' }}</span>
+                      </VTooltip>
+                    </div>
+                    <div class="min-w-0 flex-grow-1">
+                      <div class="font-weight-bold text-high-emphasis text-uppercase text-body-2 text-truncate cursor-pointer hover-underline"
+                        :title="`${item.first_name} ${item.last_name}`" @click="openViewDialog(item)">
                         {{ item.first_name }} {{ item.last_name }}
                       </div>
                     </div>
                   </div>
                 </td>
 
+                <!-- Identificación -->
+                <td class="py-3" style="white-space: nowrap;">
+                  <span class="font-weight-bold text-high-emphasis font-mono text-body-2">
+                    {{ item.identification || 'Sin cédula' }}
+                  </span>
+                </td>
+
                 <!-- Email -->
                 <td class="py-3">
-                  <span class="text-body-2 text-medium-emphasis text-truncate" style="max-width: 230px;"
-                    :title="item.email">
+                  <span class="text-body-2 text-medium-emphasis text-truncate d-block" :title="item.email">
                     {{ item.email || '-' }}
                   </span>
                 </td>
 
                 <!-- Cargo (Texto limpio, sin vchip) -->
                 <td class="py-3">
-                  <span class="text-body-2 font-weight-medium text-high-emphasis text-uppercase">
+                  <span class="text-body-2 font-weight-medium text-high-emphasis text-uppercase text-truncate d-block"
+                    :title="item.position || 'No especificado'">
                     {{ item.position || 'No especificado' }}
                   </span>
-                </td>
-
-                <!-- Estado (Pill limpia aceituna / pastel con punto) -->
-                <td class="text-center py-3" style="white-space: nowrap;">
-                  <div class="status-pill-clean" :class="isEmployeeActive(item) ? 'status-paid' : 'status-pending'">
-                    <span class="status-dot" />
-                    <span>{{ isEmployeeActive(item) ? 'Activo' : 'Inactivo' }}</span>
-                  </div>
                 </td>
 
                 <!-- Acciones -->

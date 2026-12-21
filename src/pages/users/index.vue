@@ -360,24 +360,29 @@ onMounted(() => {
         <VTable>
           <tbody>
             <tr v-for="n in 5" :key="n" class="skeleton-row align-middle">
-              <td class="py-4" style="width: 70px;">
-                <div class="shimmer-line w-40" />
+              <td class="py-3" style="width: 30%;">
+                <div class="d-flex align-center gap-3">
+                  <div class="shimmer-circle flex-shrink-0" style="width: 38px; height: 38px; border-radius: 50%;" />
+                  <div class="flex-grow-1">
+                    <div class="shimmer-line w-75 mb-1.5" />
+                    <div class="shimmer-line w-40" />
+                  </div>
+                </div>
               </td>
-              <td class="py-4">
-                <div class="shimmer-line w-75 mb-2" />
-                <div class="shimmer-line w-40" />
+              <td class="py-3" style="width: 26%;">
+                <div class="shimmer-line w-75" />
               </td>
-              <td class="py-4">
-                <div class="shimmer-line w-60" />
-              </td>
-              <td class="py-4" style="width: 140px;">
+              <td class="py-3" style="width: 19%;">
                 <div class="shimmer-chip" />
               </td>
-              <td class="py-4" style="width: 130px;">
-                <div class="shimmer-line w-50" />
+              <td class="py-3" style="width: 12%;">
+                <div class="shimmer-line w-60" />
               </td>
-              <td class="py-4 text-center" style="width: 130px;">
-                <div class="shimmer-button rounded mx-auto" />
+              <td class="py-3 text-center" style="width: 13%;">
+                <div class="d-flex justify-center gap-1">
+                  <div class="shimmer-button rounded" />
+                  <div class="shimmer-button rounded" />
+                </div>
               </td>
             </tr>
           </tbody>
@@ -438,10 +443,9 @@ onMounted(() => {
 
           <!-- Usuario Nombre y Avatar -->
           <div class="d-flex align-start gap-3 mb-2">
-            <VAvatar size="40" rounded="lg" color="primary" variant="tonal"
+            <VAvatar size="40" rounded="circle" color="primary" variant="tonal"
               class="font-weight-bold elevation-0 flex-shrink-0 mt-0.5">
-              <VImg v-if="user.avatar" :src="user.avatar" />
-              <span v-else>{{ getUserInitials(user.name, user.surname) }}</span>
+              <span>{{ getUserInitials(user.name, user.surname) }}</span>
             </VAvatar>
             <div class="min-w-0 flex-grow-1">
               <div class="font-weight-bold text-high-emphasis text-uppercase text-body-1">
@@ -472,44 +476,49 @@ onMounted(() => {
         <VTable hover class="users-modern-table overflow-x-auto">
           <thead>
             <tr class="bg-grey-lighten-5">
-              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 70px;">
-                ID
-              </th>
-              <th class="text-left font-weight-bold text-uppercase py-3" style="min-width: 250px;">
+              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 30%;">
                 Usuario
               </th>
-              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 240px;">
+              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 26%;">
                 Email
               </th>
-              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 180px;">
+              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 19%;">
                 Rol de Acceso
               </th>
-              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 130px;">
+              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 12%;">
                 Fecha Reg.
               </th>
-              <th class="text-center font-weight-bold text-uppercase py-3" style="width: 120px;">
-                Estado
-              </th>
-              <th class="text-center font-weight-bold text-uppercase py-3" style="width: 130px;">
+              <th class="text-center font-weight-bold text-uppercase py-3" style="width: 13%;">
                 Acciones
               </th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="user in list_users" :key="user.id" class="user-table-row">
-              <td class="font-weight-bold text-disabled">
-                #{{ user.id }}
-              </td>
-
-              <!-- Usuario con Foto / Avatar -->
+              <!-- Usuario con Avatar circular e indicador de estado -->
               <td class="py-3">
-                <div class="d-flex align-center gap-3">
-                  <VAvatar size="40" rounded="lg" color="primary" variant="tonal" class="font-weight-bold elevation-0">
-                    <VImg v-if="user.avatar" :src="user.avatar" />
-                    <span v-else>{{ getUserInitials(user.name, user.surname) }}</span>
-                  </VAvatar>
-                  <div>
-                    <div class="font-weight-bold text-high-emphasis text-uppercase text-body-1">
+                <div class="d-flex align-center gap-3 min-w-0">
+                  <div class="position-relative d-inline-flex align-center justify-center flex-shrink-0">
+                    <VAvatar size="38" rounded="circle" color="primary" variant="tonal"
+                      class="font-weight-bold elevation-0 cursor-pointer" @click="viewItem(user)">
+                      <span class="text-caption font-weight-bold">{{ getUserInitials(user.name, user.surname) }}</span>
+                    </VAvatar>
+                    <VTooltip location="top">
+                      <template #activator="{ props: statusTipProps }">
+                        <span v-if="isUserActive(user)" v-bind="statusTipProps" class="position-absolute"
+                          style="bottom: 0; right: 0; width: 11px; height: 11px; border-radius: 50%; background-color: #22c55e; border: 2px solid rgb(var(--v-theme-surface)); box-shadow: 0 1px 2px rgba(0,0,0,0.18);" />
+                        <span v-else v-bind="statusTipProps"
+                          class="position-absolute d-inline-flex align-center justify-center"
+                          style="bottom: -1px; right: -1px; width: 15px; height: 15px; border-radius: 50%; background-color: #ef4444; color: #fff; border: 2px solid rgb(var(--v-theme-surface)); box-shadow: 0 1px 2px rgba(0,0,0,0.2);">
+                          <VIcon icon="ri-close-line" size="10" />
+                        </span>
+                      </template>
+                      <span>{{ isUserActive(user) ? 'Activo' : 'Inactivo' }}</span>
+                    </VTooltip>
+                  </div>
+                  <div class="min-w-0 flex-grow-1">
+                    <div class="font-weight-bold text-high-emphasis text-uppercase text-body-2 text-truncate cursor-pointer hover-underline"
+                      :title="`${user.name} ${user.surname || ''}`" @click="viewItem(user)">
                       {{ user.name }} {{ user.surname || '' }}
                     </div>
                   </div>
@@ -518,8 +527,7 @@ onMounted(() => {
 
               <!-- Email -->
               <td class="py-3">
-                <span class="text-body-2 text-medium-emphasis text-truncate" style="max-width: 230px;"
-                  :title="user.email">
+                <span class="text-body-2 text-medium-emphasis text-truncate d-block" :title="user.email">
                   {{ user.email }}
                 </span>
               </td>
@@ -534,18 +542,10 @@ onMounted(() => {
               </td>
 
               <!-- Fecha -->
-              <td class="py-3">
+              <td class="py-3" style="white-space: nowrap;">
                 <span class="text-caption text-medium-emphasis">
                   {{ formatDate(user.created_at) }}
                 </span>
-              </td>
-
-              <!-- Estado (Pill limpia aceituna / pastel con punto) -->
-              <td class="text-center py-3" style="white-space: nowrap;">
-                <div class="status-pill-clean" :class="isUserActive(user) ? 'status-paid' : 'status-pending'">
-                  <span class="status-dot" />
-                  <span>{{ isUserActive(user) ? 'Activo' : 'Inactivo' }}</span>
-                </div>
               </td>
 
               <!-- Acciones -->

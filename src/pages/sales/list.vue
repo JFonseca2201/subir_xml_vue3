@@ -332,8 +332,71 @@ const mailSaleSelected = ref(null)
 const isMailSending = ref(false)
 
 const openMailDialog = sale => {
+  if (!sale || isSaleCanceled(sale) || sale.status === 'draft') return
   mailSaleSelected.value = sale
   isMailDialogVisible.value = true
+}
+
+const handleMailSent = payload => {
+  if (!payload?.saleId) return
+  const target = sales.value.find(s => Number(s.id) === Number(payload.saleId))
+  if (target) {
+    if (payload.email_sent_at) target.email_sent_at = payload.email_sent_at
+    if (payload.email_sent_to) target.email_sent_to = payload.email_sent_to
+    if (payload.email_send_status) target.email_send_status = payload.email_send_status
+    target.email_send_error = payload.email_send_error || null
+  }
+}
+
+const formatEmailReceiptDate = dateVal => {
+  if (!dateVal) return ''
+  try {
+    const d = new Date(dateVal)
+    if (Number.isNaN(d.getTime())) return String(dateVal)
+
+    return new Intl.DateTimeFormat('es-EC', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(d)
+  } catch (_) {
+    return String(dateVal)
+  }
+}
+
+const getEmailReceiptInfo = item => {
+  if (!item || isSaleCanceled(item) || item.status === 'draft') return null
+  if (item.email_send_status === 'sent' || item.email_sent_at) {
+    const to = item.email_sent_to || item.client?.email || ''
+    const when = formatEmailReceiptDate(item.email_sent_at)
+
+    return {
+      status: 'sent',
+      icon: 'ri-mail-check-line',
+      text: 'Enviado',
+      color: 'success',
+      title: `Correo enviado${to ? ` a ${to}` : ''}${when ? ` el ${when}` : ''} (Clic para reenviar)`,
+    }
+  }
+  if (item.email_send_status === 'failed') {
+    return {
+      status: 'failed',
+      icon: 'ri-mail-close-line',
+      text: 'Error envío',
+      color: 'error',
+      title: `Error al enviar correo: ${item.email_send_error || 'Fallo SMTP'} (Clic para reintentar)`,
+    }
+  }
+
+  return {
+    status: 'pending',
+    icon: 'ri-mail-send-line',
+    text: 'Sin enviar',
+    color: 'secondary',
+    title: 'Comprobante aún no enviado por correo (Clic para enviar)',
+  }
 }
 
 const confirmSendMail = async () => {
@@ -1370,6 +1433,16 @@ onActivated(() => {
               <div class="d-flex align-center gap-1 flex-shrink-0 listing-item-actions">
                 <VBtn v-if="!isSaleCanceled(item)" size="x-small" color="info" variant="tonal" icon="ri-eye-line"
                   title="Ver Detalle" @click="viewSale(item)" />
+                <div v-if="!isSaleCanceled(item) && item.status !== 'draft'" class="position-relative d-inline-flex">
+                  <VBtn size="x-small"
+                    :color="getEmailReceiptInfo(item)?.status === 'sent' ? 'success' : (getEmailReceiptInfo(item)?.status === 'failed' ? 'error' : 'primary')"
+                    variant="tonal"
+                    :icon="getEmailReceiptInfo(item)?.status === 'sent' ? 'ri-mail-check-line' : 'ri-mail-send-line'"
+                    :title="getEmailReceiptInfo(item)?.title || 'Enviar por correo'"
+                    @click="openMailDialog(item)" />
+                  <span v-if="getEmailReceiptInfo(item)?.status === 'sent'" class="mail-action-dot mail-dot-sent" />
+                  <span v-else-if="getEmailReceiptInfo(item)?.status === 'failed'" class="mail-action-dot mail-dot-failed" />
+                </div>
                 <VBtn v-if="!isSaleCanceled(item)" size="x-small" color="secondary" variant="tonal"
                   icon="ri-more-2-line" title="Más Opciones">
                   <VIcon icon="ri-more-2-line" size="16" />
@@ -1425,7 +1498,7 @@ onActivated(() => {
             <!-- Cliente y O.T. vinculada -->
             <div class="d-flex align-center justify-space-between gap-2 mb-2">
               <div class="d-flex align-center gap-2.5 min-w-0 flex-grow-1">
-                <VAvatar size="32" color="primary" variant="tonal" rounded="lg"
+                <VAvatar size="32" color="primary" variant="tonal" rounded="circle"
                   class="font-weight-bold elevation-0 flex-shrink-0">
                   <span style="font-size: 0.75rem;">{{ getClientInitials(item.client) }}</span>
                 </VAvatar>
@@ -1568,22 +1641,22 @@ onActivated(() => {
               <th class="text-center font-weight-bold text-uppercase py-3" style="width: 8%; white-space: nowrap;">
                 O. T.
               </th>
-              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 23%;">
+              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 21%;">
                 Cliente
               </th>
               <th class="text-left font-weight-bold text-uppercase py-3" style="width: 19%;">
                 Vehículo
               </th>
-              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 12%; white-space: nowrap;">
+              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 11%; white-space: nowrap;">
                 Fecha
               </th>
               <th class="text-right font-weight-bold text-uppercase py-3" style="width: 10%; white-space: nowrap;">
                 Total
               </th>
-              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 11%; white-space: nowrap;">
+              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 12%; white-space: nowrap;">
                 Estado
               </th>
-              <th class="text-center font-weight-bold text-uppercase py-3" style="width: 7%; white-space: nowrap;">
+              <th class="text-center font-weight-bold text-uppercase py-3" style="width: 9%; white-space: nowrap;">
                 Acciones
               </th>
             </tr>
@@ -1683,11 +1756,26 @@ onActivated(() => {
 
                 <!-- Cliente -->
                 <td class="py-3" style="overflow: hidden;">
-                  <div class="d-flex align-center gap-2 overflow-hidden w-100">
-                    <VAvatar size="34" color="primary" variant="tonal" rounded="lg"
-                      class="font-weight-bold elevation-0 flex-shrink-0">
-                      <span style="font-size: 0.8rem;">{{ getClientInitials(item.client) }}</span>
-                    </VAvatar>
+                  <div class="d-flex align-center gap-2.5 overflow-hidden w-100">
+                    <div class="position-relative d-inline-flex align-center justify-center flex-shrink-0">
+                      <VAvatar size="34" color="primary" variant="tonal" rounded="circle"
+                        class="font-weight-bold elevation-0">
+                        <span style="font-size: 0.78rem;">{{ getClientInitials(item.client) }}</span>
+                      </VAvatar>
+                      <VTooltip v-if="item.client && item.client.state !== undefined && item.client.state !== null"
+                        location="top">
+                        <template #activator="{ props: tipProps }">
+                          <span v-if="parseInt(item.client.state) === 1" v-bind="tipProps" class="position-absolute"
+                            style="bottom: 0; right: 0; width: 10px; height: 10px; border-radius: 50%; background-color: #22c55e; border: 2px solid rgb(var(--v-theme-surface));" />
+                          <span v-else v-bind="tipProps"
+                            class="position-absolute d-inline-flex align-center justify-center"
+                            style="bottom: -1px; right: -1px; width: 14px; height: 14px; border-radius: 50%; background-color: #ef4444; color: #fff; border: 2px solid rgb(var(--v-theme-surface));">
+                            <VIcon icon="ri-close-line" size="9" />
+                          </span>
+                        </template>
+                        <span>Cliente {{ parseInt(item.client.state) === 1 ? 'Activo' : 'Inactivo' }}</span>
+                      </VTooltip>
+                    </div>
                     <div class="min-w-0 flex-grow-1 overflow-hidden" style="width: 0;">
                       <span class="font-weight-bold text-high-emphasis text-body-2"
                         style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block;"
@@ -1700,31 +1788,49 @@ onActivated(() => {
                         :title="getClientPhone(item.client)">
                         {{ item.client.n_document }} - {{ getClientPhone(item.client) }}
                       </span>
-                      <!-- <span v-if="item.client?.n_document" class="text-caption text-medium-emphasis font-mono"
-                        style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block;"
-                        :title="item.client.n_document">
-                        {{ item.client.n_document }}
-                      </span> -->
                     </div>
                   </div>
                 </td>
 
-                <!-- Vehículo (Placa vehicular con formato de status-pill-clean y modelo) -->
+                <!-- Vehículo con avatar circular e indicador de estado -->
                 <td class="py-3" style="overflow: hidden;">
-                  <div v-if="item.vehicle" class="d-flex flex-column align-start gap-1 overflow-hidden w-100">
-                    <div class="status-pill-clean font-mono"
-                      :class="(item.vehicle.plate || item.vehicle.license_plate) ? 'status-transfer' : 'status-canceled'"
-                      :title="(item.vehicle.plate || item.vehicle.license_plate || '').toUpperCase() || 'Sin placa'">
-                      <span class="status-dot" />
-                      <span>{{ (item.vehicle.plate || item.vehicle.license_plate || 'SIN PLACA').toUpperCase() }}</span>
+                  <div v-if="item.vehicle" class="d-flex align-center gap-2.5 overflow-hidden w-100">
+                    <div class="position-relative d-inline-flex align-center justify-center flex-shrink-0">
+                      <VAvatar size="34" color="secondary" variant="tonal" rounded="circle" class="elevation-0">
+                        <VIcon icon="ri-roadster-line" size="18" color="secondary" />
+                      </VAvatar>
+                      <VTooltip v-if="item.vehicle.status !== undefined && item.vehicle.status !== null" location="top">
+                        <template #activator="{ props: tipProps }">
+                          <span v-if="parseInt(item.vehicle.status) === 1" v-bind="tipProps" class="position-absolute"
+                            style="bottom: 0; right: 0; width: 10px; height: 10px; border-radius: 50%; background-color: #22c55e; border: 2px solid rgb(var(--v-theme-surface));" />
+                          <span v-else v-bind="tipProps"
+                            class="position-absolute d-inline-flex align-center justify-center"
+                            style="bottom: -1px; right: -1px; width: 14px; height: 14px; border-radius: 50%; background-color: #ef4444; color: #fff; border: 2px solid rgb(var(--v-theme-surface));">
+                            <VIcon icon="ri-close-line" size="9" />
+                          </span>
+                        </template>
+                        <span>Vehículo {{ parseInt(item.vehicle.status) === 1 ? 'Activo' : 'Inactivo' }}</span>
+                      </VTooltip>
                     </div>
-                    <span class="text-uppercase text-medium-emphasis vehicle-model-small"
-                      :title="formatVehicleInfo(item.vehicle)">
-                      {{ formatVehicleInfo(item.vehicle) }}
-                    </span>
+                    <div class="min-w-0 flex-grow-1 overflow-hidden" style="width: 0;">
+                      <span class="font-mono font-weight-bold text-body-2 text-uppercase d-block text-truncate"
+                        :class="(item.vehicle.plate || item.vehicle.license_plate) ? 'text-high-emphasis' : 'text-disabled'"
+                        style="letter-spacing: 0.04em;"
+                        :title="(item.vehicle.plate || item.vehicle.license_plate || '').toUpperCase() || 'Sin placa'">
+                        {{ (item.vehicle.plate || item.vehicle.license_plate || 'SIN PLACA').toUpperCase() }}
+                      </span>
+                      <span class="text-uppercase text-medium-emphasis vehicle-model-small d-block text-truncate"
+                        :title="formatVehicleInfo(item.vehicle)">
+                        {{ formatVehicleInfo(item.vehicle) }}
+                      </span>
+                    </div>
                   </div>
-                  <div v-else class="text-disabled text-caption">
-                    Sin vehículo
+                  <div v-else class="d-flex align-center gap-2.5 text-disabled text-caption overflow-hidden w-100">
+                    <VAvatar size="34" color="secondary" variant="tonal" rounded="circle"
+                      class="elevation-0 flex-shrink-0 opacity-40">
+                      <VIcon icon="ri-roadster-line" size="18" />
+                    </VAvatar>
+                    <span class="text-truncate">Sin vehículo</span>
                   </div>
                 </td>
 
@@ -1820,6 +1926,22 @@ onActivated(() => {
                     <VBtn size="small" color="info" variant="tonal" icon="ri-eye-line" title="Ver Detalle"
                       @click="viewSale(item)" />
 
+                    <!-- Envío y Acuse de Correo unificado (sobrio) -->
+                    <VTooltip v-if="item.status !== 'draft'" location="top">
+                      <template #activator="{ props: mailTipProps }">
+                        <div v-bind="mailTipProps" class="position-relative d-inline-flex">
+                          <VBtn size="small"
+                            :color="getEmailReceiptInfo(item)?.status === 'sent' ? 'success' : (getEmailReceiptInfo(item)?.status === 'failed' ? 'error' : 'primary')"
+                            variant="tonal"
+                            :icon="getEmailReceiptInfo(item)?.status === 'sent' ? 'ri-mail-check-line' : 'ri-mail-send-line'"
+                            @click="openMailDialog(item)" />
+                          <span v-if="getEmailReceiptInfo(item)?.status === 'sent'" class="mail-action-dot mail-dot-sent" />
+                          <span v-else-if="getEmailReceiptInfo(item)?.status === 'failed'" class="mail-action-dot mail-dot-failed" />
+                        </div>
+                      </template>
+                      <span>{{ getEmailReceiptInfo(item)?.title || 'Enviar por correo' }}</span>
+                    </VTooltip>
+
                     <!-- Menú Más Opciones -->
                     <VBtn size="small" color="secondary" variant="tonal" icon="ri-more-2-line" title="Más Opciones">
                       <VIcon icon="ri-more-2-line" size="18" />
@@ -1914,7 +2036,8 @@ onActivated(() => {
       @payment-registered="loadSales" />
 
     <!-- Mail Confirmation Dialog -->
-    <SaleMailDialog v-model:is-dialog-visible="isMailDialogVisible" :sale-selected="mailSaleSelected" />
+    <SaleMailDialog v-model:is-dialog-visible="isMailDialogVisible" :sale-selected="mailSaleSelected"
+      @mail-sent="handleMailSent" />
 
     <!-- Diálogo Modal para Errores SRI -->
     <SriErrorDialog v-model:is-dialog-visible="sriErrorDialogVisible" :error-msg="selectedSriError"
@@ -1939,3 +2062,24 @@ onActivated(() => {
       :sale-data="canceledSaleData" :loading="canceledLoading" />
   </div>
 </template>
+
+<style scoped>
+.mail-action-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid rgb(var(--v-theme-surface));
+  pointer-events: none;
+}
+
+.mail-dot-sent {
+  background-color: #22c55e;
+}
+
+.mail-dot-failed {
+  background-color: #ef4444;
+}
+</style>

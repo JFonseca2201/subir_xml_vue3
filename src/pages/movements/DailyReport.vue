@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { $api } from '@/utils/api'
+import DateRangePicker from '@/components/common/DateRangePicker.vue'
 
 const loading = ref(false)
 const reportData = ref([])
@@ -57,9 +58,9 @@ const loadReport = async () => {
     })
 
     reportData.value = response.data || response
-    loading.value = false
   } catch (error) {
     console.error('Error al cargar reporte diario:', error)
+  } finally {
     loading.value = false
   }
 }
@@ -137,24 +138,13 @@ onMounted(() => {
             cols="12"
             md="6"
           >
-            <VTextField
-              v-model="dateRange.start_date"
-              label="Fecha Inicio"
-              type="date"
-              placeholder="YYYY-MM-DD"
-              hide-details
-            />
-          </VCol>
-          <VCol
-            cols="12"
-            md="6"
-          >
-            <VTextField
-              v-model="dateRange.end_date"
-              label="Fecha Fin"
-              type="date"
-              placeholder="YYYY-MM-DD"
-              hide-details
+            <DateRangePicker
+              v-model:start-date="dateRange.start_date"
+              v-model:end-date="dateRange.end_date"
+              label="Rango de fechas"
+              placeholder="Seleccionar período..."
+              density="comfortable"
+              @change="loadReport"
             />
           </VCol>
         </VRow>

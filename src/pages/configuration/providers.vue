@@ -585,7 +585,7 @@ definePage({ meta: { permission: "settings" } })
               color="primary"
               variant="tonal"
               size="38"
-              rounded="lg"
+              rounded="circle"
               class="elevation-0 flex-shrink-0 mt-0.5"
             >
               <VIcon
@@ -649,55 +649,43 @@ definePage({ meta: { permission: "settings" } })
       <VCard class="d-none d-md-block rounded-xl border overflow-hidden elevation-0 bg-surface">
         <VTable
           hover
-          class="providers-modern-table overflow-x-auto"
+          class="providers-modern-table"
         >
           <thead>
             <tr class="bg-grey-lighten-5">
               <th
                 class="text-left font-weight-bold text-uppercase py-3"
-                style="width: 70px;"
-              >
-                ID
-              </th>
-              <th
-                class="text-left font-weight-bold text-uppercase py-3"
-                style="min-width: 240px;"
+                style="width: 27%;"
               >
                 Proveedor / Razón Social
               </th>
               <th
                 class="text-left font-weight-bold text-uppercase py-3"
-                style="width: 150px;"
+                style="width: 15%;"
               >
                 RUC
               </th>
               <th
                 class="text-left font-weight-bold text-uppercase py-3"
-                style="width: 130px;"
+                style="width: 12%;"
               >
                 Teléfono
               </th>
               <th
                 class="text-left font-weight-bold text-uppercase py-3"
-                style="min-width: 220px;"
+                style="width: 21%;"
               >
                 Dirección
               </th>
               <th
-                class="text-center font-weight-bold text-uppercase py-3"
-                style="width: 120px;"
-              >
-                Estado
-              </th>
-              <th
                 class="text-left font-weight-bold text-uppercase py-3"
-                style="width: 130px;"
+                style="width: 11%;"
               >
                 Fecha Reg.
               </th>
               <th
                 class="text-center font-weight-bold text-uppercase py-3"
-                style="width: 120px;"
+                style="width: 14%;"
               >
                 Acciones
               </th>
@@ -710,33 +698,27 @@ definePage({ meta: { permission: "settings" } })
                 :key="'skel-prov-row-' + n"
                 class="skeleton-row align-middle"
               >
-                <td class="py-4" style="width: 70px;">
-                  <div class="shimmer-line" style="width: 35px; height: 16px;" />
-                </td>
-                <td class="py-4" style="min-width: 240px;">
-                  <div class="d-flex align-center">
-                    <div class="shimmer-circle me-3" style="width: 36px; height: 36px; border-radius: 8px;" />
+                <td class="py-4">
+                  <div class="d-flex align-center gap-3">
+                    <div class="shimmer-circle flex-shrink-0" style="width: 38px; height: 38px; border-radius: 50%;" />
                     <div class="flex-grow-1">
-                      <div class="shimmer-line mb-1.5" style="width: 150px; height: 16px;" />
+                      <div class="shimmer-line" style="width: 70%; height: 15px;" />
                     </div>
                   </div>
                 </td>
-                <td class="py-4" style="width: 150px;">
-                  <div class="shimmer-line" style="width: 100px; height: 16px;" />
+                <td class="py-4">
+                  <div class="shimmer-line" style="width: 105px; height: 15px;" />
                 </td>
-                <td class="py-4" style="width: 130px;">
-                  <div class="shimmer-line" style="width: 90px; height: 14px;" />
+                <td class="py-4">
+                  <div class="shimmer-line" style="width: 85px; height: 14px;" />
                 </td>
-                <td class="py-4" style="min-width: 220px;">
-                  <div class="shimmer-line" style="width: 140px; height: 14px;" />
+                <td class="py-4">
+                  <div class="shimmer-line" style="width: 75%; height: 14px;" />
                 </td>
-                <td class="text-center py-4" style="width: 120px;">
-                  <div class="shimmer-chip mx-auto" style="width: 70px; height: 24px;" />
+                <td class="py-4">
+                  <div class="shimmer-line" style="width: 75px; height: 14px;" />
                 </td>
-                <td class="py-4" style="width: 130px;">
-                  <div class="shimmer-line" style="width: 80px; height: 14px;" />
-                </td>
-                <td class="text-center py-4" style="width: 120px;">
+                <td class="text-center py-4">
                   <div class="d-flex justify-center align-center gap-1">
                     <div class="shimmer-button rounded" style="width: 32px; height: 32px;" />
                     <div class="shimmer-button rounded" style="width: 32px; height: 32px;" />
@@ -751,29 +733,48 @@ definePage({ meta: { permission: "settings" } })
                 :key="item.id"
                 class="provider-table-row"
               >
-                <td class="font-weight-bold text-disabled py-3">
-                  #{{ item.id }}
-                </td>
-
-                <!-- Proveedor con Avatar -->
+                <!-- Proveedor con ícono circular e indicador de estado -->
                 <td class="py-3">
-                  <div class="d-flex align-center">
-                    <VAvatar
-                      color="primary"
-                      variant="tonal"
-                      size="36"
-                      rounded="lg"
-                      class="elevation-0 flex-shrink-0 me-3"
-                    >
-                      <VIcon
-                        icon="ri-store-2-line"
-                        size="20"
-                      />
-                    </VAvatar>
-                    <div class="min-w-0">
+                  <div class="d-flex align-center gap-3 min-w-0">
+                    <div class="position-relative d-inline-flex align-center justify-center flex-shrink-0">
+                      <VAvatar
+                        color="primary"
+                        variant="tonal"
+                        size="38"
+                        rounded="circle"
+                        class="elevation-0"
+                      >
+                        <VIcon
+                          icon="ri-store-2-line"
+                          size="20"
+                        />
+                      </VAvatar>
+                      <VTooltip location="top">
+                        <template #activator="{ props: tipProps }">
+                          <span
+                            v-if="isProviderActive(item)"
+                            v-bind="tipProps"
+                            class="position-absolute"
+                            style="bottom: 0; right: 0; width: 11px; height: 11px; border-radius: 50%; background-color: #22c55e; border: 2px solid rgb(var(--v-theme-surface)); box-shadow: 0 1px 2px rgba(0,0,0,0.18);"
+                          />
+                          <span
+                            v-else
+                            v-bind="tipProps"
+                            class="position-absolute d-inline-flex align-center justify-center"
+                            style="bottom: -1px; right: -1px; width: 15px; height: 15px; border-radius: 50%; background-color: #ef4444; color: #fff; border: 2px solid rgb(var(--v-theme-surface)); box-shadow: 0 1px 2px rgba(0,0,0,0.2);"
+                          >
+                            <VIcon
+                              icon="ri-close-line"
+                              size="10"
+                            />
+                          </span>
+                        </template>
+                        <span>{{ isProviderActive(item) ? 'Activo' : 'Inactivo' }}</span>
+                      </VTooltip>
+                    </div>
+                    <div class="min-w-0 flex-grow-1 overflow-hidden">
                       <div
-                        class="font-weight-bold text-high-emphasis text-uppercase text-body-2 text-truncate"
-                        style="max-width: 250px;"
+                        class="font-weight-bold text-high-emphasis text-uppercase text-body-2 text-truncate d-block"
                         :title="item.name"
                       >
                         {{ item.name }}
@@ -783,30 +784,37 @@ definePage({ meta: { permission: "settings" } })
                 </td>
 
                 <!-- RUC (Monoespaciado sin chip) -->
-                <td class="py-3">
-                  <span class="font-weight-bold text-high-emphasis font-mono text-body-2">
+                <td
+                  class="py-3 overflow-hidden"
+                  style="white-space: nowrap;"
+                >
+                  <span class="font-weight-bold text-high-emphasis font-mono text-body-2 text-truncate d-block"
+                    :title="item.ruc || 'Sin RUC'">
                     {{ item.ruc || 'Sin RUC' }}
                   </span>
                 </td>
 
                 <!-- Teléfono -->
-                <td class="py-3">
-                  <span class="text-body-2 font-weight-medium text-high-emphasis">
+                <td
+                  class="py-3 overflow-hidden"
+                  style="white-space: nowrap;"
+                >
+                  <span class="text-body-2 font-weight-medium text-high-emphasis font-mono text-truncate d-block"
+                    :title="item.phone || '-'">
                     {{ item.phone || '-' }}
                   </span>
                 </td>
 
                 <!-- Dirección -->
-                <td class="py-3">
-                  <div class="d-flex align-center gap-1.5 text-medium-emphasis text-body-2">
+                <td class="py-3 overflow-hidden">
+                  <div class="d-flex align-center gap-1.5 text-medium-emphasis text-body-2 min-w-0 overflow-hidden">
                     <VIcon
                       icon="ri-map-pin-line"
-                      size="16"
+                      size="15"
                       class="text-disabled flex-shrink-0"
                     />
                     <span
-                      class="text-truncate"
-                      style="max-width: 230px;"
+                      class="text-truncate d-block min-w-0 flex-grow-1"
                       :title="item.address"
                     >
                       {{ item.address || 'Sin dirección' }}
@@ -814,22 +822,11 @@ definePage({ meta: { permission: "settings" } })
                   </div>
                 </td>
 
-                <!-- Estado -->
+                <!-- Fecha -->
                 <td
-                  class="text-center py-3"
+                  class="py-3"
                   style="white-space: nowrap;"
                 >
-                  <div
-                    class="status-pill-clean"
-                    :class="isProviderActive(item) ? 'status-paid' : 'status-pending'"
-                  >
-                    <span class="status-dot" />
-                    <span>{{ isProviderActive(item) ? 'Activo' : 'Inactivo' }}</span>
-                  </div>
-                </td>
-
-                <!-- Fecha -->
-                <td class="py-3">
                   <span class="text-caption text-medium-emphasis">
                     {{ formatDate(item.created_at) }}
                   </span>
@@ -925,3 +922,14 @@ definePage({ meta: { permission: "settings" } })
     />
   </div>
 </template>
+
+<style scoped>
+.providers-modern-table :deep(table) {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.providers-modern-table :deep(.v-table__wrapper) {
+  overflow-x: hidden;
+}
+</style>
