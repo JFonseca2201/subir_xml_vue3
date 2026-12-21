@@ -184,13 +184,15 @@ const fetchPendingCount = async () => {
 }
 
 // Cargar datos
-const loadSales = async () => {
+const loadSales = async (silent = false) => {
   if (salesAbortController) {
     salesAbortController.abort()
   }
   salesAbortController = new AbortController()
 
-  loading.value = true
+  if (silent !== true || sales.value.length === 0) {
+    loading.value = true
+  }
   try {
     const params = {
       page: currentPage.value,
@@ -1213,7 +1215,7 @@ onActivated(() => {
 
     return
   }
-  loadSales()
+  loadSales(true)
 })
 </script>
 
@@ -2013,13 +2015,12 @@ onActivated(() => {
         <div
           class="d-flex flex-column flex-sm-row align-center justify-space-between gap-3 w-100 text-center text-sm-start">
           <div class="text-body-2 text-medium-emphasis">
-            Mostrando <strong class="text-high-emphasis">{{ sales.length }}</strong> de <strong
-              class="text-high-emphasis">{{
-                totalItems }}</strong> ventas
+            Mostrando <strong class="text-high-emphasis">{{ totalItems === 0 ? 0 : `${(currentPage - 1) * itemsPerPage + 1}–${Math.min((currentPage - 1) * itemsPerPage + sales.length, totalItems)}` }}</strong> de <strong
+              class="text-high-emphasis">{{ totalItems }}</strong> ventas
           </div>
           <VPagination v-model="currentPage" :length="totalPages" :disabled="loading" rounded="circle"
             :total-visible="$vuetify.display.xs ? 4 : 7" :size="$vuetify.display.xs ? 'small' : 'default'"
-            density="comfortable" color="primary" class="my-0" @update:model-value="loadSales" />
+            density="comfortable" color="primary" class="my-0" />
         </div>
       </VCard>
     </div>

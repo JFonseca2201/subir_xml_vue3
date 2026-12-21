@@ -128,13 +128,15 @@ const resetFilters = () => {
 let vehiclesAbortController = null
 
 // Cargar vehículos
-const loadVehicles = async () => {
+const loadVehicles = async (silent = false) => {
   if (vehiclesAbortController) {
     vehiclesAbortController.abort()
   }
   vehiclesAbortController = new AbortController()
 
-  loading.value = true
+  if (silent !== true || vehicles.value.length === 0) {
+    loading.value = true
+  }
   try {
     const params = {
       page: currentPage.value,
@@ -282,7 +284,7 @@ onActivated(() => {
 
     return
   }
-  loadVehicles()
+  loadVehicles(true)
 })
 </script>
 
@@ -776,13 +778,12 @@ onActivated(() => {
         <div
           class="d-flex flex-column flex-sm-row align-center justify-space-between gap-3 w-100 text-center text-sm-start">
           <div class="text-body-2 text-medium-emphasis">
-            Mostrando <strong class="text-high-emphasis">{{ vehicles.length }}</strong> de <strong
+            Mostrando <strong class="text-high-emphasis">{{ totalItems === 0 ? 0 : `${(currentPage - 1) * itemsPerPage + 1}–${Math.min((currentPage - 1) * itemsPerPage + vehicles.length, totalItems)}` }}</strong> de <strong
               class="text-high-emphasis">{{ totalItems }}</strong> vehículos
           </div>
           <VPagination v-if="totalPages > 1" v-model="currentPage" :length="totalPages" :disabled="loading"
             rounded="circle" :total-visible="$vuetify.display.xs ? 4 : 7"
-            :size="$vuetify.display.xs ? 'small' : 'default'" density="comfortable" color="primary" class="my-0"
-            @update:model-value="loadVehicles" />
+            :size="$vuetify.display.xs ? 'small' : 'default'" density="comfortable" color="primary" class="my-0" />
         </div>
       </VCard>
     </div>

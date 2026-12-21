@@ -80,8 +80,10 @@ const showDeleteDialog = ref(false)
 const pedidoToDelete = ref(null)
 const deleteLoading = ref(false)
 
-const loadPedidos = async () => {
-  loading.value = true
+const loadPedidos = async (silent = false) => {
+  if (silent !== true || pedidos.value.length === 0) {
+    loading.value = true
+  }
   try {
     const params = {
       page: currentPage.value,
@@ -509,7 +511,7 @@ onActivated(() => {
 
     return
   }
-  loadPedidos()
+  loadPedidos(true)
 })
 </script>
 
@@ -960,7 +962,7 @@ onActivated(() => {
         <div
           class="d-flex flex-column flex-sm-row align-center justify-space-between gap-3 w-100 text-center text-sm-start">
           <div class="text-body-2 text-medium-emphasis">
-            Mostrando <strong class="text-high-emphasis">{{ filteredPedidos.length }}</strong> de <strong
+            Mostrando <strong class="text-high-emphasis">{{ filteredPedidos.length > 0 ? `${(currentPage - 1) * 15 + 1}–${(currentPage - 1) * 15 + filteredPedidos.length}` : 0 }}</strong> de <strong
               class="text-high-emphasis">{{ totalItems }}</strong> pedidos
           </div>
           <VPagination v-model="currentPage" :length="totalPages" :disabled="loading" rounded="circle"

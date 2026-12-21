@@ -98,9 +98,31 @@ export default defineConfig({
   },
   build: {
     chunkSizeWarningLimit: 5000,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return
+          if (id.includes('vuetify')) return 'vendor-vuetify'
+          if (id.includes('apexcharts') || id.includes('chart.js')) return 'vendor-charts'
+          if (id.includes('sweetalert2') || id.includes('flatpickr') || id.includes('ofetch') || id.includes('@vueuse')) return 'vendor-ui-utils'
+          if (id.includes('/vue/') || id.includes('vue-router') || id.includes('pinia') || id.includes('vue-i18n')) return 'vendor-vue'
+        },
+      },
+    },
   },
   optimizeDeps: {
     exclude: ['vuetify'],
+    include: [
+      'ofetch',
+      'sweetalert2',
+      'vue-flatpickr-component',
+      'flatpickr',
+      'jwt-decode',
+      'apexcharts',
+      'vue3-apexcharts',
+      'vue3-perfect-scrollbar',
+      '@vueuse/core',
+    ],
     entries: [
       './src/**/*.vue',
     ],

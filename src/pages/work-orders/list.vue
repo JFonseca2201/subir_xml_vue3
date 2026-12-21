@@ -226,13 +226,15 @@ watch([debouncedSearchQuery, statusFilter], () => {
 
 let workOrdersAbortController = null
 
-const loadWorkOrders = async () => {
+const loadWorkOrders = async (silent = false) => {
   if (workOrdersAbortController) {
     workOrdersAbortController.abort()
   }
   workOrdersAbortController = new AbortController()
 
-  isLoading.value = true
+  if (silent !== true || workOrders.value.length === 0) {
+    isLoading.value = true
+  }
   try {
     const response = await $api('work-orders', {
       signal: workOrdersAbortController.signal,
@@ -568,7 +570,7 @@ onMounted(() => {
     searchQuery.value = String(route.query.search)
     debouncedSearchQuery.value = String(route.query.search)
   }
-  loadWorkOrders()
+  loadWorkOrders(true)
 })
 
 onActivated(() => {
@@ -581,7 +583,7 @@ onActivated(() => {
     searchQuery.value = String(route.query.search)
     debouncedSearchQuery.value = String(route.query.search)
   }
-  loadWorkOrders()
+  loadWorkOrders(true)
 })
 
 watch(() => route.query.search, newSearch => {
@@ -1166,7 +1168,7 @@ watch(() => route.query.search, newSearch => {
         <div
           class="d-flex flex-column flex-sm-row align-center justify-space-between gap-3 w-100 text-center text-sm-start">
           <div class="text-body-2 text-medium-emphasis">
-            Mostrando <strong class="text-high-emphasis">{{ paginatedWorkOrders.length }}</strong> de <strong
+            Mostrando <strong class="text-high-emphasis">{{ filteredWorkOrders.length === 0 ? 0 : `${(currentPage - 1) * itemsPerPage + 1}–${Math.min((currentPage - 1) * itemsPerPage + paginatedWorkOrders.length, filteredWorkOrders.length)}` }}</strong> de <strong
               class="text-high-emphasis">{{ filteredWorkOrders.length }}</strong> órdenes
           </div>
           <VPagination v-model="currentPage" :length="totalPages" :disabled="isLoading" rounded="circle"

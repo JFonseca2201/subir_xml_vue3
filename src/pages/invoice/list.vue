@@ -41,13 +41,15 @@ const invoiceForPdf = ref(null)
 
 let invoiceAbortController = null
 
-const list = async () => {
+const list = async (silent = false) => {
   if (invoiceAbortController) {
     invoiceAbortController.abort()
   }
   invoiceAbortController = new AbortController()
 
-  isLoading.value = true
+  if (silent !== true || list_invoices.value.length === 0) {
+    isLoading.value = true
+  }
 
   try {
     let data = {
@@ -258,7 +260,7 @@ onActivated(() => {
 
     return
   }
-  list()
+  list(true)
 })
 </script>
 
@@ -791,12 +793,12 @@ onActivated(() => {
         <div
           class="d-flex flex-column flex-sm-row align-center justify-space-between gap-3 w-100 text-center text-sm-start">
           <div class="text-body-2 text-medium-emphasis">
-            Mostrando <strong class="text-high-emphasis">{{ list_invoices.length }}</strong> de <strong
+            Mostrando <strong class="text-high-emphasis">{{ list_invoices.length > 0 ? `${(currentPage - 1) * (perPage || 15) + 1}–${(currentPage - 1) * (perPage || 15) + list_invoices.length}` : 0 }}</strong> de <strong
               class="text-high-emphasis">{{ totalItems }}</strong> facturas
           </div>
           <VPagination v-model="currentPage" :length="totalPage" :disabled="isLoading" rounded="circle"
             :total-visible="$vuetify.display.xs ? 4 : 7" :size="$vuetify.display.xs ? 'small' : 'default'"
-            density="comfortable" color="primary" class="my-0" @update:model-value="list" />
+            density="comfortable" color="primary" class="my-0" @update:model-value="() => list()" />
         </div>
       </VCard>
     </div>

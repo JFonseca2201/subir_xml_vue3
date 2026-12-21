@@ -3808,16 +3808,7 @@
 }
 
 // Dark & Glass Themes Support for Quick Edit Dialog
-.v-theme--dark,
-.v-theme--dark-glass,
-.v-theme--semi-dark-glass,
-[data-theme="dark"],
-[data-theme="dark-glass"],
-[data-theme="semi-dark-glass"],
-.theme-dark,
-.theme-dark-glass,
-.theme-semi-dark-glass,
-html.dark {
+:is(html[data-theme="dark"], html[data-theme="dark-glass"], html[data-theme="semi-dark-glass"]) {
 
   & .product-quick-dialog-card,
   &.product-quick-dialog-card {
@@ -7193,21 +7184,7 @@ td .d-flex .v-btn.btn-attach-comprobante,
 }
 
 // Soporte para Modo Oscuro y Temas Glassmorphism Oscuros
-.v-theme--dark,
-[data-theme="dark"],
-html[data-theme="dark"],
-body[data-theme="dark"],
-.theme-dark,
-.v-theme--dark-glass,
-[data-theme="dark-glass"],
-html[data-theme="dark-glass"],
-body[data-theme="dark-glass"],
-.theme-dark-glass,
-.v-theme--semi-dark-glass,
-[data-theme="semi-dark-glass"],
-html[data-theme="semi-dark-glass"],
-body[data-theme="semi-dark-glass"],
-.theme-semi-dark-glass {
+:is(html[data-theme="dark"], html[data-theme="dark-glass"], html[data-theme="semi-dark-glass"]) {
 
   // Clases específicas de modales y tarjetas planas en temas oscuros
   .info-card-flat,
@@ -7248,15 +7225,7 @@ body[data-theme="semi-dark-glass"],
   }
 
   // Tarjetas de diálogo completas
-  .v-overlay--active.v-dialog>.v-overlay__content,
-  .v-overlay--active.v-dialog>.v-overlay__content>.v-card,
-  .v-overlay--active .v-dialog>.v-card,
-  .v-overlay--active .v-card.modal-glass,
-  .v-overlay--active.v-dialog .v-card,
-  .v-dialog.v-overlay--active .v-card,
-  .v-dialog .v-card,
-  .v-dialog .custom-dialog-card,
-  .custom-dialog-card {
+  :is(.v-dialog .v-card, .custom-dialog-card, .v-overlay--active .v-card.modal-glass) {
     background: var(--bg-dialog, #2F3349) !important;
     background-color: var(--bg-dialog, #2F3349) !important;
     border: 1px solid var(--border-glass, rgba(234, 234, 255, 0.12)) !important;
@@ -7565,26 +7534,32 @@ body[data-theme="semi-dark-glass"],
   }
 
   // Unificación de cabeceras de diálogos en temas oscuros
-  .custom-dialog-header-primary,
-  .custom-dialog-header,
-  .custom-dialog-header-danger,
-  .custom-dialog-header-error,
-  .custom-dialog-header-warning,
-  .custom-dialog-header-info,
-  .custom-dialog-header-success,
-  .custom-dialog-header-secondary,
-  .dialog-header-banner,
-  .sale-dialog-header-banner,
-  .product-quick-header,
-  .sri-progress-header,
-  .v-dialog .v-card-title.bg-primary,
-  .v-dialog .v-card-item.bg-primary,
-  .custom-dialog-card .v-card-title.bg-primary,
-  .custom-dialog-card .v-card-item.bg-primary,
-  .v-dialog .v-card>.bg-primary:first-child,
-  .custom-dialog-card>.bg-primary:first-child,
-  .v-dialog .v-card>div:first-child[class*="custom-dialog-header"],
-  .v-dialog .v-card>div:first-child[class*="dialog-header"] {
+  :is(
+    .custom-dialog-header-primary,
+    .custom-dialog-header,
+    .custom-dialog-header-danger,
+    .custom-dialog-header-error,
+    .custom-dialog-header-warning,
+    .custom-dialog-header-info,
+    .custom-dialog-header-success,
+    .custom-dialog-header-secondary,
+    .dialog-header-banner,
+    .sale-dialog-header-banner,
+    .product-quick-header,
+    .sri-progress-header,
+    .advance-dialog-header,
+    .note-dialog-header,
+    .pdf-preview-header,
+    .invoice-dialog-header,
+    .xml-dialog-header,
+    .v-dialog .v-card-title.bg-primary,
+    .v-dialog .v-card-item.bg-primary,
+    .custom-dialog-card .v-card-title.bg-primary,
+    .custom-dialog-card .v-card-item.bg-primary,
+    .v-dialog .v-card > .bg-primary:first-child,
+    .custom-dialog-card > .bg-primary:first-child,
+    .v-dialog .v-card > div:first-child[class*="dialog-header"]
+  ) {
     background: var(--bg-dialog-header, linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0) 100%), #2F3349) !important;
     border-bottom: 1px solid var(--border-dialog-header, rgba(255, 255, 255, 0.12)) !important;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35) !important;
@@ -8248,9 +8223,7 @@ body[data-theme="semi-dark-glass"],
 // SOPORTE PARA TEMA TALLER (taller)
 // "Dialogos con fondo blanco, cabeceras rojo vino, iconos visibles"
 // ====================================================================
-.v-theme--taller,
-[data-theme="taller"],
-body[data-theme="taller"] {
+html[data-theme="taller"] {
 
   // Quitar cualquier fondo al overlay contenedor completo para evitar recuadros opacos
   .v-overlay--active.v-dialog,
@@ -8261,14 +8234,7 @@ body[data-theme="taller"] {
   }
 
   // VDialogs - Fondo blanco con bordes visibles en la tarjeta interna
-  .v-overlay--active.v-dialog>.v-overlay__content>.v-card,
-  .v-overlay--active .v-dialog>.v-card,
-  .v-overlay--active .v-card.modal-glass,
-  .v-overlay--active.v-dialog .v-card,
-  .v-dialog.v-overlay--active .v-card,
-  .v-dialog .v-card,
-  .v-dialog .custom-dialog-card,
-  .custom-dialog-card {
+  :is(.v-dialog .v-card, .custom-dialog-card, .v-overlay--active .v-card.modal-glass) {
     background: #ffffff !important;
     background-color: #ffffff !important;
     border: 1px solid #e2e8f0 !important;
@@ -10525,50 +10491,38 @@ td .d-flex .v-btn,
 // Esquinas redondeadas (20px), cabeceras nítidas, botones de alto contraste
 // --------------------------------------------------------------------------
 
-// Contenedores V-Dialog y Tarjetas
-.v-dialog .v-overlay__content,
-.v-overlay.v-dialog .v-overlay__content,
-.v-overlay--active.v-dialog .v-overlay__content,
-.v-dialog.v-overlay .v-overlay__content {
+// Contenedores V-Dialog y Tarjetas (GPU-friendly sin mask-image/clip-path)
+.v-dialog .v-overlay__content {
   border-radius: 20px !important;
   overflow: hidden !important;
-  clip-path: inset(0 round 20px) !important;
-  -webkit-clip-path: inset(0 round 20px) !important;
 }
 
 .v-dialog .v-card,
-.v-dialog .custom-dialog-card,
-.v-overlay.v-dialog .v-card,
-.v-overlay--active.v-dialog .v-card,
 .custom-dialog-card {
   border-radius: 20px !important;
   overflow: hidden !important;
-  clip-path: inset(0 round 20px) !important;
-  -webkit-clip-path: inset(0 round 20px) !important;
-  isolation: isolate !important;
-  -webkit-mask-image: -webkit-radial-gradient(white, black) !important;
-  box-shadow: 0 25px 70px rgba(15, 23, 42, 0.28) !important;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22) !important;
 }
 
 // 1.1 Cabeceras de V-Dialogs (Creación, Edición, Detalle, etc.)
-.v-dialog .custom-dialog-header-primary,
-.v-dialog .custom-dialog-header,
-.v-dialog .custom-dialog-header-info,
-.v-dialog .custom-dialog-header-secondary,
-.v-dialog .dialog-header-banner,
-.v-dialog .dialog-header-workshop,
-.v-dialog .sale-dialog-header-banner,
-.v-dialog .product-quick-header,
-.v-dialog .profile-header-banner,
-.v-dialog .advance-dialog-header,
-.v-dialog .note-dialog-header,
-.v-dialog .pdf-preview-header,
-.v-dialog .invoice-dialog-header,
-.v-dialog .xml-dialog-header,
-.v-dialog [class*="dialog-header"],
-.v-dialog [class*="header-primary"],
-.custom-dialog-header-primary,
-.custom-dialog-header {
+:is(
+  .custom-dialog-header-primary,
+  .custom-dialog-header,
+  .v-dialog .custom-dialog-header-info,
+  .v-dialog .custom-dialog-header-secondary,
+  .v-dialog .dialog-header-banner,
+  .v-dialog .dialog-header-workshop,
+  .v-dialog .sale-dialog-header-banner,
+  .v-dialog .product-quick-header,
+  .v-dialog .profile-header-banner,
+  .v-dialog .advance-dialog-header,
+  .v-dialog .note-dialog-header,
+  .v-dialog .pdf-preview-header,
+  .v-dialog .invoice-dialog-header,
+  .v-dialog .xml-dialog-header,
+  .v-dialog [class*="dialog-header"],
+  .v-dialog [class*="header-primary"]
+) {
   border-top-left-radius: 20px !important;
   border-top-right-radius: 20px !important;
   border-bottom-left-radius: 0 !important;
@@ -10803,8 +10757,6 @@ td .d-flex .v-btn,
   border-bottom-right-radius: 20px !important;
   border-top-left-radius: 0 !important;
   border-top-right-radius: 0 !important;
-  clip-path: inset(0 0 0 0 round 0 0 20px 20px) !important;
-  -webkit-clip-path: inset(0 0 0 0 round 0 0 20px 20px) !important;
   background: var(--bg-dialog, #ffffff) !important;
   border-top: 1px solid var(--border-glass, #e2e8f0) !important;
   box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.04) !important;
@@ -11029,12 +10981,7 @@ td .d-flex .v-btn,
 }
 
 // Soporte para Temas Oscuros en el footer de los V-Dialogs
-[data-theme="dark"],
-[data-theme="dark-glass"],
-[data-theme="semi-dark-glass"],
-.v-theme--dark,
-.v-theme--dark-glass,
-.v-theme--semi-dark-glass {
+:is(html[data-theme="dark"], html[data-theme="dark-glass"], html[data-theme="semi-dark-glass"]) {
 
   .v-dialog .v-card-actions,
   .v-dialog .v-card>.v-card-actions,
@@ -13806,4 +13753,21 @@ td .d-flex .v-btn.v-btn--variant-tonal.v-btn--icon:not(.btn-attach-comprobante),
 
 .mail-dot-failed {
   background-color: #ef4444;
+}
+
+// Micro-transición suave al cambiar de página en VPagination (solo GPU)
+@keyframes paginationPageFade {
+  from {
+    opacity: 0.55;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pagination-page-transition {
+  animation: paginationPageFade 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }

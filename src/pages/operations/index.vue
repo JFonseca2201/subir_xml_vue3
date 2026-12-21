@@ -639,8 +639,10 @@ const filteredGroupedMovements = computed(() => {
 })
 
 // Cargar datos
-const dashboardOptions = async () => {
-  loading.value = true
+const dashboardOptions = async (silent = false) => {
+  if (silent !== true || recentMovements.value.length === 0) {
+    loading.value = true
+  }
   try {
     const params = {
       month: selectedMonth.value,
@@ -843,6 +845,8 @@ const generatePDF = async () => {
   }
 }
 
+let isFirstActivation = true
+
 onMounted(() => {
   dashboardOptions()
   if (typeof window !== 'undefined') {
@@ -851,7 +855,12 @@ onMounted(() => {
 })
 
 onActivated(() => {
-  dashboardOptions()
+  if (isFirstActivation) {
+    isFirstActivation = false
+
+    return
+  }
+  dashboardOptions(true)
 })
 
 onUnmounted(() => {

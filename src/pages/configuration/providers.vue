@@ -27,6 +27,7 @@ const provider_selected_delete = ref(null)
 const isLoading = ref(false)
 const currentPage = ref(1)
 const totalPage = ref(1)
+const totalItems = ref(0)
 const itemsPerPage = 15
 
 // Helper de estado del proveedor
@@ -85,7 +86,7 @@ const formatDate = dateStr => {
 }
 
 const list = async (silent = false) => {
-  if (!silent) {
+  if (silent !== true) {
     isLoading.value = true
   }
   try {
@@ -104,6 +105,7 @@ const list = async (silent = false) => {
     })
 
     list_providers.value = resp.suppliers || []
+    totalItems.value = resp.total ?? list_providers.value.length
 
     if (resp.total_pages) {
       totalPage.value = resp.total_pages
@@ -119,7 +121,7 @@ const list = async (silent = false) => {
   } catch (error) {
     console.error(error)
   } finally {
-    if (!silent) {
+    if (silent !== true) {
       isLoading.value = false
     }
   }
@@ -876,7 +878,7 @@ definePage({ meta: { permission: "settings" } })
       >
         <div class="d-flex flex-column flex-sm-row align-center justify-space-between gap-3 w-100 text-center text-sm-start">
           <div class="text-body-2 text-medium-emphasis">
-            Mostrando <strong class="text-high-emphasis">{{ list_providers.length }}</strong> proveedores registrados
+            Mostrando <strong class="text-high-emphasis">{{ list_providers.length > 0 ? `${(currentPage - 1) * itemsPerPage + 1}–${(currentPage - 1) * itemsPerPage + list_providers.length}` : 0 }}</strong> de <strong class="text-high-emphasis">{{ totalItems }}</strong> proveedores
           </div>
           <VPagination
             v-model="currentPage"
@@ -888,7 +890,6 @@ definePage({ meta: { permission: "settings" } })
             density="comfortable"
             color="primary"
             class="my-0"
-            @update:model-value="list"
           />
         </div>
       </VCard>

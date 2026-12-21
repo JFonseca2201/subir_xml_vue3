@@ -241,13 +241,8 @@ $glass-themes: (
 // --------------------------------------------------------------------------
 // 3. INYECCIÓN DE VARIABLES EN SELECTORES RAÍZ Y ATRIBUTOS
 // --------------------------------------------------------------------------
-@each $theme-name, $theme in$glass-themes {
-
-  [data-theme="#{$theme-name}"],
-  html[data-theme="#{$theme-name}"],
-  body[data-theme="#{$theme-name}"],
-  .v-application.v-theme--#{$theme-name},
-  .theme-#{$theme-name} {
+@each $theme-name, $theme in $glass-themes {
+  html[data-theme="#{$theme-name}"] {
     @include define-glass-variables($theme);
   }
 }
@@ -266,8 +261,10 @@ $glass-themes: (
     color: var(--text-primary) !important;
   }
 
-  body {
-    background-attachment: fixed !important;
+  @if $theme-name == 'dark-glass' or $theme-name == 'semi-dark-glass' or $theme-name == 'light-glass' {
+    body {
+      background-attachment: fixed !important;
+    }
   }
 
   .layout-wrapper,
@@ -2077,12 +2074,7 @@ $glass-themes: (
   // 6. APLICACIÓN DE REGLAS GLOBALES POR TEMA
   // --------------------------------------------------------------------------
   @each $theme-name, $theme in $glass-themes {
-
-    [data-theme="#{$theme-name}"],
-    html[data-theme="#{$theme-name}"],
-    body[data-theme="#{$theme-name}"],
-    .v-application.v-theme--#{$theme-name},
-    .theme-#{$theme-name} {
+    html[data-theme="#{$theme-name}"] {
       @include apply-glass-theme-rules($theme);
     }
 
@@ -2094,11 +2086,7 @@ $glass-themes: (
   // --------------------------------------------------------------------------
   // 7. TEMA OSCURO ESTÁNDAR (dark) Y TEMA CLARO ESTÁNDAR (light)
   // --------------------------------------------------------------------------
-  [data-theme="light"],
-  html[data-theme="light"],
-  body[data-theme="light"],
-  .v-application.v-theme--light,
-  .theme-light {
+  html[data-theme="light"] {
     --bg-app: #F7F7F9;
     --bg-dialog: #ffffff;
     --bg-surface: #ffffff;
@@ -2303,10 +2291,7 @@ $glass-themes: (
   // --------------------------------------------------------------------------
   // 8. TEMA DEL TALLER (taller) - REDISEÑADO Y BLINDADO
   // --------------------------------------------------------------------------
-  .v-application.v-theme--taller,
-  [data-theme="taller"],
-  body[data-theme="taller"],
-  .theme-taller {
+  html[data-theme="taller"] {
     --theme-wine: #8A1538;
     --theme-wine-dark: #58081C;
     --theme-wine-glow: rgba(138, 21, 56, 0.25);
@@ -2707,9 +2692,7 @@ $glass-themes: (
   // --------------------------------------------------------------------------
   // 9. OVERRIDES DE NIVEL SUPERIOR (BODY LEVEL) PARA DIÁLOGOS Y POPUPS EN TALLER
   // --------------------------------------------------------------------------
-  body[data-theme="taller"],
-  [data-theme="taller"],
-  .v-theme--taller {
+  html[data-theme="taller"] {
 
     // CORRECCIÓN CRÍTICA DE CAPAS FANTASMAS
     .v-overlay:not(.v-overlay--active) {
@@ -2772,32 +2755,32 @@ $glass-themes: (
     // BLINDAJE ABSOLUTO DE CABECERA DE VDIALOG EN TEMA TALLER
     // (Elimina fondos azules/violetas heredados y asegura rojo vino nítido)
     // =========================================================================
-    .v-dialog .v-card-title.bg-primary,
-    .v-dialog .v-card-item.bg-primary,
-    .v-dialog .custom-dialog-header,
-    .v-dialog .custom-dialog-header-primary,
-    .v-dialog .custom-dialog-header-info,
-    .v-dialog .custom-dialog-header-secondary,
-    .v-dialog .dialog-header-banner,
-    .v-dialog .dialog-header-workshop,
-    .v-dialog .sale-dialog-header-banner,
-    .v-dialog .product-quick-header,
-    .v-dialog .profile-header-banner,
-    .v-dialog .advance-dialog-header,
-    .v-dialog .note-dialog-header,
-    .v-dialog .pdf-preview-header,
-    .v-dialog .invoice-dialog-header,
-    .v-dialog .xml-dialog-header,
-    .v-dialog [class*="dialog-header"],
-    .v-dialog [class*="header-primary"],
-    .v-dialog .v-card>div:first-child[class*="header"],
-    .v-dialog .v-card>div:first-child[class*="banner"],
-    .v-dialog .v-card>.bg-primary:first-child,
-    .v-dialog .v-card>.v-card-title:first-child,
-    .v-overlay--active.v-dialog>.v-overlay__content .v-card-title.bg-primary,
-    .v-overlay--active.v-dialog>.v-overlay__content .v-card-item.bg-primary,
-    .custom-dialog-header-primary,
-    .custom-dialog-header {
+    :is(
+      .v-dialog .v-card-title.bg-primary,
+      .v-dialog .v-card-item.bg-primary,
+      .v-dialog .custom-dialog-header,
+      .v-dialog .custom-dialog-header-primary,
+      .v-dialog .custom-dialog-header-info,
+      .v-dialog .custom-dialog-header-secondary,
+      .v-dialog .dialog-header-banner,
+      .v-dialog .dialog-header-workshop,
+      .v-dialog .sale-dialog-header-banner,
+      .v-dialog .product-quick-header,
+      .v-dialog .profile-header-banner,
+      .v-dialog .advance-dialog-header,
+      .v-dialog .note-dialog-header,
+      .v-dialog .pdf-preview-header,
+      .v-dialog .invoice-dialog-header,
+      .v-dialog .xml-dialog-header,
+      .v-dialog [class*="dialog-header"],
+      .v-dialog [class*="header-primary"],
+      .v-dialog .v-card > div:first-child[class*="header"],
+      .v-dialog .v-card > div:first-child[class*="banner"],
+      .v-dialog .v-card > .bg-primary:first-child,
+      .v-dialog .v-card > .v-card-title:first-child,
+      .custom-dialog-header-primary,
+      .custom-dialog-header
+    ) {
       background: linear-gradient(135deg, #8A1538 0%, #600A1F 100%) !important;
       color: #ffffff !important;
       border-bottom: 1px solid rgba(255, 255, 255, 0.20) !important;
@@ -3141,24 +3124,7 @@ $glass-themes: (
   // ==========================================================================
   // 9. BLINDAJE TOTAL CONTRA FONDOS BLANCOS CON TEXTO BLANCO EN MODO OSCURO
   // ==========================================================================
-  [data-theme="dark"],
-  html[data-theme="dark"],
-  body[data-theme="dark"],
-  .v-theme--dark,
-  .theme-dark,
-  [data-theme="dark"],
-  html[data-theme="dark"],
-  body[data-theme="dark"],
-  .theme-dark,
-  .v-theme--dark,
-  [data-theme="dark-glass"],
-  html[data-theme="dark-glass"],
-  body[data-theme="dark-glass"],
-  .theme-dark-glass,
-  [data-theme="semi-dark-glass"],
-  html[data-theme="semi-dark-glass"],
-  body[data-theme="semi-dark-glass"],
-  .theme-semi-dark-glass {
+  :is(html[data-theme="dark"], html[data-theme="dark-glass"], html[data-theme="semi-dark-glass"]) {
 
     // 1. Cabeceras y filas de tablas en cualquier página (facturas, ventas, etc.)
     thead,
@@ -4279,22 +4245,7 @@ $glass-themes: (
   // ==========================================================================
   // BADGES DE DENOMINACIONES DE EFECTIVO (Arqueo de Caja)
   // ==========================================================================
-  [data-theme="dark"],
-  html[data-theme="dark"],
-  body[data-theme="dark"],
-  [data-theme="dark-glass"],
-  html[data-theme="dark-glass"],
-  body[data-theme="dark-glass"],
-  [data-theme="semi-dark-glass"],
-  html[data-theme="semi-dark-glass"],
-  body[data-theme="semi-dark-glass"],
-  [data-theme="taller"],
-  html[data-theme="taller"],
-  body[data-theme="taller"],
-  .v-theme--dark,
-  .v-theme--dark-glass,
-  .v-theme--semi-dark-glass,
-  .v-theme--taller {
+  :is(html[data-theme="dark"], html[data-theme="dark-glass"], html[data-theme="semi-dark-glass"], html[data-theme="taller"]) {
     .coin-badge {
       background: rgba(245, 158, 11, 0.22) !important;
       border: 1.5px solid rgba(251, 191, 36, 0.60) !important;
@@ -4328,10 +4279,7 @@ $glass-themes: (
     }
   }
 
-  [data-theme="light"],
-  html[data-theme="light"],
-  body[data-theme="light"],
-  .v-theme--light {
+  html[data-theme="light"] {
     .coin-badge {
       background: #fef3c7 !important;
       border: 1.5px solid #f59e0b !important;

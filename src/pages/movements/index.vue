@@ -1894,7 +1894,7 @@ onActivated(() => {
         <div class="d-flex flex-column flex-sm-row align-center justify-space-between gap-3 w-100">
           <div class="d-flex align-center gap-4 flex-wrap">
             <div class="text-body-2 text-medium-emphasis">
-              Mostrando <strong class="text-high-emphasis">{{ paginatedMovements.length }}</strong> de <strong
+              Mostrando <strong class="text-high-emphasis">{{ paginatedMovements.length > 0 ? `${(currentPage - 1) * itemsPerPage + 1}–${(currentPage - 1) * itemsPerPage + paginatedMovements.length}` : 0 }}</strong> de <strong
                 class="text-high-emphasis">{{ movements.length }}</strong> movimientos
             </div>
             <div class="d-flex align-center gap-2" style="min-width: 140px;">

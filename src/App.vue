@@ -26,20 +26,10 @@ watch(() => global.name.value, (newTheme) => {
   }
 }, { immediate: true })
 
-// Prevenir que el navegador descarte la pestaña o resetee el estado en segundo plano
 onMounted(() => {
   if (typeof window !== 'undefined') {
     document.documentElement.setAttribute('data-theme', global.name.value)
     document.body.setAttribute('data-theme', global.name.value)
-    let tabHeartbeat = null
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        tabHeartbeat = setInterval(() => {}, 25000)
-      } else if (tabHeartbeat) {
-        clearInterval(tabHeartbeat)
-        tabHeartbeat = null
-      }
-    })
   }
 })
 </script>

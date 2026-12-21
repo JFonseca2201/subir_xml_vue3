@@ -238,7 +238,7 @@ const filteredNavItems = computed(() => {
 
     <!-- 👉 Pages -->
     <RouterView v-slot="{ Component, route }">
-      <KeepAlive :max="25">
+      <KeepAlive :max="6">
         <Component
           :is="Component"
           :key="route.fullPath"

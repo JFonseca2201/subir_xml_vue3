@@ -108,13 +108,15 @@ const headers = [
 let productsAbortController = null
 
 // Métodos
-const searchProducts = async () => {
+const searchProducts = async (silent = false) => {
   if (productsAbortController) {
     productsAbortController.abort()
   }
   productsAbortController = new AbortController()
 
-  loading.value = true
+  if (silent !== true || products.value.length === 0) {
+    loading.value = true
+  }
   try {
     const params = {
       page: currentPage.value,
@@ -430,7 +432,7 @@ onActivated(() => {
 
     return
   }
-  searchProducts()
+  searchProducts(true)
 })
 
 // Watcher para monitorear el diálogo
@@ -1043,12 +1045,12 @@ watch([
         <div
           class="d-flex flex-column flex-sm-row align-center justify-space-between gap-3 w-100 text-center text-sm-start">
           <div class="text-body-2 text-medium-emphasis">
-            Mostrando <strong class="text-high-emphasis">{{ products.length }}</strong> de <strong
+            Mostrando <strong class="text-high-emphasis">{{ totalItems === 0 ? 0 : `${(currentPage - 1) * itemsPerPage + 1}–${Math.min((currentPage - 1) * itemsPerPage + products.length, totalItems)}` }}</strong> de <strong
               class="text-high-emphasis">{{ totalItems }}</strong> productos
           </div>
-          <VPagination v-model="currentPage" :length="totalPages" rounded="circle"
+          <VPagination v-model="currentPage" :length="totalPages" :disabled="loading" rounded="circle"
             :total-visible="$vuetify.display.xs ? 4 : 7" :size="$vuetify.display.xs ? 'small' : 'default'"
-            density="comfortable" color="primary" class="my-0" @update:model-value="searchProducts" />
+            density="comfortable" color="primary" class="my-0" @update:model-value="() => searchProducts()" />
         </div>
       </VCard>
     </div>

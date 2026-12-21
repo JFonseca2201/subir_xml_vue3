@@ -913,7 +913,7 @@ onMounted(() => {
         <div
           class="d-flex flex-column flex-sm-row align-center justify-space-between gap-3 w-100 text-center text-sm-start">
           <div class="text-body-2 text-medium-emphasis">
-            Mostrando <strong class="text-high-emphasis">{{ paginatedExpenses.length }}</strong> de <strong
+            Mostrando <strong class="text-high-emphasis">{{ paginatedExpenses.length > 0 ? `${(currentPage - 1) * itemsPerPage + 1}–${(currentPage - 1) * itemsPerPage + paginatedExpenses.length}` : 0 }}</strong> de <strong
               class="text-high-emphasis">{{ filteredExpenses.length }}</strong> registros
           </div>
           <VPagination v-model="currentPage" :length="totalPages" :disabled="loading" rounded="circle"

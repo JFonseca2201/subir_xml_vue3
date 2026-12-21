@@ -544,12 +544,12 @@ onActivated(() => {
         <div
           class="d-flex flex-column flex-sm-row align-center justify-space-between gap-3 w-100 text-center text-sm-start">
           <div class="text-body-2 text-medium-emphasis">
-            Mostrando <strong class="text-high-emphasis">{{ employees.length }}</strong> de <strong
+            Mostrando <strong class="text-high-emphasis">{{ employees.length > 0 ? `${(currentPage - 1) * itemsPerPage + 1}–${(currentPage - 1) * itemsPerPage + employees.length}` : 0 }}</strong> de <strong
               class="text-high-emphasis">{{ totalItems }}</strong> empleados
           </div>
           <VPagination v-model="currentPage" :length="totalPages" :disabled="loading" rounded="circle"
             :total-visible="$vuetify.display.xs ? 4 : 7" :size="$vuetify.display.xs ? 'small' : 'default'"
-            density="comfortable" color="primary" class="my-0" @update:model-value="searchEmployees" />
+            density="comfortable" color="primary" class="my-0" />
         </div>
       </VCard>
     </div>
