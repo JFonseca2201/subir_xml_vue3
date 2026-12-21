@@ -200,7 +200,7 @@ const timelineSteps = computed(() => {
     transition="dialog-bottom-transition">
     <VCard class="custom-dialog-card elevation-12">
       <!-- Header Banner Primary (Estilo unificado del sistema) -->
-      <div class="custom-dialog-header-primary bg-primary text-white">
+      <div class="custom-dialog-header-primary">
         <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn" @click="handleClose" />
         <div class="custom-dialog-avatar">
           <VIcon icon="ri-time-line" />

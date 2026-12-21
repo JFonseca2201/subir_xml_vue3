@@ -922,14 +922,3 @@ definePage({ meta: { permission: "settings" } })
     />
   </div>
 </template>
-
-<style scoped>
-.providers-modern-table :deep(table) {
-  table-layout: fixed;
-  width: 100%;
-}
-
-.providers-modern-table :deep(.v-table__wrapper) {
-  overflow-x: hidden;
-}
-</style>

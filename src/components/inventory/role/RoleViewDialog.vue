@@ -113,7 +113,7 @@ const triggerEdit = () => {
   >
     <VCard class="custom-dialog-card role-view-card elevation-12">
       <!-- Header Banner Primary -->
-      <div class="custom-dialog-header-primary bg-primary text-white">
+      <div class="custom-dialog-header-primary">
         <VBtn
           icon="ri-close-line"
           variant="text"
@@ -324,7 +324,7 @@ const triggerEdit = () => {
 
       <!-- Footer con Acciones -->
       <VCardActions
-        class="pa-4 bg-white d-flex justify-space-between align-center"
+        class="pa-4 bg-surface d-flex justify-space-between align-center"
         style="position: sticky; bottom: 0; z-index: 2;"
       >
         <VBtn

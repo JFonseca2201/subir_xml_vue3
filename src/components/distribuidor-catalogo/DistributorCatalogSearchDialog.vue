@@ -596,9 +596,10 @@ onMounted(() => {
         </div>
         <VBtn
           color="secondary"
-          variant="tonal"
+          variant="outlined"
           prepend-icon="ri-close-line"
-          class="rounded-lg font-weight-medium ms-auto"
+          class="rounded-lg px-6 font-weight-medium ms-auto"
+          height="40"
           @click="closeDialog"
         >
           Cerrar

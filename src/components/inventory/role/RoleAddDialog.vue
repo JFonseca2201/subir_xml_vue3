@@ -159,7 +159,7 @@ const onFormReset = () => {
   >
     <VCard class="custom-dialog-card role-dialog-card elevation-12">
       <!-- Header Banner Primary -->
-      <div class="custom-dialog-header-primary bg-primary text-white">
+      <div class="custom-dialog-header-primary">
         <VBtn
           icon="ri-close-line"
           variant="text"
@@ -364,7 +364,7 @@ const onFormReset = () => {
 
       <!-- Footer con Acciones -->
       <VCardActions
-        class="pa-4 bg-white d-flex justify-end align-center gap-3"
+        class="pa-4 bg-surface d-flex justify-end align-center gap-3"
         style="position: sticky; bottom: 0; z-index: 2;"
       >
         <VBtn

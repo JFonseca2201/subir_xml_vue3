@@ -1280,7 +1280,7 @@ onActivated(() => {
         </VCardText>
 
         <VDivider />
-        <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-white"
+        <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface"
           style="position: sticky; bottom: 0; z-index: 2;">
           <VBtn variant="outlined" color="secondary" prepend-icon="ri-close-line"
             class="rounded-lg px-6 font-weight-medium" height="40" @click="isCancelDialogVisible = false">
@@ -1349,7 +1349,7 @@ onActivated(() => {
 
         <VDivider class="border-opacity-25" />
 
-        <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-white"
+        <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface"
           style="position: sticky; bottom: 0; z-index: 2;">
           <VBtn color="secondary" variant="outlined" prepend-icon="ri-close-line"
             class="rounded-lg px-6 font-weight-medium" height="40" :disabled="isMailSending"

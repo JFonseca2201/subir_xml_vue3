@@ -159,7 +159,7 @@ const cancelDelete = () => {
   >
     <VCard class="custom-dialog-card elevation-8">
       <!-- Header Banner Primary -->
-      <div class="custom-dialog-header-primary bg-primary text-white">
+      <div class="custom-dialog-header-primary">
         <VBtn
           icon="ri-close-line"
           variant="text"

@@ -56,7 +56,7 @@ watch(() => props.modelValue, newVal => {
   >
     <VCard class="custom-dialog-card">
       <!-- Header Banner Primary -->
-      <div class="custom-dialog-header-primary bg-primary text-white">
+      <div class="custom-dialog-header-primary">
         <VBtn
           icon="ri-close-line"
           variant="text"

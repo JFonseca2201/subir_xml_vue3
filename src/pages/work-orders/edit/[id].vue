@@ -1615,29 +1615,27 @@ onMounted(() => {
 
     <!-- Diálogo para escoger vehículo cuando el cliente tiene múltiples vehículos -->
     <VDialog v-model="showVehicleSuggestionDialog" max-width="580" scrollable>
-      <VCard class="custom-dialog-card rounded-xl overflow-hidden">
-        <!-- Cabecera limpia acorde al sistema -->
-        <div class="d-flex align-center justify-space-between px-5 py-4 bg-white">
-          <div class="d-flex align-center gap-3 min-w-0">
-            <VAvatar size="40" color="primary" variant="tonal" rounded="lg" class="flex-shrink-0">
-              <VIcon icon="ri-car-line" size="21" />
-            </VAvatar>
-            <div class="min-w-0">
-              <h3 class="text-subtitle-1 font-weight-bold text-high-emphasis mb-0" style="line-height: 1.25;">
-                Vehículos Registrados del Cliente
-              </h3>
-              <p class="text-caption text-medium-emphasis mb-0 mt-0.5">
-                Selecciona el vehículo que ingresa al taller
-              </p>
-            </div>
+      <VCard class="custom-dialog-card elevation-12">
+        <div class="custom-dialog-header-primary">
+          <VBtn
+            icon="ri-close-line"
+            variant="text"
+            size="small"
+            class="custom-dialog-close-btn"
+            @click="showVehicleSuggestionDialog = false"
+          />
+          <div class="custom-dialog-avatar">
+            <VIcon icon="ri-car-line" />
           </div>
-          <VBtn icon="ri-close-line" variant="text" size="small" color="secondary"
-            @click="showVehicleSuggestionDialog = false" />
+          <h3 class="custom-dialog-title">
+            Vehículos Registrados del Cliente
+          </h3>
+          <p class="custom-dialog-subtitle">
+            Selecciona el vehículo que ingresa al taller
+          </p>
         </div>
 
-        <VDivider />
-
-        <VCardText class="pa-5 bg-white" style="max-height: 440px;">
+        <VCardText class="pa-5 bg-surface" style="max-height: 440px;">
           <!-- Resumen del Cliente -->
           <div v-if="selectedClient" class="mb-4 pa-3 rounded-lg border d-flex align-center justify-space-between gap-3"
             style="background-color: #f8fafc; border-color: #e2e8f0 !important;">
@@ -1696,13 +1694,14 @@ onMounted(() => {
 
         <VDivider />
 
-        <VCardActions class="px-5 py-3 bg-white d-flex align-center justify-space-between flex-wrap gap-2">
-          <VBtn variant="flat" color="primary" size="small" prepend-icon="ri-add-line"
-            class="rounded-lg font-weight-semibold text-none px-3"
+        <VCardActions class="pa-4 bg-surface d-flex align-center justify-space-between flex-wrap gap-2">
+          <VBtn variant="elevated" color="primary" prepend-icon="ri-add-line"
+            class="rounded-lg font-weight-bold px-5" height="40"
             @click="showVehicleSuggestionDialog = false; showVehicleDialog = true">
             Registrar Nuevo Vehículo
           </VBtn>
-          <VBtn variant="flat" color="secondary" size="small" class="rounded-lg font-weight-medium text-none px-4"
+          <VBtn variant="outlined" color="secondary" prepend-icon="ri-close-line"
+            class="rounded-lg font-weight-medium px-5" height="40"
             @click="showVehicleSuggestionDialog = false">
             Continuar sin vehículo
           </VBtn>
@@ -1711,34 +1710,3 @@ onMounted(() => {
     </VDialog>
   </div>
 </template>
-
-<style scoped>
-.wo-vehicle-option-row {
-  border-color: #e2e8f0 !important;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
-}
-
-.wo-vehicle-option-row:hover {
-  border-color: rgb(var(--v-theme-primary)) !important;
-  background-color: rgba(var(--v-theme-primary), 0.03) !important;
-}
-
-.stock-insufficient-pill {
-  background-color: transparent !important;
-  color: #dc2626 !important;
-  border: none !important;
-  padding: 0 !important;
-  border-radius: 0 !important;
-  font-size: 0.68rem !important;
-  line-height: 1.2 !important;
-  font-weight: 600 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 3px !important;
-}
-
-.stock-insufficient-pill:hover {
-  color: #b91c1c !important;
-  text-decoration: underline;
-}
-</style>

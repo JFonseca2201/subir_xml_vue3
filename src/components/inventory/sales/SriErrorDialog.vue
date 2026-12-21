@@ -80,25 +80,29 @@ const onResend = () => {
     max-width="620"
     @update:model-value="val => emit('update:isDialogVisible', val)"
   >
-    <VCard class="rounded-xl border border-error border-opacity-25 overflow-hidden">
-      <VCardItem class="bg-error-lighten-5 pa-4">
-        <template #prepend>
-          <VIcon
-            icon="ri-alert-line"
-            color="error"
-            size="28"
-          />
-        </template>
-        <VCardTitle class="text-h6 font-weight-bold text-error">
+    <VCard class="custom-dialog-card elevation-12">
+      <div class="custom-dialog-header-error">
+        <VBtn
+          icon="ri-close-line"
+          variant="text"
+          size="small"
+          class="custom-dialog-close-btn"
+          :disabled="isSyncing || isResending"
+          @click="closeDialog"
+        />
+        <div class="custom-dialog-avatar">
+          <VIcon icon="ri-alert-line" />
+        </div>
+        <h3 class="custom-dialog-title">
           Detalle de Respuesta SRI
-        </VCardTitle>
-        <VCardSubtitle
+        </h3>
+        <p
           v-if="sale?.document_number"
-          class="text-caption text-medium-emphasis"
+          class="custom-dialog-subtitle"
         >
           Factura {{ sale.document_number }}
-        </VCardSubtitle>
-      </VCardItem>
+        </p>
+      </div>
 
       <VCardText class="pa-5">
         <p class="text-body-2 text-medium-emphasis mb-3">
@@ -145,6 +149,9 @@ const onResend = () => {
           <VBtn
             color="secondary"
             variant="outlined"
+            prepend-icon="ri-close-line"
+            class="rounded-lg px-5 font-weight-medium"
+            height="40"
             :disabled="isSyncing || isResending"
             @click="closeDialog"
           >

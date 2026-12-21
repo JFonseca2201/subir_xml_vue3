@@ -1149,7 +1149,7 @@ onActivated(() => {
           </div>
         </VCardText>
 
-        <VCardActions class="pa-4 border-top-light d-flex justify-end align-center gap-3 bg-white flex-wrap"
+        <VCardActions class="pa-4 border-top-light d-flex justify-end align-center gap-3 bg-surface flex-wrap"
           style="position: sticky; bottom: 0; z-index: 2;">
           <VBtn color="success" variant="elevated" prepend-icon="ri-file-pdf-line"
             class="rounded-lg px-6 font-weight-bold" height="40" @click="generateSinglePDF(selectedPedido)">
@@ -1325,7 +1325,7 @@ onActivated(() => {
           </div>
         </VCardText>
 
-        <VCardActions class="pa-4 bg-white d-flex justify-end align-center gap-3 border-t"
+        <VCardActions class="pa-4 bg-surface d-flex justify-end align-center gap-3 border-t"
           style="position: sticky; bottom: 0; z-index: 2;">
           <VBtn color="secondary" variant="outlined" prepend-icon="ri-close-line"
             class="rounded-lg px-6 font-weight-medium" height="40" @click="isRepuestosDialogVisible = false">
@@ -1339,7 +1339,7 @@ onActivated(() => {
     <VDialog v-model="showDeleteDialog" scrollable max-width="500" persistent transition="dialog-bottom-transition">
       <VCard v-if="pedidoToDelete" class="custom-dialog-card elevation-12">
         <!-- Header Banner Primary (Color del sistema) -->
-        <div class="custom-dialog-header-primary bg-primary text-white">
+        <div class="custom-dialog-header-primary">
           <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
             :disabled="deleteLoading" @click="closeDeleteDialog" />
           <div class="custom-dialog-avatar">

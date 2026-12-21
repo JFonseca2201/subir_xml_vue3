@@ -222,7 +222,7 @@ const generateSinglePDF = sale => {
       style="overflow: hidden; max-height: 85vh; display: flex; flex-direction: column;"
     >
       <!-- Header Banner Primary (Estilo estándar de diálogos del sistema) -->
-      <div class="custom-dialog-header-primary bg-primary text-white">
+      <div class="custom-dialog-header-primary">
         <VBtn
           icon="ri-close-line"
           variant="text"
@@ -579,9 +579,9 @@ const generateSinglePDF = sale => {
 
         <VBtn
           color="secondary"
-          variant="tonal"
+          variant="outlined"
           prepend-icon="ri-close-line"
-          class="rounded-lg px-6 font-weight-bold ms-auto"
+          class="rounded-lg px-6 font-weight-medium ms-auto"
           height="40"
           @click="closeDialog"
         >

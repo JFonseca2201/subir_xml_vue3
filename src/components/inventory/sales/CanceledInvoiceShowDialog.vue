@@ -97,7 +97,7 @@ const downloadRide = () => {
     @update:model-value="val => emit('update:isDialogVisible', val)">
     <VCard class="custom-dialog-card elevation-10">
       <!-- Header Banner Estándar del Sistema (Alineado 100% al Tema Activo) -->
-      <div class="custom-dialog-header-primary bg-primary text-white">
+      <div class="custom-dialog-header-primary">
         <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
           @click="emit('update:isDialogVisible', false)" />
         <div class="custom-dialog-avatar">

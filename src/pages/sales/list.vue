@@ -2062,24 +2062,3 @@ onActivated(() => {
       :sale-data="canceledSaleData" :loading="canceledLoading" />
   </div>
 </template>
-
-<style scoped>
-.mail-action-dot {
-  position: absolute;
-  top: -2px;
-  right: -2px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  border: 2px solid rgb(var(--v-theme-surface));
-  pointer-events: none;
-}
-
-.mail-dot-sent {
-  background-color: #22c55e;
-}
-
-.mail-dot-failed {
-  background-color: #ef4444;
-}
-</style>

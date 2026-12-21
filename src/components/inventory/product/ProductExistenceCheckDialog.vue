@@ -148,35 +148,26 @@ watch(activeFilter, () => {
     scrollable
     transition="dialog-bottom-transition"
   >
-    <VCard class="product-lookup-card rounded-xl elevation-24">
-      <!-- Encabezado Limpio -->
-      <VCardTitle class="bg-primary text-white py-3 px-5 d-flex align-center justify-space-between flex-none">
-        <div class="d-flex align-center gap-3">
-          <VIcon
-            icon="ri-search-eye-line"
-            size="22"
-            color="white"
-          />
-          <div>
-            <div class="text-subtitle-1 font-weight-bold text-white leading-tight">
-              Coincidencias en Catálogo
-            </div>
-            <div
-              class="text-caption text-white opacity-80"
-              style="font-size: 11px;"
-            >
-              Comprueba los productos existentes antes de registrar
-            </div>
-          </div>
-        </div>
+    <VCard class="custom-dialog-card product-lookup-card elevation-24">
+      <!-- Encabezado Estándar -->
+      <div class="custom-dialog-header-primary">
         <VBtn
           icon="ri-close-line"
           variant="text"
-          color="white"
           size="small"
+          class="custom-dialog-close-btn"
           @click="show = false"
         />
-      </VCardTitle>
+        <div class="custom-dialog-avatar">
+          <VIcon icon="ri-search-eye-line" />
+        </div>
+        <h3 class="custom-dialog-title">
+          Coincidencias en Catálogo
+        </h3>
+        <p class="custom-dialog-subtitle">
+          Comprueba los productos existentes antes de registrar
+        </p>
+      </div>
 
       <VCardText
         class="pa-4 overflow-y-auto"

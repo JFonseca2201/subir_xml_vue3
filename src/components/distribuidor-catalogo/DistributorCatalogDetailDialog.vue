@@ -339,14 +339,13 @@ const copyText = async (text, label = 'Texto') => {
       </VCardText>
 
       <!-- 4. BOTONCITO PARA CERRAR -->
-      <VCardActions class="pa-4 pt-1 bg-surface border-t">
+      <VCardActions class="pa-4 bg-surface border-t d-flex justify-end align-center">
         <VBtn
           color="secondary"
-          variant="tonal"
-          block
-          size="large"
+          variant="outlined"
           prepend-icon="ri-close-line"
-          class="font-weight-bold rounded-lg"
+          class="rounded-lg px-6 font-weight-medium"
+          height="40"
           @click="closeDialog"
         >
           Cerrar

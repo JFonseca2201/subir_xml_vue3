@@ -453,7 +453,7 @@ onMounted(async () => {
   >
     <VCard class="custom-dialog-card">
       <!-- Header Banner Primary -->
-      <div class="custom-dialog-header-primary bg-primary text-white">
+      <div class="custom-dialog-header-primary">
         <VBtn
           icon="ri-close-line"
           variant="text"
@@ -603,6 +603,8 @@ onMounted(async () => {
                 v-model="form.amount"
                 label="Monto a Pagar"
                 type="number"
+                step="0.01"
+                min="0.01"
                 prefix="$"
                 placeholder="0.00"
                 :rules="[v => !!v && v > 0 || 'El monto debe ser mayor a 0']"
@@ -902,7 +904,7 @@ onMounted(async () => {
           <VDivider />
 
           <VCardActions
-            class="pa-4 d-flex justify-end align-center gap-3 bg-white"
+            class="pa-4 d-flex justify-end align-center gap-3 bg-surface"
             style="position: sticky; bottom: 0; z-index: 2;"
           >
             <VBtn

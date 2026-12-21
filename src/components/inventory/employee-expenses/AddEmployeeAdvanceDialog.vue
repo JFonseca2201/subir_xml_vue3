@@ -227,7 +227,7 @@ onMounted(() => {
   <VDialog v-model="show" scrollable max-width="560" :fullscreen="$vuetify.display.smAndDown" persistent>
     <VCard class="custom-dialog-card">
       <!-- Header Banner Primary -->
-      <div class="custom-dialog-header-primary bg-primary text-white">
+      <div class="custom-dialog-header-primary">
         <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn" @click="closeDialog" />
         <div class="custom-dialog-avatar">
           <VIcon icon="ri-hand-coin-line" />
@@ -272,7 +272,7 @@ onMounted(() => {
                   label="Empleado" placeholder="Seleccionar empleado" :rules="[v => !!v]" required />
               </VCol>
               <VCol cols="4">
-                <VTextField v-model="form.amount" label="Monto" type="number" prefix="$" placeholder="0.00"
+                <VTextField v-model="form.amount" label="Monto" type="number" step="0.01" min="0.01" prefix="$" placeholder="0.00"
                   :rules="[v => !!v && v > 0]" required />
               </VCol>
 
@@ -335,7 +335,7 @@ onMounted(() => {
             </VRow>
           </VCardText>
           <VDivider />
-          <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-white"
+          <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface"
             style="position: sticky; bottom: 0; z-index: 2;">
             <VBtn color="secondary" variant="outlined" prepend-icon="ri-close-line"
               class="rounded-lg px-6 font-weight-medium" height="40" @click="closeDialog">

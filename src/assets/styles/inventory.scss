@@ -10560,6 +10560,11 @@ td .d-flex .v-btn,
 .v-dialog .sale-dialog-header-banner,
 .v-dialog .product-quick-header,
 .v-dialog .profile-header-banner,
+.v-dialog .advance-dialog-header,
+.v-dialog .note-dialog-header,
+.v-dialog .pdf-preview-header,
+.v-dialog .invoice-dialog-header,
+.v-dialog .xml-dialog-header,
 .v-dialog [class*="dialog-header"],
 .v-dialog [class*="header-primary"],
 .custom-dialog-header-primary,
@@ -10568,7 +10573,7 @@ td .d-flex .v-btn,
   border-top-right-radius: 20px !important;
   border-bottom-left-radius: 0 !important;
   border-bottom-right-radius: 0 !important;
-  background: linear-gradient(135deg, #666CFF 0%, #5B61EB 50%, #4F54E5 100%) !important;
+  background: var(--bg-dialog-header, linear-gradient(135deg, #666CFF 0%, #5B61EB 50%, #4F54E5 100%)) !important;
   color: #ffffff !important;
   padding: 1.5rem 1.5rem 1.25rem 1.5rem !important;
   position: relative !important;
@@ -10784,7 +10789,7 @@ td .d-flex .v-btn,
   }
 }
 
-// 1.2 Pie de Página de V-Dialogs (Footer)
+// 1.2 Pie de Página de V-Dialogs (Footer Estandarizado por Tema)
 .v-dialog .v-card-actions,
 .v-dialog .v-card>.v-card-actions,
 .custom-dialog-card .v-card-actions,
@@ -10793,7 +10798,6 @@ td .d-flex .v-btn,
 .v-dialog .dialog-actions-responsive,
 .v-dialog .v-card-actions[style*="sticky"],
 .v-card-actions.dialog-actions-responsive,
-.v-dialog .v-card>div:last-child,
 .v-dialog .v-card>footer:last-child {
   border-bottom-left-radius: 20px !important;
   border-bottom-right-radius: 20px !important;
@@ -10801,11 +10805,41 @@ td .d-flex .v-btn,
   border-top-right-radius: 0 !important;
   clip-path: inset(0 0 0 0 round 0 0 20px 20px) !important;
   -webkit-clip-path: inset(0 0 0 0 round 0 0 20px 20px) !important;
-  background: #ffffff !important;
-  border-top: 1px solid #e2e8f0 !important;
+  background: var(--bg-dialog, #ffffff) !important;
+  border-top: 1px solid var(--border-glass, #e2e8f0) !important;
   box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.04) !important;
-  padding: 1rem 1.5rem !important;
+  padding: 0.9rem 1.5rem !important;
+  gap: 10px !important;
   overflow: hidden !important;
+
+  // Regla base uniforme para TODOS los botones de acción del footer (excluyendo icon-only)
+  .v-btn:not(.v-btn--icon) {
+    min-height: 40px !important;
+    height: 40px !important;
+    padding-left: 18px !important;
+    padding-right: 18px !important;
+    border-radius: 10px !important;
+    font-size: 0.855rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.01em !important;
+    text-transform: none !important;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+
+    .v-btn__prepend {
+      margin-inline-end: 6px !important;
+    }
+
+    .v-btn__append {
+      margin-inline-start: 6px !important;
+    }
+
+    .v-icon,
+    i.v-icon {
+      font-size: 18px !important;
+      width: 18px !important;
+      height: 18px !important;
+    }
+  }
 }
 
 .v-dialog .bg-card-footer {
@@ -10823,27 +10857,20 @@ td .d-flex .v-btn,
   }
 }
 
-// Botones secundarios / cerrar en footer de diálogos (Modo Claro / Taller)
+// Botones secundarios / cancelar / cerrar en footer de diálogos (Modo Claro / Light-Glass / Taller)
 .v-dialog .v-card-actions .btn-close-footer,
 .v-dialog .v-card-actions .v-btn.btn-close-footer,
-.v-dialog .v-card-actions .v-btn--variant-outlined,
-.v-dialog .v-card-actions .v-btn--variant-tonal,
-.v-dialog .v-card-actions .text-secondary,
-.v-dialog .v-card-actions .v-btn[color="secondary"],
-.custom-dialog-card .v-card-actions .v-btn[color="secondary"],
-.custom-dialog-card .v-card-actions .v-btn--variant-outlined,
-.custom-dialog-card .v-card-actions .v-btn--variant-tonal {
+.v-dialog .v-card-actions .v-btn.text-secondary:not(.v-btn--icon),
+.v-dialog .v-card-actions .v-btn[color="secondary"]:not(.v-btn--icon),
+.v-dialog .v-card-actions .v-btn--variant-outlined:not([color="primary"]):not([color="error"]):not([color="success"]):not([color="warning"]):not([color="info"]):not(.v-btn--icon),
+.custom-dialog-card .v-card-actions .v-btn[color="secondary"]:not(.v-btn--icon),
+.custom-dialog-card .v-card-actions .v-btn--variant-outlined:not([color="primary"]):not([color="error"]):not([color="success"]):not([color="warning"]):not([color="info"]):not(.v-btn--icon) {
   background: #f8fafc !important;
   background-color: #f8fafc !important;
   border: 1.5px solid #cbd5e1 !important;
   color: #0f172a !important;
   -webkit-text-fill-color: #0f172a !important;
-  font-weight: 700 !important;
-  font-size: 0.875rem !important;
-  letter-spacing: 0.01em !important;
-  border-radius: 10px !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important;
 
   .v-btn__overlay,
   .v-btn__underlay {
@@ -10870,7 +10897,7 @@ td .d-flex .v-btn,
     color: #000000 !important;
     -webkit-text-fill-color: #000000 !important;
     transform: translateY(-1px) !important;
-    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.08) !important;
+    box-shadow: 0 3px 6px rgba(15, 23, 42, 0.08) !important;
 
     .v-btn__content,
     .v-btn__content span,
@@ -10884,17 +10911,15 @@ td .d-flex .v-btn,
   }
 }
 
-// Botón primario de acción en pie de página de diálogos
-.v-dialog .v-card-actions .v-btn.bg-primary,
-.v-dialog .v-card-actions .v-btn[color="primary"]:not(.v-btn--variant-outlined),
-.custom-dialog-card .v-card-actions .v-btn.bg-primary,
-.custom-dialog-card .v-card-actions .v-btn[color="primary"]:not(.v-btn--variant-outlined) {
+// Botón primario de acción en pie de página de diálogos (Tema Light / Dark / Glass)
+.v-dialog .v-card-actions .v-btn.bg-primary:not(.v-btn--icon),
+.v-dialog .v-card-actions .v-btn[color="primary"]:not(.v-btn--variant-outlined):not(.v-btn--variant-text):not(.v-btn--variant-tonal):not(.v-btn--icon),
+.custom-dialog-card .v-card-actions .v-btn.bg-primary:not(.v-btn--icon),
+.custom-dialog-card .v-card-actions .v-btn[color="primary"]:not(.v-btn--variant-outlined):not(.v-btn--variant-text):not(.v-btn--variant-tonal):not(.v-btn--icon) {
   background: linear-gradient(135deg, #666CFF 0%, #5B61EB 100%) !important;
   color: #ffffff !important;
-  font-weight: 700 !important;
-  border-radius: 10px !important;
   border: none !important;
-  box-shadow: 0 3px 10px rgba(102, 108, 255, 0.35) !important;
+  box-shadow: 0 3px 10px rgba(102, 108, 255, 0.32) !important;
 
   .v-btn__overlay,
   .v-btn__underlay {
@@ -10914,7 +10939,91 @@ td .d-flex .v-btn,
 
   &:hover {
     background: linear-gradient(135deg, #5B61EB 0%, #4F54E5 100%) !important;
-    box-shadow: 0 5px 14px rgba(102, 108, 255, 0.45) !important;
+    box-shadow: 0 5px 14px rgba(102, 108, 255, 0.42) !important;
+    transform: translateY(-1px) !important;
+  }
+}
+
+// Botón primario en Tema Taller (Rojo Vino institucional)
+[data-theme="taller"],
+.v-theme--taller {
+  .v-dialog .v-card-actions .v-btn.bg-primary:not(.v-btn--icon),
+  .v-dialog .v-card-actions .v-btn[color="primary"]:not(.v-btn--variant-outlined):not(.v-btn--variant-text):not(.v-btn--variant-tonal):not(.v-btn--icon),
+  .custom-dialog-card .v-card-actions .v-btn.bg-primary:not(.v-btn--icon),
+  .custom-dialog-card .v-card-actions .v-btn[color="primary"]:not(.v-btn--variant-outlined):not(.v-btn--variant-text):not(.v-btn--variant-tonal):not(.v-btn--icon) {
+    background: linear-gradient(135deg, #8A1538 0%, #600A1F 100%) !important;
+    box-shadow: 0 3px 10px rgba(138, 21, 56, 0.34) !important;
+
+    &:hover {
+      background: linear-gradient(135deg, #74102E 0%, #4F0718 100%) !important;
+      box-shadow: 0 5px 14px rgba(138, 21, 56, 0.44) !important;
+    }
+  }
+}
+
+// Botones semánticos elevados en pie de página de diálogos (Error, Success, Warning)
+.v-dialog .v-card-actions .v-btn.bg-error:not(.v-btn--icon),
+.v-dialog .v-card-actions .v-btn[color="error"]:not(.v-btn--variant-outlined):not(.v-btn--variant-text):not(.v-btn--variant-tonal):not(.v-btn--icon) {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 3px 10px rgba(239, 68, 68, 0.3) !important;
+
+  .v-btn__content,
+  .v-btn__content span,
+  .v-btn__content .v-icon,
+  i.v-icon {
+    color: #ffffff !important;
+    fill: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+  }
+
+  &:hover {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
+    transform: translateY(-1px) !important;
+  }
+}
+
+.v-dialog .v-card-actions .v-btn.bg-success:not(.v-btn--icon),
+.v-dialog .v-card-actions .v-btn[color="success"]:not(.v-btn--variant-outlined):not(.v-btn--variant-text):not(.v-btn--variant-tonal):not(.v-btn--icon) {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 3px 10px rgba(16, 185, 129, 0.3) !important;
+
+  .v-btn__content,
+  .v-btn__content span,
+  .v-btn__content .v-icon,
+  i.v-icon {
+    color: #ffffff !important;
+    fill: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+  }
+
+  &:hover {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+    transform: translateY(-1px) !important;
+  }
+}
+
+.v-dialog .v-card-actions .v-btn.bg-warning:not(.v-btn--icon),
+.v-dialog .v-card-actions .v-btn[color="warning"]:not(.v-btn--variant-outlined):not(.v-btn--variant-text):not(.v-btn--variant-tonal):not(.v-btn--icon) {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 3px 10px rgba(245, 158, 11, 0.3) !important;
+
+  .v-btn__content,
+  .v-btn__content span,
+  .v-btn__content .v-icon,
+  i.v-icon {
+    color: #ffffff !important;
+    fill: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+  }
+
+  &:hover {
+    background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important;
     transform: translateY(-1px) !important;
   }
 }
@@ -10952,12 +11061,10 @@ td .d-flex .v-btn,
 
   .v-dialog .v-card-actions .btn-close-footer,
   .v-dialog .v-card-actions .v-btn.btn-close-footer,
-  .v-dialog .v-card-actions .v-btn[color="secondary"],
-  .v-dialog .v-card-actions .v-btn.v-btn--variant-outlined,
-  .v-dialog .v-card-actions .v-btn.v-btn--variant-tonal,
-  .custom-dialog-card .v-card-actions .v-btn[color="secondary"],
-  .custom-dialog-card .v-card-actions .v-btn--variant-outlined,
-  .custom-dialog-card .v-card-actions .v-btn--variant-tonal {
+  .v-dialog .v-card-actions .v-btn[color="secondary"]:not(.v-btn--icon),
+  .v-dialog .v-card-actions .v-btn.v-btn--variant-outlined:not([color="primary"]):not([color="error"]):not([color="success"]):not([color="warning"]):not([color="info"]):not(.v-btn--icon),
+  .custom-dialog-card .v-card-actions .v-btn[color="secondary"]:not(.v-btn--icon),
+  .custom-dialog-card .v-card-actions .v-btn--variant-outlined:not([color="primary"]):not([color="error"]):not([color="success"]):not([color="warning"]):not([color="info"]):not(.v-btn--icon) {
     background: rgba(255, 255, 255, 0.08) !important;
     background-color: rgba(255, 255, 255, 0.08) !important;
     border: 1.5px solid rgba(255, 255, 255, 0.28) !important;
@@ -13199,4 +13306,504 @@ td .d-flex .v-btn.v-btn--variant-tonal.v-btn--icon:not(.btn-attach-comprobante),
     background: rgb(var(--v-theme-surface)) !important;
     color: rgb(var(--v-theme-on-surface)) !important;
   }
+}
+
+// ==========================================================================
+// ESTILOS CENTRALIZADOS DE PÁGINAS (MIGRADOS DESDE src/pages/)
+// ==========================================================================
+
+// --- Aportes de Capital (pages/aportes/index.vue) ---
+.aportes-day-card {
+  transition: box-shadow 0.2s ease;
+}
+
+.aportes-day-header {
+  background-color: rgba(var(--v-theme-on-surface), 0.02);
+}
+
+.aportes-day-table table {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.aportes-thead-row th {
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em;
+  color: rgba(var(--v-theme-on-surface), 0.62) !important;
+  background-color: rgba(var(--v-theme-on-surface), 0.015);
+  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+
+.aporte-row td {
+  vertical-align: middle;
+}
+
+.aportes-desc-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.4;
+}
+
+// --- Tablas Fijas: Clientes, Vehículos y Proveedores ---
+.client-modern-table table,
+.vehicle-modern-table table,
+.providers-modern-table table {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.providers-modern-table .v-table__wrapper {
+  overflow-x: hidden;
+}
+
+// --- Catálogo de Distribuidores PDF (pages/distribuidor-catalogo/index.vue) ---
+.dialog-table-header {
+  background-color: rgba(var(--v-theme-primary), 0.04) !important;
+  border-bottom: 2px solid rgba(var(--v-theme-primary), 0.18) !important;
+}
+
+.catalog-highlight {
+  background-color: rgba(var(--v-theme-primary), 0.22) !important;
+  color: rgb(var(--v-theme-primary)) !important;
+  font-weight: 800;
+  font-size: 0.9375rem;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+.pdf-snippet-quote {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: rgba(var(--v-theme-on-surface), 0.95);
+  border-inline-start: 4px solid rgb(var(--v-theme-primary));
+  padding-inline-start: 14px;
+  padding-block: 6px;
+  background-color: rgba(var(--v-theme-on-surface), 0.025);
+  border-radius: 0 8px 8px 0;
+  word-break: break-word;
+  white-space: normal;
+}
+
+.pdf-snippet-line {
+  display: block;
+  padding: 5px 0;
+  line-height: 1.5;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  letter-spacing: 0.01em;
+
+  &:not(:last-child) {
+    border-bottom: 1px dashed rgba(var(--v-theme-on-surface), 0.12);
+    margin-bottom: 4px;
+  }
+}
+
+.pdf-line-code-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.14);
+  background-color: rgb(var(--v-theme-surface));
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.pdf-snippet-more {
+  display: block;
+  font-size: 0.75rem;
+  color: rgba(var(--v-theme-on-surface), 0.55);
+  font-style: italic;
+  margin-top: 5px;
+}
+
+.rotate-animation {
+  animation: spin 1.4s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pdf-catalog-row:hover,
+.pdf-result-row:hover {
+  background-color: rgba(var(--v-theme-primary), 0.035) !important;
+}
+
+.distributor-pdf-table {
+  table-layout: fixed !important;
+  width: 100% !important;
+
+  th {
+    padding-block: 14px !important;
+    vertical-align: middle !important;
+    letter-spacing: 0.4px;
+  }
+
+  td {
+    padding-block: 16px !important;
+    vertical-align: middle !important;
+  }
+}
+
+// --- Asistencias y Vacaciones (pages/employees/attendance.vue) ---
+.min-w-0 {
+  min-width: 0;
+}
+
+.attendance-clean-tabs,
+.attendance-clean-tabs .v-slide-group,
+.attendance-clean-tabs .v-tabs-bar {
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+
+.attendance-clean-tabs {
+  .v-tab__slider {
+    display: none !important;
+  }
+
+  .v-tab {
+    border-radius: 0 !important;
+    border-bottom: 2px solid transparent !important;
+    box-shadow: none !important;
+    text-transform: none !important;
+    margin-bottom: -1px;
+
+    &.v-tab--selected {
+      border-bottom: 2px solid rgb(var(--v-theme-primary)) !important;
+      box-shadow: none !important;
+    }
+  }
+}
+
+.notice-row + .notice-row {
+  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity, 0.12));
+}
+
+// --- Compra Manual (pages/invoice/manual-purchase.vue) ---
+.hover-product-title {
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: rgb(var(--v-theme-primary)) !important;
+    text-decoration: underline;
+  }
+}
+
+.hover-brand-chip {
+  transition: all 0.15s ease;
+
+  &:hover {
+    background-color: rgba(var(--v-theme-primary), 0.08) !important;
+    border-color: rgb(var(--v-theme-primary)) !important;
+    transform: translateY(-1px);
+  }
+}
+
+.item-type-select-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 6px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+  user-select: none;
+
+  .btn-main-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1.2;
+  }
+
+  .btn-sub-title {
+    font-size: 0.67rem;
+    color: #64748b;
+    margin-top: 2px;
+  }
+
+  &:hover {
+    border-color: #cbd5e1;
+    background: #f1f5f9;
+  }
+
+  &.active {
+    border-width: 2px;
+
+    &.primary-active {
+      border-color: #4f46e5;
+      background: #eef2ff;
+
+      .v-icon,
+      .btn-main-title {
+        color: #4338ca !important;
+      }
+    }
+
+    &.warning-active {
+      border-color: #d97706;
+      background: #fffbeb;
+
+      .v-icon,
+      .btn-main-title {
+        color: #b45309 !important;
+      }
+    }
+
+    &.info-active {
+      border-color: #0284c7;
+      background: #f0f9ff;
+
+      .v-icon,
+      .btn-main-title {
+        color: #0369a1 !important;
+      }
+    }
+  }
+}
+
+.purchase-type-radio-container {
+  min-width: max-content;
+}
+
+.custom-radio-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px 0 9px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+
+  .custom-radio-circle {
+    width: 17px;
+    height: 17px;
+    min-width: 17px;
+    min-height: 17px;
+    border-radius: 50%;
+    border: 2px solid #cbd5e1;
+    background: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-sizing: border-box;
+
+    .custom-radio-dot {
+      width: 7px;
+      height: 7px;
+      min-width: 7px;
+      min-height: 7px;
+      border-radius: 50%;
+      background: transparent;
+      transform: scale(0);
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-sizing: border-box;
+    }
+  }
+
+  .pill-icon {
+    color: #64748b;
+    transition: all 0.2s ease;
+  }
+
+  .pill-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #475569;
+    letter-spacing: 0.1px;
+    transition: color 0.2s ease;
+  }
+
+  &:hover:not(.is-disabled) {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+
+    .custom-radio-circle {
+      border-color: #94a3b8;
+    }
+  }
+
+  &.is-active {
+    &.type-products {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.16);
+
+      .custom-radio-circle {
+        border-color: #4f46e5;
+        background: #ffffff;
+
+        .custom-radio-dot {
+          background: #4f46e5;
+          transform: scale(1);
+        }
+      }
+
+      .pill-icon {
+        color: #4f46e5;
+        transform: scale(1.08);
+      }
+
+      .pill-label {
+        color: #3730a3;
+        font-weight: 700;
+      }
+    }
+
+    &.type-supplies {
+      border-color: #d97706;
+      background: #fffbeb;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.16);
+
+      .custom-radio-circle {
+        border-color: #d97706;
+        background: #ffffff;
+
+        .custom-radio-dot {
+          background: #d97706;
+          transform: scale(1);
+        }
+      }
+
+      .pill-icon {
+        color: #d97706;
+        transform: scale(1.08);
+      }
+
+      .pill-label {
+        color: #92400e;
+        font-weight: 700;
+      }
+    }
+
+    &.type-expenses {
+      border-color: #0284c7;
+      background: #f0f9ff;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.16);
+
+      .custom-radio-circle {
+        border-color: #0284c7;
+        background: #ffffff;
+
+        .custom-radio-dot {
+          background: #0284c7;
+          transform: scale(1);
+        }
+      }
+
+      .pill-icon {
+        color: #0284c7;
+        transform: scale(1.08);
+      }
+
+      .pill-label {
+        color: #075985;
+        font-weight: 700;
+      }
+    }
+  }
+
+  &.is-disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+}
+
+// --- Movimientos y Transferencias (pages/movements/index.vue, pages/transfers/index.vue) ---
+.movements-modern-table,
+.transfers-modern-table {
+  width: 100% !important;
+
+  thead tr th {
+    font-size: 0.75rem !important;
+    letter-spacing: 0.04em !important;
+    color: rgba(var(--v-theme-on-surface), 0.75) !important;
+  }
+
+  tbody tr.movement-table-row,
+  tbody tr.transfer-table-row {
+    td {
+      border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.06) !important;
+    }
+
+    &:hover td {
+      background-color: rgba(var(--v-theme-primary), 0.03) !important;
+    }
+  }
+}
+
+// --- Ventas y Órdenes de Trabajo (pages/sales/*, pages/work-orders/*) ---
+.stock-insufficient-pill {
+  background-color: transparent !important;
+  color: #dc2626 !important;
+  border: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  font-size: 0.68rem !important;
+  line-height: 1.2 !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+
+  &:hover {
+    color: #b91c1c !important;
+    text-decoration: underline;
+  }
+}
+
+.wo-vehicle-option-row {
+  border-color: #e2e8f0 !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+
+  &:hover {
+    border-color: rgb(var(--v-theme-primary)) !important;
+    background-color: rgba(var(--v-theme-primary), 0.03) !important;
+  }
+}
+
+.mail-action-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid rgb(var(--v-theme-surface));
+  pointer-events: none;
+}
+
+.mail-dot-sent {
+  background-color: #22c55e;
+}
+
+.mail-dot-failed {
+  background-color: #ef4444;
 }

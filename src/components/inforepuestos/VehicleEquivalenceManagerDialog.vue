@@ -736,15 +736,25 @@ const confirmDelete = async () => {
 
   <!-- Sub-Modal: Crear / Editar Equivalencia -->
   <VDialog v-model="isFormOpen" max-width="680" scrollable>
-    <VCard class="rounded-xl overflow-hidden">
-      <div class="pa-4 px-5 bg-primary text-white d-flex align-center justify-space-between">
-        <div class="d-flex align-center gap-2">
-          <VIcon :icon="editingRecord ? 'ri-edit-line' : 'ri-add-circle-line'" size="22" />
-          <span class="text-subtitle-1 font-weight-bold">
-            {{ editingRecord ? 'Editar Equivalencia' : 'Nueva Equivalencia en Diccionario' }}
-          </span>
+    <VCard class="custom-dialog-card elevation-12">
+      <div class="custom-dialog-header-primary">
+        <VBtn
+          icon="ri-close-line"
+          variant="text"
+          size="small"
+          class="custom-dialog-close-btn"
+          :disabled="isSaving"
+          @click="isFormOpen = false"
+        />
+        <div class="custom-dialog-avatar">
+          <VIcon :icon="editingRecord ? 'ri-edit-line' : 'ri-add-circle-line'" />
         </div>
-        <VBtn icon="ri-close-line" variant="text" color="white" size="small" @click="isFormOpen = false" />
+        <h3 class="custom-dialog-title">
+          {{ editingRecord ? 'Editar Equivalencia' : 'Nueva Equivalencia en Diccionario' }}
+        </h3>
+        <p class="custom-dialog-subtitle">
+          Registra o actualiza compatibilidades entre modelos de vehículos
+        </p>
       </div>
 
       <VCardText class="pa-5">
@@ -855,11 +865,27 @@ const confirmDelete = async () => {
       </VCardText>
 
       <VDivider />
-      <VCardActions class="pa-4 justify-end gap-2">
-        <VBtn variant="outlined" color="secondary" :disabled="isSaving" @click="isFormOpen = false">
+      <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface">
+        <VBtn
+          variant="outlined"
+          color="secondary"
+          prepend-icon="ri-close-line"
+          class="rounded-lg px-5 font-weight-medium"
+          height="40"
+          :disabled="isSaving"
+          @click="isFormOpen = false"
+        >
           Cancelar
         </VBtn>
-        <VBtn color="primary" variant="elevated" prepend-icon="ri-save-3-line" :loading="isSaving" @click="saveEquivalence">
+        <VBtn
+          color="primary"
+          variant="elevated"
+          prepend-icon="ri-save-3-line"
+          class="rounded-lg px-6 font-weight-bold"
+          height="40"
+          :loading="isSaving"
+          @click="saveEquivalence"
+        >
           {{ editingRecord ? 'Actualizar' : 'Guardar' }}
         </VBtn>
       </VCardActions>
@@ -867,26 +893,61 @@ const confirmDelete = async () => {
   </VDialog>
 
   <!-- Sub-Modal: Confirmar Eliminación -->
-  <VDialog v-model="isDeleteOpen" max-width="440">
-    <VCard class="rounded-xl pa-5 text-center">
-      <VAvatar size="56" color="error" variant="tonal" class="mx-auto mb-3">
-        <VIcon icon="ri-delete-bin-line" size="28" />
-      </VAvatar>
-      <h4 class="text-h6 font-weight-bold mb-2">
-        ¿Eliminar esta equivalencia?
-      </h4>
-      <p class="text-body-2 text-medium-emphasis mb-4">
-        Se eliminará la regla entre <strong>{{ recordToDelete?.source_model }}</strong> y
-        <strong>{{ recordToDelete?.compatible_model }}</strong>.
-      </p>
-      <div class="d-flex justify-center gap-3">
-        <VBtn variant="outlined" color="secondary" :disabled="isDeleting" @click="isDeleteOpen = false">
+  <VDialog v-model="isDeleteOpen" max-width="460">
+    <VCard class="custom-dialog-card elevation-12">
+      <div class="custom-dialog-header-primary">
+        <VBtn
+          icon="ri-close-line"
+          variant="text"
+          size="small"
+          class="custom-dialog-close-btn"
+          :disabled="isDeleting"
+          @click="isDeleteOpen = false"
+        />
+        <div class="custom-dialog-avatar">
+          <VIcon icon="ri-delete-bin-line" />
+        </div>
+        <h3 class="custom-dialog-title">
+          Eliminar Equivalencia
+        </h3>
+        <p class="custom-dialog-subtitle">
+          Esta acción removerá la regla del diccionario
+        </p>
+      </div>
+
+      <VCardText class="pa-6 text-center">
+        <p class="text-body-2 text-medium-emphasis mb-0">
+          ¿Eliminar la regla entre <strong class="text-high-emphasis">{{ recordToDelete?.source_model }}</strong> y
+          <strong class="text-high-emphasis">{{ recordToDelete?.compatible_model }}</strong>?
+        </p>
+      </VCardText>
+
+      <VDivider />
+
+      <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface">
+        <VBtn
+          variant="outlined"
+          color="secondary"
+          prepend-icon="ri-close-line"
+          class="rounded-lg px-5 font-weight-medium"
+          height="40"
+          :disabled="isDeleting"
+          @click="isDeleteOpen = false"
+        >
           Cancelar
         </VBtn>
-        <VBtn color="error" variant="elevated" :loading="isDeleting" @click="confirmDelete">
+        <VBtn
+          color="error"
+          variant="elevated"
+          prepend-icon="ri-delete-bin-line"
+          class="rounded-lg px-6 font-weight-bold"
+          height="40"
+          :loading="isDeleting"
+          @click="confirmDelete"
+        >
           Sí, Eliminar
         </VBtn>
-      </div>
+      </VCardActions>
     </VCard>
   </VDialog>
 </template>

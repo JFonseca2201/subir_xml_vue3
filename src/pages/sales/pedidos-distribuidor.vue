@@ -1122,16 +1122,26 @@ onActivated(async () => {
 
     <!-- Modal Producto Manual -->
     <VDialog v-model="isManualProductDialogVisible" max-width="500">
-      <VCard class="rounded-xl overflow-hidden">
-        <VCardItem class="bg-primary text-white py-3 px-4">
-          <template #title>
-            <div class="d-flex align-center gap-2">
-              <VIcon icon="ri-add-circle-line" color="white" />
-              <span class="text-subtitle-1 font-weight-bold text-white">Agregar Producto Manual</span>
-            </div>
-          </template>
-        </VCardItem>
-        <VCardText class="pa-5 bg-white">
+      <VCard class="custom-dialog-card elevation-12">
+        <div class="custom-dialog-header-primary">
+          <VBtn
+            icon="ri-close-line"
+            variant="text"
+            size="small"
+            class="custom-dialog-close-btn"
+            @click="isManualProductDialogVisible = false"
+          />
+          <div class="custom-dialog-avatar">
+            <VIcon icon="ri-add-circle-line" />
+          </div>
+          <h3 class="custom-dialog-title">
+            Agregar Producto Manual
+          </h3>
+          <p class="custom-dialog-subtitle">
+            Registra un repuesto puntual en el pedido al distribuidor
+          </p>
+        </div>
+        <VCardText class="pa-5 bg-surface">
           <VForm ref="manualFormRef" @submit.prevent="addManualItemFromDialog">
             <VRow dense>
               <VCol cols="12">
@@ -1156,11 +1166,13 @@ onActivated(async () => {
           </VForm>
         </VCardText>
         <VDivider />
-        <VCardActions class="pa-4 bg-white d-flex justify-end gap-2">
-          <VBtn color="secondary" variant="outlined" @click="isManualProductDialogVisible = false">
+        <VCardActions class="pa-4 bg-surface d-flex justify-end align-center gap-3">
+          <VBtn color="secondary" variant="outlined" prepend-icon="ri-close-line"
+            class="rounded-lg px-6 font-weight-medium" height="40" @click="isManualProductDialogVisible = false">
             Cancelar
           </VBtn>
-          <VBtn color="primary" variant="elevated" @click="addManualItemFromDialog">
+          <VBtn color="primary" variant="elevated" prepend-icon="ri-add-line"
+            class="rounded-lg px-6 font-weight-bold" height="40" @click="addManualItemFromDialog">
             Agregar al Pedido
           </VBtn>
         </VCardActions>
@@ -1310,7 +1322,7 @@ onActivated(async () => {
 
         <VDivider />
 
-        <VCardActions class="pa-4 bg-white d-flex justify-space-between align-center">
+        <VCardActions class="pa-4 bg-surface d-flex justify-space-between align-center">
           <div class="text-caption text-medium-emphasis">
             Mostrando {{ pendingReplacements.length }} de {{ totalFilteredCount }} repuestos sugeridos
           </div>

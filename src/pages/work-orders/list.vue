@@ -1182,7 +1182,7 @@ watch(() => route.query.search, newSearch => {
       transition="dialog-bottom-transition">
       <VCard v-if="selectedWorkOrder" class="custom-dialog-card elevation-12">
         <!-- Header Banner Primary (Estilo unificado del sistema) -->
-        <div class="custom-dialog-header-primary bg-primary text-white">
+        <div class="custom-dialog-header-primary">
           <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
             @click="showDetailsDialog = false" />
           <div class="custom-dialog-avatar">
@@ -1340,7 +1340,7 @@ watch(() => route.query.search, newSearch => {
     <VDialog v-model="showDeleteDialog" scrollable max-width="500" persistent transition="dialog-bottom-transition">
       <VCard v-if="workOrderToDelete" class="custom-dialog-card elevation-12">
         <!-- Header Banner Primary (Color del sistema) -->
-        <div class="custom-dialog-header-primary bg-primary text-white">
+        <div class="custom-dialog-header-primary">
           <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn" :disabled="isDeleting"
             @click="showDeleteDialog = false" />
           <div class="custom-dialog-avatar">
@@ -1446,7 +1446,7 @@ watch(() => route.query.search, newSearch => {
     <VDialog v-model="isPdfPreviewDialogVisible" max-width="960" scrollable transition="dialog-bottom-transition">
       <VCard class="custom-dialog-card elevation-12">
         <div
-          class="custom-dialog-header-primary bg-primary text-white py-3 px-5 d-flex align-center justify-space-between position-relative">
+          class="custom-dialog-header-primary py-3 px-5 d-flex align-center justify-space-between position-relative">
           <div class="d-flex align-center gap-3">
             <VAvatar size="38" color="white" variant="tonal" class="rounded-lg">
               <VIcon icon="ri-file-pdf-line" size="22" color="white" />

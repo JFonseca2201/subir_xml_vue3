@@ -1821,7 +1821,7 @@ onActivated(() => {
         </VCardText>
 
         <VDivider />
-        <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-white"
+        <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface"
           style="position: sticky; bottom: 0; z-index: 2;">
           <VBtn variant="outlined" color="secondary" prepend-icon="ri-close-line"
             class="rounded-lg px-6 font-weight-medium" height="40" @click="prevCountDetailsDialog = false">
@@ -2138,28 +2138,25 @@ onActivated(() => {
 
     <!-- Modal de Detalle Completo de Billetes y Monedas del Cuadre Seleccionado -->
     <VDialog v-model="historyItemDetailDialog" max-width="650" :fullscreen="$vuetify.display.smAndDown" scrollable>
-      <VCard v-if="selectedHistoryItem" class="rounded-xl overflow-hidden">
-        <VCardItem class="bg-primary text-white py-4 px-6">
-          <template #prepend>
-            <VAvatar color="white" variant="tonal" size="40" class="mr-3 text-white">
-              <VIcon icon="ri-money-dollar-circle-line" size="22" />
-            </VAvatar>
-          </template>
-          <template #title>
-            <span class="text-h6 font-weight-bold text-white">
-              Detalle de Efectivo & Observaciones
-            </span>
-          </template>
-          <template #subtitle>
-            <span class="text-caption text-white opacity-90 font-mono font-weight-bold">
-              Fecha de Corte: {{ formatDateDMY(selectedHistoryItem.count_date) }}
-            </span>
-          </template>
-          <template #append>
-            <VBtn icon="ri-close-line" variant="text" color="white" density="comfortable"
-              @click="historyItemDetailDialog = false" />
-          </template>
-        </VCardItem>
+      <VCard v-if="selectedHistoryItem" class="custom-dialog-card elevation-12">
+        <div class="custom-dialog-header-primary">
+          <VBtn
+            icon="ri-close-line"
+            variant="text"
+            size="small"
+            class="custom-dialog-close-btn"
+            @click="historyItemDetailDialog = false"
+          />
+          <div class="custom-dialog-avatar">
+            <VIcon icon="ri-money-dollar-circle-line" />
+          </div>
+          <h3 class="custom-dialog-title">
+            Detalle de Efectivo & Observaciones
+          </h3>
+          <p class="custom-dialog-subtitle font-mono">
+            Fecha de Corte: {{ formatDateDMY(selectedHistoryItem.count_date) }}
+          </p>
+        </div>
 
         <VDivider />
 
@@ -2284,13 +2281,14 @@ onActivated(() => {
 
         <VDivider />
 
-        <VCardActions class="pa-4 d-flex justify-space-between align-center">
-          <VBtn color="primary" variant="flat" class="text-none font-weight-bold px-5"
+        <VCardActions class="pa-4 d-flex justify-space-between align-center bg-surface flex-wrap gap-2">
+          <VBtn color="primary" variant="elevated" class="rounded-lg font-weight-bold px-5" height="40"
             prepend-icon="ri-arrow-right-line"
             @click="historyItemDetailDialog = false; selectHistoryDate(selectedHistoryItem.count_date)">
             Cargar este Arqueo en Pantalla
           </VBtn>
-          <VBtn variant="outlined" color="secondary" class="rounded-lg px-4" @click="historyItemDetailDialog = false">
+          <VBtn variant="outlined" color="secondary" prepend-icon="ri-close-line"
+            class="rounded-lg px-5 font-weight-medium" height="40" @click="historyItemDetailDialog = false">
             Cerrar
           </VBtn>
         </VCardActions>

@@ -729,10 +729,3 @@ onActivated(() => {
     <ImportData v-model:is-dialog-visible="isImportDialogVisible" default-tab="clients" @import-success="loadClients" />
   </div>
 </template>
-
-<style scoped>
-.client-modern-table :deep(table) {
-  table-layout: fixed;
-  width: 100%;
-}
-</style>

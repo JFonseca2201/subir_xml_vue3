@@ -256,26 +256,27 @@ const submitPdfCatalog = async () => {
 <template>
   <VDialog :model-value="props.isDialogVisible" max-width="620" persistent scrollable
     transition="dialog-bottom-transition" @update:model-value="closeDialog">
-    <VCard class="rounded-xl overflow-hidden elevation-16">
-      <!-- Header Banner Rojo / PDF -->
-      <VCardTitle class="pa-4 bg-primary text-white d-flex align-center justify-space-between flex-none">
-        <!-- bg-primary -->
-        <div class="d-flex align-center gap-3">
-          <VAvatar color="white" variant="tonal" size="42" rounded="lg">
-            <VIcon icon="ri-file-pdf-2-fill" size="24" color="white" />
-          </VAvatar>
-          <div>
-            <div class="text-subtitle-1 font-weight-bold text-white leading-tight">
-              Subir Catálogo PDF de Proveedor
-            </div>
-            <div class="text-caption text-white opacity-80" style="font-size: 11px;">
-              Escenario 1: Almacenamiento e indexación de texto plano en archivo independiente
-            </div>
-          </div>
+    <VCard class="custom-dialog-card elevation-12">
+      <!-- Header Banner Primary -->
+      <div class="custom-dialog-header-primary">
+        <VBtn
+          icon="ri-close-line"
+          variant="text"
+          size="small"
+          class="custom-dialog-close-btn"
+          :disabled="isSubmitting"
+          @click="closeDialog"
+        />
+        <div class="custom-dialog-avatar">
+          <VIcon icon="ri-file-pdf-2-fill" />
         </div>
-        <VBtn icon="ri-close-line" variant="text" size="small" color="white" :disabled="isSubmitting"
-          @click="closeDialog" />
-      </VCardTitle>
+        <h3 class="custom-dialog-title">
+          Subir Catálogo PDF de Proveedor
+        </h3>
+        <p class="custom-dialog-subtitle">
+          Almacenamiento e indexación de texto para búsqueda rápida por página
+        </p>
+      </div>
 
       <VCardText class="pa-5 overflow-y-auto" style="max-height: 75vh;">
 

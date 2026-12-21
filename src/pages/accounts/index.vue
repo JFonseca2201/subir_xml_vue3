@@ -734,7 +734,7 @@ onMounted(() => {
     <VDialog v-model="showDeleteDialog" scrollable max-width="500" persistent transition="dialog-bottom-transition">
       <VCard class="custom-dialog-card elevation-12">
         <!-- Header Banner Primary (Color del sistema) -->
-        <div class="custom-dialog-header-primary bg-primary text-white">
+        <div class="custom-dialog-header-primary">
           <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
             :disabled="loader.loading" @click="closeDeleteDialog" />
           <div class="custom-dialog-avatar">

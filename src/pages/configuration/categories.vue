@@ -713,22 +713,25 @@ definePage({ meta: { permission: "settings" } })
       scrollable
       max-width="500px"
     >
-      <VCard class="rounded-xl overflow-hidden">
-        <VCardTitle class="d-flex align-center justify-space-between pa-4 bg-grey-lighten-5 border-b">
-          <div class="d-flex align-center gap-2">
-            <VIcon
-              icon="ri-image-line"
-              color="primary"
-            />
-            <span class="font-weight-bold text-subtitle-1">{{ categorie_selected_image?.title || 'Imagen' }}</span>
-          </div>
+      <VCard class="custom-dialog-card elevation-12">
+        <div class="custom-dialog-header-primary">
           <VBtn
             icon="ri-close-line"
             variant="text"
             size="small"
+            class="custom-dialog-close-btn"
             @click="isCategorieImageDialogVisible = false"
           />
-        </VCardTitle>
+          <div class="custom-dialog-avatar">
+            <VIcon icon="ri-image-line" />
+          </div>
+          <h3 class="custom-dialog-title">
+            {{ categorie_selected_image?.title || 'Imagen de Categoría' }}
+          </h3>
+          <p class="custom-dialog-subtitle">
+            Vista previa de la imagen asociada
+          </p>
+        </div>
 
         <VCardText class="pa-6 text-center">
           <VImg
@@ -742,10 +745,13 @@ definePage({ meta: { permission: "settings" } })
 
         <VDivider />
 
-        <VCardActions class="pa-3 px-4 justify-end bg-grey-lighten-5">
+        <VCardActions class="pa-4 d-flex justify-end align-center bg-surface">
           <VBtn
             color="secondary"
-            variant="tonal"
+            variant="outlined"
+            prepend-icon="ri-close-line"
+            class="rounded-lg px-6 font-weight-medium"
+            height="40"
             @click="isCategorieImageDialogVisible = false"
           >
             Cerrar

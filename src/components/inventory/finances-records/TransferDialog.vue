@@ -181,7 +181,9 @@ const initDialogData = () => {
         form.value = {
           from_account_id: props.transferData.from_account_id || props.transferData.source_account_id || null,
           to_account_id: props.transferData.to_account_id || props.transferData.destination_account_id || null,
-          amount: props.transferData.amount || '',
+          amount: props.transferData.amount !== null && props.transferData.amount !== undefined && props.transferData.amount !== ''
+            ? Number(props.transferData.amount).toFixed(2)
+            : '',
           description: props.transferData.description || '',
           transfer_date: props.transferData.transfer_date
             ? props.transferData.transfer_date.split('T')[0]
@@ -213,7 +215,7 @@ onMounted(() => {
   <VDialog v-model="show" scrollable max-width="560" persistent>
     <VCard class="custom-dialog-card">
       <!-- Header Banner Primary -->
-      <div class="custom-dialog-header-primary bg-primary text-white">
+      <div class="custom-dialog-header-primary">
         <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn" :disabled="loading"
           @click="closeDialog" />
         <div class="custom-dialog-avatar">
@@ -267,7 +269,7 @@ onMounted(() => {
                 prepend-inner-icon="ri-bank-card-fill" />
             </VCol>
             <VCol cols="12" sm="6" class="pa-2">
-              <VTextField v-model="form.amount" label="Monto a Transferir *" placeholder="0.00" type="number" prefix="$"
+              <VTextField v-model="form.amount" label="Monto a Transferir *" placeholder="0.00" type="number" step="0.01" min="0.01" prefix="$"
                 :rules="[v => !!v || 'Requerido', v => v > 0 || 'El monto debe ser mayor a 0']"
                 prepend-inner-icon="ri-money-dollar-circle-line" />
             </VCol>
@@ -299,7 +301,7 @@ onMounted(() => {
       <VDivider />
 
       <!-- Footer Fijo de Acciones -->
-      <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-white"
+      <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface"
         style="position: sticky; bottom: 0; z-index: 2;">
         <VBtn variant="outlined" color="secondary" prepend-icon="ri-close-line"
           class="rounded-lg px-6 font-weight-medium" height="40" :disabled="loading" @click="closeDialog">

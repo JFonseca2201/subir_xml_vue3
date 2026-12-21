@@ -188,7 +188,7 @@ const saveStock = async () => {
         </div>
       </div>
 
-      <VCardText class="pa-4 bg-grey-lighten-5">
+      <VCardText class="pa-4 bg-surface">
         <VAlert v-if="errorMessage" type="error" variant="tonal" closable density="comfortable" class="mb-3 rounded-lg"
           @click:close="errorMessage = ''">
           {{ errorMessage }}

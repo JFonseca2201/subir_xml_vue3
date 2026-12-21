@@ -872,13 +872,27 @@ const getRelativeDaysText = (item) => {
     </VDialog>
 
     <!-- DIÁLOGO DE CONFIRMACIÓN PARA REENVIAR WHATSAPP (ANTI-SPAM) -->
-    <VDialog v-model="isResendWhatsAppDialogVisible" max-width="430">
-      <VCard class="rounded-xl overflow-hidden elevation-12">
-        <VCardTitle class="pa-4 bg-warning text-white d-flex align-center gap-2">
-          <VIcon icon="ri-alert-line" size="22" color="white" />
-          <span class="text-subtitle-1 font-weight-bold">Recordatorio ya enviado</span>
-        </VCardTitle>
-        <VCardText class="pa-4 text-body-2">
+    <VDialog v-model="isResendWhatsAppDialogVisible" max-width="460">
+      <VCard class="custom-dialog-card elevation-12">
+        <div class="custom-dialog-header-warning">
+          <VBtn
+            icon="ri-close-line"
+            variant="text"
+            size="small"
+            class="custom-dialog-close-btn"
+            @click="isResendWhatsAppDialogVisible = false"
+          />
+          <div class="custom-dialog-avatar">
+            <VIcon icon="ri-alert-line" />
+          </div>
+          <h3 class="custom-dialog-title">
+            Recordatorio ya enviado
+          </h3>
+          <p class="custom-dialog-subtitle">
+            Confirmación antes de reenviar mensaje por WhatsApp
+          </p>
+        </div>
+        <VCardText class="pa-5 text-body-2">
           <p class="mb-2">
             A <strong>{{ resendWhatsAppTarget?.client?.full_name || 'este cliente' }}</strong>
             (Placa <strong class="font-mono">{{ resendWhatsAppTarget?.vehicle?.license_plate || 'S/P' }}</strong>)
@@ -890,11 +904,25 @@ const getRelativeDaysText = (item) => {
           </p>
         </VCardText>
         <VDivider />
-        <VCardActions class="pa-3 d-flex justify-end gap-2">
-          <VBtn variant="outlined" color="secondary" size="small" @click="isResendWhatsAppDialogVisible = false">
+        <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface">
+          <VBtn
+            variant="outlined"
+            color="secondary"
+            prepend-icon="ri-close-line"
+            class="rounded-lg px-5 font-weight-medium"
+            height="40"
+            @click="isResendWhatsAppDialogVisible = false"
+          >
             Cancelar
           </VBtn>
-          <VBtn variant="flat" color="success" size="small" prepend-icon="ri-whatsapp-line" @click="confirmResendWhatsApp">
+          <VBtn
+            variant="elevated"
+            color="success"
+            prepend-icon="ri-whatsapp-line"
+            class="rounded-lg px-5 font-weight-bold"
+            height="40"
+            @click="confirmResendWhatsApp"
+          >
             Sí, Reenviar WhatsApp
           </VBtn>
         </VCardActions>

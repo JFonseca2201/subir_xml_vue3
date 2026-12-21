@@ -133,24 +133,26 @@ const submitCreditNote = async () => {
     persistent
     @update:model-value="closeDialog"
   >
-    <VCard class="rounded-xl overflow-hidden shadow-2xl">
-      <!-- Encabezado con estilo de alerta / comprobante -->
-      <div class="bg-gradient-to-r from-red-600 to-rose-700 pa-5 text-white d-flex align-center gap-3">
-        <div class="pa-2 bg-white bg-opacity-20 rounded-lg">
-          <VIcon
-            icon="ri-refund-2-line"
-            size="28"
-            color="white"
-          />
+    <VCard class="custom-dialog-card elevation-12">
+      <!-- Encabezado estándar de Nota de Crédito -->
+      <div class="custom-dialog-header-error">
+        <VBtn
+          icon="ri-close-line"
+          variant="text"
+          size="small"
+          class="custom-dialog-close-btn"
+          :disabled="isSubmitting"
+          @click="closeDialog"
+        />
+        <div class="custom-dialog-avatar">
+          <VIcon icon="ri-refund-2-line" />
         </div>
-        <div>
-          <h3 class="text-h6 font-weight-bold text-white mb-0">
-            Emitir Nota de Crédito Electrónica
-          </h3>
-          <span class="text-caption text-white text-opacity-90">
-            Comprobante Tributario Oficial SRI (Tipo 04)
-          </span>
-        </div>
+        <h3 class="custom-dialog-title">
+          Emitir Nota de Crédito Electrónica
+        </h3>
+        <p class="custom-dialog-subtitle">
+          Comprobante Tributario Oficial SRI (Tipo 04)
+        </p>
       </div>
 
       <VCardText class="pa-5">
@@ -272,10 +274,13 @@ const submitCreditNote = async () => {
 
       <VDivider />
 
-      <VCardActions class="pa-4 bg-slate-50 d-flex justify-end gap-2">
+      <VCardActions class="pa-4 bg-surface d-flex justify-end align-center gap-3">
         <VBtn
-          variant="tonal"
+          variant="outlined"
           color="secondary"
+          prepend-icon="ri-close-line"
+          class="rounded-lg px-6 font-weight-medium"
+          height="40"
           :disabled="isSubmitting"
           @click="closeDialog"
         >
@@ -284,9 +289,11 @@ const submitCreditNote = async () => {
 
         <VBtn
           color="error"
-          variant="flat"
+          variant="elevated"
           :loading="isSubmitting"
           prepend-icon="ri-send-plane-fill"
+          class="rounded-lg px-6 font-weight-bold"
+          height="40"
           @click="submitCreditNote"
         >
           Emitir Nota de Crédito SRI

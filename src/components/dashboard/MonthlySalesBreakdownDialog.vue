@@ -523,7 +523,7 @@ const getRankIcon = index => {
 
       <VDivider />
 
-      <VCardActions class="pa-4 bg-grey-lighten-5 d-flex justify-end align-center gap-3"
+      <VCardActions class="pa-4 bg-surface d-flex justify-end align-center gap-3"
         style="position: sticky; bottom: 0; z-index: 2;">
         <VBtn color="secondary" variant="outlined" prepend-icon="ri-close-line"
           class="rounded-lg px-6 font-weight-medium" height="40" @click="isVisible = false">

@@ -534,7 +534,7 @@ watch(activeTab, val => {
 
       <VDivider />
 
-      <VCardActions class="pa-4 bg-grey-lighten-5 d-flex justify-end align-center gap-3">
+      <VCardActions class="pa-4 bg-surface d-flex justify-end align-center gap-3">
         <span class="text-caption text-medium-emphasis me-auto">
           Los insumos de taller no se mezclan con los productos comerciales del POS
         </span>
@@ -637,11 +637,13 @@ watch(activeTab, val => {
 
         <VDivider />
 
-        <VCardActions class="pa-4 bg-grey-lighten-5 d-flex justify-end gap-2">
+        <VCardActions class="pa-4 bg-surface d-flex justify-end align-center gap-3">
           <VBtn
             variant="outlined"
             color="secondary"
-            class="rounded-lg text-none"
+            prepend-icon="ri-close-line"
+            class="rounded-lg px-6 font-weight-medium"
+            height="40"
             :disabled="isSubmittingConsumption"
             @click="isConsumeDialogOpen = false"
           >
@@ -649,7 +651,9 @@ watch(activeTab, val => {
           </VBtn>
           <VBtn
             color="primary"
-            class="rounded-lg text-none font-weight-bold"
+            variant="elevated"
+            class="rounded-lg px-6 font-weight-bold"
+            height="40"
             prepend-icon="ri-check-line"
             :loading="isSubmittingConsumption"
             @click="confirmConsumption"

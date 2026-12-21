@@ -303,7 +303,7 @@ const formatCurrency = value => {
     @update:model-value="$emit('update:modelValue', $event)">
     <VCard class="custom-dialog-card">
       <!-- Header Banner Primary -->
-      <div class="custom-dialog-header-primary bg-primary text-white">
+      <div class="custom-dialog-header-primary">
         <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn" @click="closeDialog" />
         <div class="custom-dialog-avatar">
           <VIcon icon="ri-indeterminate-circle-line" />
@@ -381,7 +381,7 @@ const formatCurrency = value => {
                       hide-details required />
                   </VCol>
                   <VCol cols="10" sm="5">
-                    <VTextField v-model="payment.amount" label="Monto *" type="number" prefix="$" placeholder="0.00"
+                    <VTextField v-model="payment.amount" label="Monto *" type="number" step="0.01" min="0.01" prefix="$" placeholder="0.00"
                       variant="outlined" density="compact" hide-details required />
                   </VCol>
                   <VCol cols="2" sm="1" class="text-center">
@@ -418,7 +418,7 @@ const formatCurrency = value => {
       <VDivider />
 
       <!-- Footer Fijo de Acciones -->
-      <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-white"
+      <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface"
         style="position: sticky; bottom: 0; z-index: 2;">
         <VBtn variant="outlined" color="secondary" prepend-icon="ri-close-line"
           class="rounded-lg px-6 font-weight-medium" height="40" :disabled="props.isSaving" @click="closeDialog">

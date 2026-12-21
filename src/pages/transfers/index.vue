@@ -1145,7 +1145,7 @@ onActivated(() => {
   <VDialog v-model="showDeleteDialog" scrollable max-width="500" persistent transition="dialog-bottom-transition">
     <VCard class="custom-dialog-card elevation-12">
       <!-- Header Banner Primary (Color del sistema) -->
-      <div class="custom-dialog-header-primary bg-primary text-white">
+      <div class="custom-dialog-header-primary">
         <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
           :disabled="loader.loading" @click="closeDeleteDialog" />
         <div class="custom-dialog-avatar">
@@ -1240,31 +1240,6 @@ onActivated(() => {
     </VCard>
   </VDialog>
 </template>
-
-
-
-<style scoped>
-.transfers-modern-table {
-  width: 100% !important;
-
-  thead tr th {
-    font-size: 0.75rem !important;
-    letter-spacing: 0.04em !important;
-    color: rgba(var(--v-theme-on-surface), 0.75) !important;
-  }
-
-  tbody tr.transfer-table-row {
-    td {
-      border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.06) !important;
-    }
-
-    &:hover td {
-      background-color: rgba(var(--v-theme-primary), 0.03) !important;
-    }
-  }
-}
-</style>
-
 <route lang="yaml">
 meta:
   navActiveLink: 'transfers'

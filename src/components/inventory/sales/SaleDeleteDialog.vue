@@ -197,7 +197,7 @@ const cancelDelete = () => {
     @update:model-value="val => emit('update:isDialogVisible', val)">
     <VCard class="custom-dialog-card elevation-8">
       <!-- Header Banner Primary -->
-      <div class="custom-dialog-header-primary bg-primary text-white">
+      <div class="custom-dialog-header-primary">
         <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
           :disabled="loader.loading" @click="emit('update:isDialogVisible', false)" />
         <div class="custom-dialog-avatar">

@@ -415,24 +415,25 @@ const resetZoom = () => {
 
   <!-- Diálogo de Imagen con Zoom -->
   <VDialog v-model="imageDialog" scrollable max-width="700" persistent content-class="image-dialog">
-    <VCard class="image-view-card">
-      <VCardTitle class="d-flex justify-space-between align-center pa-4 bg-surface border-b">
-        <div class="d-flex align-center gap-3">
-          <VAvatar color="info" variant="tonal" rounded="lg">
-            <VIcon icon="ri-image-line" size="24" />
-          </VAvatar>
-          <div>
-            <div class="text-h6 font-weight-bold text-high-emphasis">
-              {{ product?.description || 'Producto' }}
-            </div>
-            <div class="text-caption text-medium-emphasis">
-              {{ product?.item_type == 1 ? 'Producto' : 'Servicio' }} • Click y arrastra para hacer zoom
-            </div>
-          </div>
+    <VCard class="custom-dialog-card image-view-card elevation-12">
+      <div class="custom-dialog-header-primary">
+        <VBtn
+          icon="ri-close-line"
+          variant="text"
+          size="small"
+          class="custom-dialog-close-btn"
+          @click="imageDialog = false"
+        />
+        <div class="custom-dialog-avatar">
+          <VIcon icon="ri-image-line" />
         </div>
-        <VBtn icon="ri-close-line" variant="tonal" color="secondary" size="large" @click="imageDialog = false" />
-      </VCardTitle>
-      <VDivider />
+        <h3 class="custom-dialog-title">
+          {{ product?.description || 'Producto' }}
+        </h3>
+        <p class="custom-dialog-subtitle">
+          {{ product?.item_type == 1 ? 'Producto' : 'Servicio' }} • Clic y arrastra para hacer zoom
+        </p>
+      </div>
 
       <VCardText class="pa-4 image-container-zoom">
         <div ref="zoomWrapper" class="zoom-wrapper">
@@ -462,9 +463,15 @@ const resetZoom = () => {
 
       <VDivider />
 
-      <VCardActions class="pa-4 bg-grey-lighten-5">
-        <VSpacer />
-        <VBtn variant="elevated" prepend-icon="ri-close-line" @click="imageDialog = false">
+      <VCardActions class="pa-4 bg-surface d-flex justify-end align-center">
+        <VBtn
+          color="secondary"
+          variant="outlined"
+          prepend-icon="ri-close-line"
+          class="rounded-lg px-6 font-weight-medium"
+          height="40"
+          @click="imageDialog = false"
+        >
           Cerrar
         </VBtn>
       </VCardActions>

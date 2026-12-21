@@ -683,7 +683,14 @@ const formatDate = dateStr => {
           <VIcon icon="ri-information-line" size="14" class="me-1" />
           Los abonos suman automáticamente al arqueo de caja del día y se descontarán al facturar.
         </div>
-        <VBtn color="secondary" variant="plain" @click="closeDialog" prepend-icon="ri-close-line">
+        <VBtn
+          color="secondary"
+          variant="outlined"
+          prepend-icon="ri-close-line"
+          class="rounded-lg px-6 font-weight-medium"
+          height="40"
+          @click="closeDialog"
+        >
           Cerrar
         </VBtn>
       </VCardActions>

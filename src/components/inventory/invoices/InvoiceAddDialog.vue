@@ -1056,7 +1056,7 @@ onMounted(() => {
       </div>
       <!-- Footer -->
       <VCardActions
-        class="d-flex justify-end align-center gap-3 px-6 pb-6 pt-2 bg-grey-lighten-4 border-t"
+        class="d-flex justify-end align-center gap-3 px-6 pb-6 pt-2 bg-surface border-t"
         style="position: sticky; bottom: 0; z-index: 2;"
       >
         <VBtn

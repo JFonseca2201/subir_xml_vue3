@@ -990,7 +990,7 @@ onUnmounted(() => {
   <VDialog v-model="showDeleteDialog" scrollable max-width="500" persistent transition="dialog-bottom-transition">
     <VCard class="custom-dialog-card elevation-12">
       <!-- Header Banner Primary (Color del sistema) -->
-      <div class="custom-dialog-header-primary bg-primary text-white">
+      <div class="custom-dialog-header-primary">
         <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
           :disabled="isDeleting" @click="closeDeleteDialog" />
         <div class="custom-dialog-avatar">
@@ -1089,39 +1089,3 @@ onUnmounted(() => {
 meta:
   navActiveLink: 'aportes'
 </route>
-
-<style scoped>
-.aportes-day-card {
-  transition: box-shadow 0.2s ease;
-}
-
-.aportes-day-header {
-  background-color: rgba(var(--v-theme-on-surface), 0.02);
-}
-
-.aportes-day-table :deep(table) {
-  table-layout: fixed;
-  width: 100%;
-}
-
-.aportes-thead-row th {
-  font-size: 0.72rem !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.05em;
-  color: rgba(var(--v-theme-on-surface), 0.62) !important;
-  background-color: rgba(var(--v-theme-on-surface), 0.015);
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-
-.aporte-row td {
-  vertical-align: middle;
-}
-
-.aportes-desc-clamp {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  line-height: 1.4;
-}
-</style>

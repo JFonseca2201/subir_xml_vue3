@@ -2053,30 +2053,6 @@ onActivated(() => {
     </VDialog>
   </div>
 </template>
-
-
-<style scoped>
-.movements-modern-table {
-  width: 100% !important;
-
-  thead tr th {
-    font-size: 0.75rem !important;
-    letter-spacing: 0.04em !important;
-    color: rgba(var(--v-theme-on-surface), 0.75) !important;
-  }
-
-  tbody tr.movement-table-row {
-    td {
-      border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.06) !important;
-    }
-
-    &:hover td {
-      background-color: rgba(var(--v-theme-primary), 0.03) !important;
-    }
-  }
-}
-</style>
-
 <route lang="yaml">
 meta:
   navActiveLink: 'movements-index'

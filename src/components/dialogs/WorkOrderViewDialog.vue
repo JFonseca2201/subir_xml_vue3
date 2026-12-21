@@ -215,7 +215,7 @@ const goToEdit = () => {
   >
     <VCard class="custom-dialog-card elevation-12">
       <!-- Encabezado de Diálogo -->
-      <div class="custom-dialog-header-primary bg-primary text-white py-4 px-6 d-flex align-center justify-space-between position-relative">
+      <div class="custom-dialog-header-primary py-4 px-6 d-flex align-center justify-space-between position-relative">
         <div class="d-flex align-center gap-3">
           <VAvatar
             size="44"
@@ -542,14 +542,13 @@ const goToEdit = () => {
       <VDivider />
 
       <!-- Acciones del Modal -->
-      <VCardActions class="pa-4 px-6 d-flex justify-space-between align-center bg-surface">
+      <VCardActions class="pa-4 px-6 d-flex justify-space-between align-center bg-surface flex-wrap gap-2">
         <div class="d-flex gap-2">
           <VBtn
-            variant="tonal"
+            variant="outlined"
             color="secondary"
             prepend-icon="ri-printer-line"
-            size="small"
-            class="font-weight-medium"
+            class="rounded-lg font-weight-medium"
             @click="printPDF"
           >
             Imprimir
@@ -558,8 +557,7 @@ const goToEdit = () => {
             variant="tonal"
             color="primary"
             prepend-icon="ri-download-2-line"
-            size="small"
-            class="font-weight-medium"
+            class="rounded-lg font-weight-semibold"
             @click="downloadPDF"
           >
             PDF
@@ -568,21 +566,22 @@ const goToEdit = () => {
 
         <div class="d-flex gap-2">
           <VBtn
-            variant="tonal"
-            color="info"
-            prepend-icon="ri-pencil-line"
-            class="rounded-lg font-weight-semibold"
-            @click="goToEdit"
-          >
-            Ir a Orden
-          </VBtn>
-          <VBtn
             variant="outlined"
             color="secondary"
-            class="rounded-lg font-weight-medium"
+            prepend-icon="ri-close-line"
+            class="rounded-lg px-5 font-weight-medium"
             @click="isVisible = false"
           >
             Cerrar
+          </VBtn>
+          <VBtn
+            variant="elevated"
+            color="primary"
+            prepend-icon="ri-pencil-line"
+            class="rounded-lg px-5 font-weight-bold"
+            @click="goToEdit"
+          >
+            Ir a Orden
           </VBtn>
         </div>
       </VCardActions>

@@ -232,31 +232,27 @@ const closeDialog = () => {
     persistent
     @update:model-value="closeDialog"
   >
-    <VCard class="rounded-xl overflow-hidden elevation-12">
+    <VCard class="custom-dialog-card elevation-12">
       <!-- Header Banner Primary -->
-      <VCardTitle class="pa-4 bg-primary text-white d-flex align-center justify-space-between flex-none">
-        <div class="d-flex align-center gap-2.5">
-          <VAvatar color="white" variant="tonal" size="38" class="rounded-lg flex-shrink-0">
-            <VIcon icon="ri-file-pdf-2-line" size="22" color="white" />
-          </VAvatar>
-          <div class="overflow-hidden">
-            <div class="text-subtitle-1 font-weight-bold text-white leading-tight">
-              Subir Catálogo PDF de Proveedor
-            </div>
-            <div class="text-caption text-white opacity-80 text-truncate" style="font-size: 11px;">
-              Extracción e indexación de texto plano para búsqueda por páginas
-            </div>
-          </div>
-        </div>
+      <div class="custom-dialog-header-primary">
         <VBtn
           icon="ri-close-line"
           variant="text"
           size="small"
-          color="white"
+          class="custom-dialog-close-btn"
           :disabled="isUploading || isProcessing"
           @click="closeDialog"
         />
-      </VCardTitle>
+        <div class="custom-dialog-avatar">
+          <VIcon icon="ri-file-pdf-2-line" />
+        </div>
+        <h3 class="custom-dialog-title">
+          Subir Catálogo PDF de Proveedor
+        </h3>
+        <p class="custom-dialog-subtitle">
+          Extracción e indexación de texto plano para búsqueda por páginas
+        </p>
+      </div>
 
       <VCardText class="pa-5">
         <!-- 1. Selector de Distribuidor -->
@@ -396,11 +392,13 @@ const closeDialog = () => {
 
       <VDivider />
 
-      <VCardActions class="pa-4 d-flex justify-end align-center gap-2">
+      <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface">
         <VBtn
           color="secondary"
           variant="outlined"
-          class="rounded-lg px-4 font-weight-medium"
+          prepend-icon="ri-close-line"
+          class="rounded-lg px-5 font-weight-medium"
+          height="40"
           :disabled="isUploading || isProcessing"
           @click="closeDialog"
         >
@@ -410,7 +408,8 @@ const closeDialog = () => {
           color="primary"
           variant="elevated"
           prepend-icon="ri-upload-2-line"
-          class="rounded-lg px-5 font-weight-bold"
+          class="rounded-lg px-6 font-weight-bold"
+          height="40"
           :loading="isUploading || isProcessing"
           :disabled="!selectedFile"
           @click="submitUpload"

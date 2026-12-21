@@ -430,7 +430,7 @@ onMounted(async () => {
                 placeholder="Seleccionar empleado" :rules="[v => !!v]" required />
             </VCol>
             <VCol cols="4">
-              <VTextField v-model="form.amount" label="Monto" type="number" prefix="$" placeholder="0.00"
+              <VTextField v-model="form.amount" label="Monto" type="number" step="0.01" min="0.01" prefix="$" placeholder="0.00"
                 :rules="[v => !!v && v > 0]" required />
             </VCol>
           </VRow>
@@ -553,7 +553,7 @@ onMounted(async () => {
           </VRow>
 
           <VDivider class="mt-4" />
-          <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-white"
+          <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface"
             style="position: sticky; bottom: 0; z-index: 2;">
             <VBtn color="secondary" variant="outlined" prepend-icon="ri-close-line"
               class="rounded-lg px-6 font-weight-medium" height="40" @click="closeDialog">

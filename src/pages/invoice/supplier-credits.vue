@@ -781,43 +781,27 @@ onMounted(() => {
       max-width="520"
       persistent
     >
-      <VCard class="rounded-xl overflow-hidden elevation-10">
+      <VCard class="custom-dialog-card elevation-12">
         <!-- Header Banner Primary -->
-        <VCardItem class="bg-primary text-white py-4 px-5">
-          <div class="d-flex align-center justify-space-between w-100">
-            <div class="d-flex align-center gap-3">
-              <div
-                class="d-flex align-center justify-center rounded-circle bg-white bg-opacity-20 pa-2"
-                style="width: 40px; height: 40px;"
-              >
-                <VIcon
-                  icon="ri-refund-2-line"
-                  size="22"
-                  color="white"
-                />
-              </div>
-              <div>
-                <VCardTitle
-                  class="text-h6 font-weight-bold text-white mb-0"
-                  style="line-height: 1.2;"
-                >
-                  Reembolso de Saldo a Favor
-                </VCardTitle>
-                <VCardSubtitle class="text-caption text-white text-opacity-80 pa-0 mt-0.5">
-                  Ingreso de fondos por devolución del proveedor
-                </VCardSubtitle>
-              </div>
-            </div>
-            <VBtn
-              icon="ri-close-line"
-              variant="text"
-              size="small"
-              color="white"
-              :disabled="isRefundSubmitting"
-              @click="isRefundDialogVisible = false"
-            />
+        <div class="custom-dialog-header-primary">
+          <VBtn
+            icon="ri-close-line"
+            variant="text"
+            size="small"
+            class="custom-dialog-close-btn"
+            :disabled="isRefundSubmitting"
+            @click="isRefundDialogVisible = false"
+          />
+          <div class="custom-dialog-avatar">
+            <VIcon icon="ri-refund-2-line" />
           </div>
-        </VCardItem>
+          <h3 class="custom-dialog-title">
+            Reembolso de Saldo a Favor
+          </h3>
+          <p class="custom-dialog-subtitle">
+            Ingreso de fondos por devolución del proveedor
+          </p>
+        </div>
 
         <VCardText class="pa-6">
           <!-- Tarjeta Informativa del Proveedor y Saldo -->
@@ -918,11 +902,13 @@ onMounted(() => {
           </VRow>
         </VCardText>
 
-        <VCardActions class="pa-4 bg-grey-lighten-5 d-flex justify-end gap-2 border-t border-light">
+        <VCardActions class="pa-4 bg-surface d-flex justify-end align-center gap-3 border-t border-light">
           <VBtn
             variant="outlined"
             color="secondary"
-            class="text-none font-weight-medium"
+            prepend-icon="ri-close-line"
+            class="rounded-lg px-6 font-weight-medium"
+            height="40"
             :disabled="isRefundSubmitting"
             @click="isRefundDialogVisible = false"
           >
@@ -932,7 +918,8 @@ onMounted(() => {
             color="primary"
             variant="elevated"
             prepend-icon="ri-check-line"
-            class="text-none font-weight-bold px-5"
+            class="rounded-lg px-6 font-weight-bold"
+            height="40"
             :loading="isRefundSubmitting"
             :disabled="isRefundSubmitting"
             @click="submitRefund"
@@ -948,19 +935,25 @@ onMounted(() => {
       v-model="isUsagesDialogVisible"
       max-width="600"
     >
-      <VCard class="rounded-xl overflow-hidden">
-        <VCardItem class="bg-primary text-white py-3">
-          <VCardTitle class="text-subtitle-1 font-weight-bold text-white d-flex align-center gap-2">
-            <VIcon
-              icon="ri-history-line"
-              size="20"
-            />
+      <VCard class="custom-dialog-card elevation-12">
+        <div class="custom-dialog-header-primary">
+          <VBtn
+            icon="ri-close-line"
+            variant="text"
+            size="small"
+            class="custom-dialog-close-btn"
+            @click="isUsagesDialogVisible = false"
+          />
+          <div class="custom-dialog-avatar">
+            <VIcon icon="ri-history-line" />
+          </div>
+          <h3 class="custom-dialog-title">
             Historial de Cruces y Aplicaciones
-          </VCardTitle>
-          <VCardSubtitle class="text-caption text-white text-opacity-75">
+          </h3>
+          <p class="custom-dialog-subtitle">
             Ref: {{ selectedCreditForUsages?.reference_number || 'Crédito #' + selectedCreditForUsages?.id }}
-          </VCardSubtitle>
-        </VCardItem>
+          </p>
+        </div>
 
         <VCardText class="pa-5">
           <div
@@ -1014,11 +1007,13 @@ onMounted(() => {
           </VTable>
         </VCardText>
 
-        <VCardActions class="pa-4 bg-grey-lighten-5 d-flex justify-end border-t border-light">
+        <VCardActions class="pa-4 bg-surface d-flex justify-end align-center border-t border-light">
           <VBtn
-            variant="tonal"
+            variant="outlined"
             color="secondary"
-            class="text-none"
+            prepend-icon="ri-close-line"
+            class="rounded-lg px-6 font-weight-medium"
+            height="40"
             @click="isUsagesDialogVisible = false"
           >
             Cerrar

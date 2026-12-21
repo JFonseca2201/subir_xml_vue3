@@ -1002,15 +1002,25 @@ onMounted(async () => {
 
     <!-- Modal de Producto / Ítem Manual -->
     <VDialog v-model="isManualProductDialogVisible" max-width="540" persistent>
-      <VCard class="rounded-xl overflow-hidden elevation-10">
-        <VCardTitle class="pa-4 bg-primary d-flex align-center justify-space-between text-white">
-          <div class="d-flex align-center gap-2">
-            <VIcon icon="ri-file-add-line" size="22" color="white" />
-            <span class="font-weight-bold text-subtitle-1 text-white">Agregar Producto Manual a Cotización</span>
+      <VCard class="custom-dialog-card elevation-12">
+        <div class="custom-dialog-header-primary">
+          <VBtn
+            icon="ri-close-line"
+            variant="text"
+            size="small"
+            class="custom-dialog-close-btn"
+            @click="isManualProductDialogVisible = false"
+          />
+          <div class="custom-dialog-avatar">
+            <VIcon icon="ri-file-add-line" />
           </div>
-          <VBtn icon="ri-close-line" variant="text" color="white" density="compact"
-            @click="isManualProductDialogVisible = false" />
-        </VCardTitle>
+          <h3 class="custom-dialog-title">
+            Agregar Producto Manual a Cotización
+          </h3>
+          <p class="custom-dialog-subtitle">
+            Ingresa un ítem personalizado fuera del catálogo
+          </p>
+        </div>
 
         <VCardText class="pa-5">
           <VForm ref="manualFormRef" @submit.prevent="addManualItem">
@@ -1054,7 +1064,7 @@ onMounted(async () => {
 
         <VDivider />
 
-        <VCardActions class="pa-4 bg-grey-lighten-4 d-flex justify-end gap-2">
+        <VCardActions class="pa-4 bg-surface d-flex justify-end gap-2">
           <VBtn variant="outlined" color="secondary" class="rounded-lg px-4"
             @click="isManualProductDialogVisible = false" prepend-icon="ri-close-line">
             Cancelar

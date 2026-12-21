@@ -2133,7 +2133,7 @@ const tecnicosOptions = computed(() => {
 
         <VDivider />
 
-        <VCardActions class="pa-4 d-flex justify-space-between align-center bg-white"
+        <VCardActions class="pa-4 d-flex justify-space-between align-center bg-surface"
           style="position: sticky; bottom: 0; z-index: 2;">
           <div class="text-caption text-medium-emphasis ps-2">
             Mostrando <strong>{{ lowStockProductsList.length }}</strong> de <strong>{{ totalLowStockCount }}</strong>
@@ -2259,24 +2259,26 @@ const tecnicosOptions = computed(() => {
 
         <VDivider />
 
-        <VCardActions class="pa-4 d-flex flex-wrap justify-space-between align-center gap-2">
+        <VCardActions class="pa-4 d-flex flex-wrap justify-space-between align-center gap-2 bg-surface">
           <div class="d-flex gap-2">
-            <VBtn color="success" variant="elevated" size="small" prepend-icon="ri-whatsapp-line"
-              @click="sendWhatsAppNotification(selectedReminder)">
+            <VBtn color="success" variant="elevated" prepend-icon="ri-whatsapp-line"
+              class="rounded-lg font-weight-bold" @click="sendWhatsAppNotification(selectedReminder)">
               WhatsApp
             </VBtn>
-            <VBtn color="primary" variant="elevated" size="small" prepend-icon="ri-mail-send-line"
-              @click="openEmailDialog(selectedReminder)">
+            <VBtn color="primary" variant="elevated" prepend-icon="ri-mail-send-line"
+              class="rounded-lg font-weight-bold" @click="openEmailDialog(selectedReminder)">
               Correo
             </VBtn>
           </div>
 
           <div class="d-flex gap-2">
-            <VBtn v-if="selectedReminder.status !== 'scheduled'" color="info" variant="tonal" size="small"
+            <VBtn v-if="selectedReminder.status !== 'scheduled'" color="info" variant="tonal"
+              prepend-icon="ri-calendar-check-line" class="rounded-lg font-weight-semibold"
               @click="updateReminderStatus(selectedReminder, 'scheduled')">
-              Marcar Agendado
+              Agendar
             </VBtn>
-            <VBtn v-if="selectedReminder.status !== 'completed'" color="success" variant="tonal" size="small"
+            <VBtn v-if="selectedReminder.status !== 'completed'" color="success" variant="tonal"
+              prepend-icon="ri-check-double-line" class="rounded-lg font-weight-semibold"
               @click="updateReminderStatus(selectedReminder, 'completed')">
               Completado
             </VBtn>
@@ -2384,11 +2386,14 @@ const tecnicosOptions = computed(() => {
 
         <VDivider />
 
-        <VCardActions class="pa-4 d-flex justify-end gap-2">
-          <VBtn variant="tonal" color="secondary" :disabled="isSendingAction" @click="isEmailDialogVisible = false">
+        <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface">
+          <VBtn variant="outlined" color="secondary" prepend-icon="ri-close-line"
+            class="rounded-lg px-6 font-weight-medium" height="40" :disabled="isSendingAction"
+            @click="isEmailDialogVisible = false">
             Cancelar
           </VBtn>
-          <VBtn color="primary" variant="elevated" prepend-icon="ri-send-plane-fill" :loading="isSendingAction"
+          <VBtn color="primary" variant="elevated" prepend-icon="ri-send-plane-fill"
+            class="rounded-lg px-6 font-weight-bold" height="40" :loading="isSendingAction"
             @click="confirmSendEmail">
             {{ emailReminderTarget.status === 'notified' ? 'Reenviar Correo' : 'Enviar Correo Ahora' }}
           </VBtn>

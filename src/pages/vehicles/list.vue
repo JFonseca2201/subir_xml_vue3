@@ -806,12 +806,3 @@ onActivated(() => {
       @import-success="loadVehicles" />
   </div>
 </template>
-
-<style scoped>
-.vehicle-modern-table :deep(table) {
-  table-layout: fixed;
-  width: 100%;
-}
-</style>
-
-

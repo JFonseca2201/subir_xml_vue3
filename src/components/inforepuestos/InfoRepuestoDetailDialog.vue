@@ -43,7 +43,7 @@ const vehicleHeader = computed(() => {
       class="custom-dialog-card overflow-hidden elevation-12"
     >
       <!-- Header Banner Primary -->
-      <div class="custom-dialog-header-primary bg-primary text-white">
+      <div class="custom-dialog-header-primary">
         <VBtn
           icon="ri-close-line"
           variant="text"
@@ -297,7 +297,7 @@ const vehicleHeader = computed(() => {
       <!-- Sticky Close Button -->
       <VDivider />
       <VCardActions
-        class="pa-4 justify-end bg-white dialog-actions-responsive"
+        class="pa-4 justify-end bg-surface dialog-actions-responsive"
         style="position: sticky; bottom: 0; z-index: 2;"
       >
         <VBtn
