@@ -4,6 +4,7 @@ import Swal from 'sweetalert2'
 import { useDebounceFn } from '@vueuse/core'
 import { useRouter } from 'vue-router'
 import { $api, getApiBaseUrl } from '@/utils/api'
+import { formatShortSequenceNumber } from '@/utils/documentFormatters'
 import { useGlobalToast } from '@/composables/useGlobalToast'
 import { useLoaderStore } from '@/stores/loader'
 import SaleViewDialog from '@/components/inventory/sales/SaleViewDialog.vue'
@@ -471,26 +472,14 @@ const getClientPhone = client => {
   return client.phone || client.mobile || client.cellphone || client.telefono || ''
 }
 
-// Formateador estándar de número de documento (6 dígitos, ej: 001647)
+// Formateador estándar de número de documento (00 + número secuencial)
 const formatDocumentNumber = num => {
-  if (!num) return 'S/N'
-  const clean = String(num).replace(/[^0-9]/g, '')
-  if (!clean) return String(num)
-  const val = parseInt(clean, 10)
-  if (isNaN(val)) return String(num)
-
-  return String(val).padStart(6, '0')
+  return formatShortSequenceNumber(num, null, 'S/N')
 }
 
-// Formateador estándar de numeración (# + 6 dígitos, ej: #001619)
+// Formateador estándar de numeración OT (00 + número secuencial)
 const formatWorkOrderNumber = num => {
-  if (!num) return '-'
-  const clean = String(num).replace(/[^0-9]/g, '')
-  if (!clean) return String(num)
-  const val = parseInt(clean, 10)
-  if (isNaN(val)) return String(num)
-
-  return '#' + String(val).padStart(6, '0')
+  return formatShortSequenceNumber(num, null, '-')
 }
 
 // Helpers visuales (Chips)
@@ -1411,22 +1400,13 @@ onActivated(() => {
             <!-- Fila superior: Tipo Doc + Número + Acciones rápidas -->
             <div class="d-flex align-center justify-space-between gap-2 mb-2 pb-1 border-b">
               <div class="d-flex align-center gap-1.5 min-w-0 flex-grow-1">
-                <VIcon
-                  :icon="item.document_type === 'invoice' ? 'ri-file-shield-2-line' : (item.document_type === 'sale_note' ? 'ri-file-paper-2-line' : 'ri-file-list-3-line')"
-                  size="15" class="flex-shrink-0"
-                  :color="isSaleCanceled(item) ? 'grey' : (item.document_type === 'invoice' ? 'primary' : 'success')" />
-                <span class="text-caption font-weight-bold text-uppercase"
-                  style="font-size: 0.65rem; letter-spacing: 0.02em;"
-                  :class="isSaleCanceled(item) ? 'text-disabled' : (item.document_type === 'invoice' ? 'text-primary' : 'text-success')">
+                <span class="service-doc-label" :class="{ 'is-canceled': isSaleCanceled(item) }">
                   {{ getDocumentTypeInfo(item.document_type)?.text }}
                 </span>
-                <span class="font-mono font-weight-bold text-body-2 text-truncate cursor-pointer hover-underline"
-                  :class="[
-                    isSaleCanceled(item)
-                      ? 'doc-number-canceled'
-                      : 'text-primary'
-                  ]" :title="isSaleCanceled(item) ? 'Documento Anulado (Clic para información)' : 'Ver Detalle'"
-                  @click="viewSale(item)">
+                <span class="service-doc-code text-truncate"
+                  :class="{ 'is-canceled': isSaleCanceled(item) }"
+                  :title="isSaleCanceled(item) ? 'Documento Anulado (Clic para información)' : 'Ver Detalle'"
+                  @click="isSaleCanceled(item) ? viewCanceledSale(item) : viewSale(item)">
                   {{ formatDocumentNumber(item.document_number) }}
                 </span>
               </div>
@@ -1725,16 +1705,13 @@ onActivated(() => {
               <tr v-for="(item, index) in displayedSales" :key="item?.id || index" class="sale-table-row">
                 <!-- Documento -->
                 <td class="py-3" style="white-space: nowrap;">
-                  <div class="d-flex flex-column gap-0.5">
-                    <div class="d-flex align-center gap-1">
-                      <span class="doc-type-badge font-weight-bold text-uppercase"
-                        :class="isSaleCanceled(item) ? 'doc-type-canceled' : (item.document_type === 'invoice' ? 'doc-type-invoice' : 'doc-type-note')">
-                        {{ getDocumentTypeInfo(item.document_type)?.text }}
-                      </span>
-                    </div>
+                  <div class="service-doc-cell">
+                    <span class="service-doc-label" :class="{ 'is-canceled': isSaleCanceled(item) }">
+                      {{ getDocumentTypeInfo(item.document_type)?.text }}
+                    </span>
                     <div
-                      class="font-mono text-body-1 font-weight-bold cursor-pointer hover-underline text-high-emphasis"
-                      :class="{ 'doc-number-canceled': isSaleCanceled(item) }"
+                      class="service-doc-code"
+                      :class="{ 'is-canceled': isSaleCanceled(item) }"
                       :title="isSaleCanceled(item) ? 'Factura Anulada (Clic para ver cliente y clave de 49 dígitos)' : 'Ver Detalle'"
                       @click="isSaleCanceled(item) ? viewCanceledSale(item) : viewSale(item)">
                       {{ formatDocumentNumber(item.document_number) }}
@@ -1747,7 +1724,7 @@ onActivated(() => {
                   <span
                     v-if="item.work_order_id || item.work_order?.id || item.workOrder?.id || item.work_order?.number || item.workOrder?.number"
                     class="ot-badge font-mono cursor-pointer"
-                    :title="`Ver Orden de Trabajo #${item.work_order?.number || item.workOrder?.number || item.work_order_number || item.work_order_id}`"
+                    :title="`Ver Orden de Trabajo ${formatWorkOrderNumber(item.work_order?.number || item.workOrder?.number || item.work_order_number || item.work_order_id)}`"
                     @click="openWorkOrderView(item.work_order_id || item.work_order?.id || item.workOrder?.id || item.work_order_number)">
                     <VIcon icon="ri-tools-line" size="11" class="me-1" />
                     <span>{{ formatWorkOrderNumber(item.work_order?.number || item.workOrder?.number ||

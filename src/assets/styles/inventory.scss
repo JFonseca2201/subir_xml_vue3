@@ -13771,3 +13771,81 @@ td .d-flex .v-btn.v-btn--variant-tonal.v-btn--icon:not(.btn-attach-comprobante),
 .pagination-page-transition {
   animation: paginationPageFade 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+// ==========================================================================
+// ESTANDARIZACIÓN DE PRIMERA COLUMNA EN LISTADOS DE SERVICIOS
+// (Órdenes de Trabajo, Ventas, Cotizaciones, Pedidos y Devoluciones)
+// Un solo color, una sola tipografía y tamaño uniforme en todos los temas
+// ==========================================================================
+.service-doc-cell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  line-height: 1.2;
+}
+
+.service-doc-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: inherit;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background-color: rgba(var(--v-theme-primary), 0.09);
+  color: rgb(var(--v-theme-primary));
+  border: 1px solid rgba(var(--v-theme-primary), 0.22);
+  white-space: nowrap;
+
+  &.is-canceled {
+    background-color: rgba(var(--v-theme-on-surface), 0.06);
+    color: rgba(var(--v-theme-on-surface), 0.45);
+    border-color: rgba(var(--v-theme-on-surface), 0.14);
+  }
+}
+
+.service-doc-code {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  color: rgb(var(--v-theme-primary));
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.15s ease;
+
+  &:hover {
+    text-decoration: underline;
+    opacity: 0.85;
+  }
+
+  &.is-canceled {
+    color: rgba(var(--v-theme-on-surface), 0.45);
+    font-weight: 600;
+    text-decoration: line-through;
+    text-decoration-color: rgba(var(--v-theme-error), 0.75);
+    text-decoration-thickness: 1.5px;
+
+    &:hover {
+      color: rgb(var(--v-theme-error));
+    }
+  }
+}
+
+.service-doc-code-muted {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  color: rgba(var(--v-theme-on-surface), var(--v-high-emphasis-opacity, 0.87));
+  white-space: nowrap;
+}

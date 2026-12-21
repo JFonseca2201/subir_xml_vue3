@@ -3,6 +3,7 @@ import { ref, onMounted, onActivated, computed, watch } from 'vue'
 import { useDebounceFn } from '@vueuse/core'
 import { useRouter, useRoute } from 'vue-router'
 import { $api, getApiBaseUrl } from '@/utils/api'
+import { formatShortSequenceNumber } from '@/utils/documentFormatters'
 import { useGlobalToast } from '@/composables/useGlobalToast'
 import { getBrandNameById } from '@/data/vehicleBrands'
 import WorkOrderTimelineDialog from '@/components/dialogs/WorkOrderTimelineDialog.vue'
@@ -147,7 +148,7 @@ const filteredWorkOrders = computed(() => {
 
     filtered = filtered.filter(wo => {
       const cleanNumber = wo.number?.toLowerCase().replace(/[^a-z0-9]/g, '') || ''
-      const formattedNumber = formatWorkOrderNumber(wo.number).toLowerCase()
+      const formattedNumber = formatWorkOrderNumber(wo.number, wo.id).toLowerCase()
       const cleanClientName = wo.client?.full_name?.toLowerCase() || ''
       const cleanClientDoc = wo.client?.n_document?.toLowerCase().replace(/[^a-z0-9]/g, '') || ''
       const cleanLicensePlate = wo.vehicle?.license_plate?.toLowerCase().replace(/[^a-z0-9]/g, '') || ''
@@ -546,21 +547,9 @@ const formatDate = dateString => {
   return dateString
 }
 
-// Formateador estándar de numeración
+// Formateador estándar de numeración (00 + número secuencial)
 const formatWorkOrderNumber = (num, fallbackId = null) => {
-  if (num && String(num).trim()) {
-    const s = String(num).trim()
-    if (s.startsWith('#')) return s
-    if (s.includes('-')) return s
-    if (/^\d+$/.test(s)) return '#' + s
-
-    return s
-  }
-  if (fallbackId) {
-    return '#' + String(fallbackId).padStart(6, '0')
-  }
-
-  return '-'
+  return formatShortSequenceNumber(num, fallbackId, '-')
 }
 
 let isFirstActivation = true
@@ -792,9 +781,10 @@ watch(() => route.query.search, newSearch => {
             <!-- Fila superior: N° Orden + Alerta + Acciones -->
             <div class="d-flex align-center justify-space-between gap-2 mb-2 pb-1 border-b">
               <div class="d-flex align-center gap-1.5 min-w-0">
-                <VIcon v-if="isPendingFinish(item)" icon="ri-alarm-warning-fill" color="warning" size="16"
+                <span class="service-doc-label">Orden</span>
+                <VIcon v-if="isPendingFinish(item)" icon="ri-alarm-warning-fill" color="warning" size="15"
                   class="pulse-alarm-icon flex-shrink-0" title="¡Orden lista por finalizar!" />
-                <span class="font-mono font-weight-bold text-primary cursor-pointer text-body-1 hover-underline"
+                <span class="service-doc-code"
                   title="Ver Secuencia e Historial" @click="openTimeline(item)">
                   {{ formatWorkOrderNumber(item.number, item.id) }}
                 </span>
@@ -969,10 +959,13 @@ watch(() => route.query.search, newSearch => {
               }">
                 <!-- N° Orden -->
                 <td class="py-3" style="white-space: nowrap;">
-                  <div class="d-flex align-center gap-1.5">
-                    <VIcon v-if="isPendingFinish(item)" icon="ri-alarm-warning-fill" color="warning" size="18"
-                      class="pulse-alarm-icon flex-shrink-0" title="¡Orden lista por finalizar!" />
-                    <div class="font-mono font-weight-bold text-primary cursor-pointer text-body-1 hover-underline"
+                  <div class="service-doc-cell">
+                    <div class="d-flex align-center gap-1">
+                      <span class="service-doc-label">Orden</span>
+                      <VIcon v-if="isPendingFinish(item)" icon="ri-alarm-warning-fill" color="warning" size="15"
+                        class="pulse-alarm-icon flex-shrink-0" title="¡Orden lista por finalizar!" />
+                    </div>
+                    <div class="service-doc-code"
                       title="Ver Secuencia e Historial de la Orden" @click="openTimeline(item)">
                       {{ formatWorkOrderNumber(item.number, item.id) }}
                     </div>

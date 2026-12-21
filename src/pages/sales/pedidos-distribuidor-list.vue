@@ -2,6 +2,7 @@
 import { ref, onMounted, onActivated, watch, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { $api, getApiBaseUrl } from '@/utils/api'
+import { formatShortSequenceNumber } from '@/utils/documentFormatters'
 import { useGlobalToast } from '@/composables/useGlobalToast'
 import { useLoaderStore } from '@/stores/loader'
 import DateRangePicker from '@/components/common/DateRangePicker.vue'
@@ -10,6 +11,8 @@ import Swal from 'sweetalert2'
 const router = useRouter()
 const { showNotification } = useGlobalToast()
 const loader = useLoaderStore()
+
+const formatPedidoNumber = id => formatShortSequenceNumber(id, null, 'S/N')
 
 const loading = ref(true)
 const isInitialLoadDone = ref(false)
@@ -686,10 +689,11 @@ onActivated(() => {
           <VCard v-for="item in filteredPedidos" :key="'mob-pedido-' + item.id" class="mobile-pedido-card elevation-0">
             <!-- Cabecera Móvil: N° Pedido + Fecha + Acciones Rápidas -->
             <div class="d-flex align-center justify-space-between gap-2 mb-2 pb-2 border-b">
-              <div class="d-flex align-center gap-2 min-w-0">
-                <span class="font-mono font-weight-bold text-primary cursor-pointer hover-underline text-body-1"
+              <div class="d-flex align-center gap-1.5 min-w-0">
+                <span class="service-doc-label">Pedido</span>
+                <span class="service-doc-code"
                   @click="viewPedidoDetails(item)">
-                  #{{ String(item.id).padStart(5, '0') }}
+                  {{ formatPedidoNumber(item.id) }}
                 </span>
                 <span class="text-caption text-disabled">•</span>
                 <span class="text-caption text-medium-emphasis text-no-wrap">
@@ -833,10 +837,13 @@ onActivated(() => {
             <template v-else>
               <tr v-for="item in filteredPedidos" :key="item.id" class="pedido-table-row">
                 <!-- ID Pedido -->
-                <td class="py-3">
-                  <div class="font-mono font-weight-bold text-primary cursor-pointer hover-underline text-body-1"
-                    @click="viewPedidoDetails(item)">
-                    #{{ String(item.id).padStart(5, '0') }}
+                <td class="py-3" style="white-space: nowrap;">
+                  <div class="service-doc-cell">
+                    <span class="service-doc-label">Pedido</span>
+                    <div class="service-doc-code"
+                      @click="viewPedidoDetails(item)">
+                      {{ formatPedidoNumber(item.id) }}
+                    </div>
                   </div>
                 </td>
 

@@ -3,6 +3,7 @@ import { ref, onMounted, onActivated, watch, computed } from 'vue'
 import { useDebounceFn } from '@vueuse/core'
 import { useRouter } from 'vue-router'
 import { $api, getApiBaseUrl } from '@/utils/api'
+import { formatShortSequenceNumber } from '@/utils/documentFormatters'
 import { useGlobalToast } from '@/composables/useGlobalToast'
 import { useLoaderStore } from '@/stores/loader'
 import SaleViewDialog from '@/components/inventory/sales/SaleViewDialog.vue'
@@ -14,6 +15,8 @@ import Swal from 'sweetalert2'
 const router = useRouter()
 const { showNotification } = useGlobalToast()
 const loader = useLoaderStore()
+
+const formatQuoteNumber = (num, fallbackId = null) => formatShortSequenceNumber(num, fallbackId, 'S/N')
 
 // Estado general
 const loading = ref(true)
@@ -793,14 +796,14 @@ onActivated(() => {
             <!-- Fila superior: Proforma # + Acciones rápidas -->
             <div class="d-flex align-center justify-space-between gap-2 mb-2 pb-1 border-b">
               <div class="d-flex align-center gap-1.5 min-w-0">
-                <span class="text-caption font-weight-bold text-info text-uppercase" style="font-size: 0.65rem;">
-                  Proforma
+                <span class="service-doc-label" :class="{ 'is-canceled': isQuoteCanceled(item) }">
+                  Cotización
                 </span>
                 <span
-                  class="font-mono font-weight-bold text-body-2 text-primary cursor-pointer hover-underline text-truncate"
-                  :class="isQuoteCanceled(item) ? 'text-decoration-line-through text-disabled' : ''"
+                  class="service-doc-code text-truncate"
+                  :class="{ 'is-canceled': isQuoteCanceled(item) }"
                   @click="viewQuote(item)">
-                  {{ item.document_number || 'S/N' }}
+                  {{ formatQuoteNumber(item.document_number, item.id) }}
                 </span>
               </div>
 
@@ -967,14 +970,14 @@ onActivated(() => {
               <tr v-for="(item, index) in quotes" :key="item?.id || index" class="quote-table-row">
                 <!-- N° Documento -->
                 <td class="py-3" style="white-space: nowrap;">
-                  <div class="d-flex flex-column gap-0.5">
-                    <span class="text-caption font-weight-bold text-info text-uppercase">
-                      Proforma
+                  <div class="service-doc-cell">
+                    <span class="service-doc-label" :class="{ 'is-canceled': isQuoteCanceled(item) }">
+                      Cotización
                     </span>
-                    <div class="font-mono font-weight-bold text-body-1 cursor-pointer hover-underline text-primary"
-                      :class="isQuoteCanceled(item) ? 'text-decoration-line-through text-disabled' : ''"
+                    <div class="service-doc-code"
+                      :class="{ 'is-canceled': isQuoteCanceled(item) }"
                       @click="viewQuote(item)">
-                      {{ item.document_number || 'S/N' }}
+                      {{ formatQuoteNumber(item.document_number, item.id) }}
                     </div>
                   </div>
                 </td>

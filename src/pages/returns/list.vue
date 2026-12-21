@@ -2,6 +2,7 @@
 import { ref, onMounted, onActivated, watch, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { $api } from '@/utils/api'
+import { formatShortSequenceNumber } from '@/utils/documentFormatters'
 import { useGlobalToast } from '@/composables/useGlobalToast'
 import { useLoaderStore } from '@/stores/loader'
 import DateRangePicker from '@/components/common/DateRangePicker.vue'
@@ -9,6 +10,9 @@ import DateRangePicker from '@/components/common/DateRangePicker.vue'
 const router = useRouter()
 const { showNotification } = useGlobalToast()
 const loader = useLoaderStore()
+
+const formatReturnNumber = (num, fallbackId = null) => formatShortSequenceNumber(num, fallbackId, 'S/N')
+const formatSaleOriginNumber = num => formatShortSequenceNumber(num, null, '-')
 
 const loading = ref(true)
 const isInitialLoadDone = ref(false)
@@ -401,10 +405,14 @@ onActivated(() => {
             class="mobile-return-card elevation-0">
             <!-- Cabecera Móvil: N° Devolución + Fecha + Acciones Rápidas -->
             <div class="d-flex align-center justify-space-between gap-2 mb-2 pb-2 border-b">
-              <div class="d-flex align-center gap-2 min-w-0">
-                <span class="font-mono font-weight-bold text-primary cursor-pointer hover-underline text-body-1"
+              <div class="d-flex align-center gap-1.5 min-w-0">
+                <span class="service-doc-label" :class="{ 'is-canceled': item.status === 'canceled' }">
+                  Devolución
+                </span>
+                <span class="service-doc-code"
+                  :class="{ 'is-canceled': item.status === 'canceled' }"
                   @click="viewReturn(item)">
-                  {{ item.return_number }}
+                  {{ formatReturnNumber(item.return_number, item.id) }}
                 </span>
                 <span class="text-caption text-disabled">•</span>
                 <span class="text-caption text-medium-emphasis text-no-wrap">
@@ -424,7 +432,7 @@ onActivated(() => {
             <!-- Venta Origen y Motivo -->
             <div class="mb-2">
               <div v-if="item.sale?.document_number" class="text-caption text-medium-emphasis mb-1">
-                Venta Origen: <strong class="font-mono text-high-emphasis">{{ item.sale.document_number }}</strong>
+                Venta Origen: <strong class="service-doc-code-muted">{{ formatSaleOriginNumber(item.sale.document_number) }}</strong>
               </div>
               <div class="text-body-2 text-high-emphasis">
                 {{ item.reason || 'Sin motivo especificado' }}
@@ -516,28 +524,14 @@ onActivated(() => {
               <tr v-for="(item, index) in returns" :key="item?.id || index" class="return-table-row">
                 <!-- N° Devolución -->
                 <td class="py-3" style="white-space: nowrap;">
-                  <div class="d-flex align-center gap-2.5">
-                    <div class="position-relative d-inline-flex align-center justify-center flex-shrink-0">
-                      <VAvatar size="34" :color="item.type === 'total' ? 'error' : 'warning'" variant="tonal"
-                        rounded="circle" class="elevation-0 cursor-pointer" @click="viewReturn(item)">
-                        <VIcon icon="ri-arrow-go-back-line" size="16" />
-                      </VAvatar>
-                      <VTooltip location="top">
-                        <template #activator="{ props: tipProps }">
-                          <span v-if="item.status !== 'canceled'" v-bind="tipProps" class="position-absolute"
-                            style="bottom: 0; right: 0; width: 10px; height: 10px; border-radius: 50%; background-color: #22c55e; border: 2px solid rgb(var(--v-theme-surface));" />
-                          <span v-else v-bind="tipProps"
-                            class="position-absolute d-inline-flex align-center justify-center"
-                            style="bottom: -1px; right: -1px; width: 14px; height: 14px; border-radius: 50%; background-color: #ef4444; color: #fff; border: 2px solid rgb(var(--v-theme-surface));">
-                            <VIcon icon="ri-close-line" size="9" />
-                          </span>
-                        </template>
-                        <span>{{ item.status !== 'canceled' ? 'Activa' : 'Inactiva / Anulada' }}</span>
-                      </VTooltip>
-                    </div>
-                    <div class="font-mono font-weight-bold text-primary cursor-pointer hover-underline text-body-1"
+                  <div class="service-doc-cell">
+                    <span class="service-doc-label" :class="{ 'is-canceled': item.status === 'canceled' }">
+                      Devolución
+                    </span>
+                    <div class="service-doc-code"
+                      :class="{ 'is-canceled': item.status === 'canceled' }"
                       @click="viewReturn(item)">
-                      {{ item.return_number }}
+                      {{ formatReturnNumber(item.return_number, item.id) }}
                     </div>
                   </div>
                 </td>
@@ -545,8 +539,8 @@ onActivated(() => {
                 <!-- Venta Origen -->
                 <td class="py-3" style="white-space: nowrap;">
                   <span v-if="item.sale?.document_number"
-                    class="font-mono font-weight-semibold text-high-emphasis text-body-2">
-                    {{ item.sale.document_number }}
+                    class="service-doc-code-muted">
+                    {{ formatSaleOriginNumber(item.sale.document_number) }}
                   </span>
                   <span v-else class="text-disabled">—</span>
                 </td>
