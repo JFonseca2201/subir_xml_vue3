@@ -77,7 +77,7 @@ const workOrderToDelete = ref(null)
 const isDeleting = ref(false)
 
 const currentPage = ref(1)
-const itemsPerPage = ref(10)
+const itemsPerPage = ref(15)
 
 const statusOptions = [
   { title: 'Todos los estados', value: 'all' },

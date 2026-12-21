@@ -485,7 +485,7 @@ const fetchHistory = async (page = 1) => {
       params: {
         search: historySearch.value || undefined,
         page: page,
-        per_page: 12,
+        per_page: 15,
       },
     })
 

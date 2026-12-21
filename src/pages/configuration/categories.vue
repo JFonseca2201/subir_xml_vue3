@@ -24,7 +24,7 @@ const categorie_selected_image = ref(null)
 const isLoading = ref(false)
 const currentPage = ref(1)
 const totalPage = ref(1)
-const itemsPerPage = 10
+const itemsPerPage = 15
 
 // Métricas computadas
 const activeCategoriesCount = computed(() => {

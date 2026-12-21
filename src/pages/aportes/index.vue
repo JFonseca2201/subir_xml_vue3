@@ -39,7 +39,7 @@ const resumen = ref({
 })
 
 const currentPage = ref(1)
-const itemsPerPage = 25
+const itemsPerPage = 15
 const loading = ref(false)
 const loadingMore = ref(false)
 const hasMore = ref(false)

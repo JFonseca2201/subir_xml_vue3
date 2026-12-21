@@ -28,7 +28,7 @@ const isPdfSearching = ref(false)
 const totalPdfResults = ref(0)
 const pdfCurrentPage = ref(1)
 const currentPdfLoadedPage = ref(1)
-const pdfPerPage = ref(10)
+const pdfPerPage = ref(15)
 
 const isSearchActive = computed(() => (searchQuery.value || '').trim().length >= 2)
 

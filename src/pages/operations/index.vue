@@ -85,7 +85,7 @@ const movementFilter = ref('all') // 'all' | 'income' | 'expense' | 'transfer'
 const movementSearch = ref('')
 const selectedMonth = ref('all') // 'all' o 'YYYY-MM' (ej. '2026-11')
 const currentPage = ref(1)
-const itemsPerPage = 25
+const itemsPerPage = 15
 const movementsLoading = ref(false)
 const loadingMore = ref(false)
 const hasMore = ref(false)
@@ -95,7 +95,7 @@ let searchDebounceTimeout = null
 const backendAvailableMonths = ref([])
 const serverPagination = ref({
   total: 0,
-  per_page: 25,
+  per_page: 15,
   current_page: 1,
   last_page: 1,
   has_more: false,

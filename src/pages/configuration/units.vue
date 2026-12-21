@@ -26,7 +26,7 @@ const unit_selected_conversion = ref(null)
 const isLoading = ref(false)
 const currentPage = ref(1)
 const totalPage = ref(1)
-const itemsPerPage = 10
+const itemsPerPage = 15
 
 // Métricas computadas
 const activeUnitsCount = computed(() => {

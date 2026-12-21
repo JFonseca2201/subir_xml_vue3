@@ -14,7 +14,7 @@ import DateRangePicker from '@/components/common/DateRangePicker.vue'
 const invoiceSelected = ref(null)
 const currentPage = ref(1)
 const totalPage = ref(0)
-const perPage = ref(10)
+const perPage = ref(15)
 const totalItems = ref(0)
 
 const { showNotification } = useGlobalToast()
@@ -56,7 +56,7 @@ const list = async () => {
       start_date: from_date.value || "",
       end_date: to_date.value || "",
       supplier_id: supplier_id.value || null,
-      per_page: 10, // Items por página
+      per_page: 15, // Items por página
     }
 
     console.log('📋 Datos de búsqueda:', data)
@@ -634,7 +634,7 @@ onActivated(() => {
                 <!-- Índice -->
                 <td class="text-center py-3">
                   <span class="text-caption font-mono font-weight-bold text-disabled">
-                    {{ (currentPage - 1) * (perPage || 10) + index + 1 }}
+                    {{ (currentPage - 1) * (perPage || 15) + index + 1 }}
                   </span>
                 </td>
 

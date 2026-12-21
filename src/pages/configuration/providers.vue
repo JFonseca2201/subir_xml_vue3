@@ -27,7 +27,7 @@ const provider_selected_delete = ref(null)
 const isLoading = ref(false)
 const currentPage = ref(1)
 const totalPage = ref(1)
-const itemsPerPage = 10
+const itemsPerPage = 15
 
 // Helper de estado del proveedor
 const isProviderActive = provider => {

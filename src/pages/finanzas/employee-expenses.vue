@@ -348,7 +348,7 @@ const filteredExpenses = computed(() => {
 })
 
 const currentPage = ref(1)
-const itemsPerPage = ref(10)
+const itemsPerPage = ref(15)
 
 const totalPages = computed(() => Math.ceil(filteredExpenses.value.length / itemsPerPage.value) || 1)
 

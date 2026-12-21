@@ -17,7 +17,7 @@ const movimientoTipo = ref(null)
 const selectedRange = ref('mes_actual')
 const startDate = ref('')
 const endDate = ref('')
-const perPage = ref(50)
+const perPage = ref(15)
 
 // Datos
 const kardexData = ref({

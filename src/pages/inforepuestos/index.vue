@@ -19,7 +19,7 @@ const detectedSiblingModels = ref([])
 const isSuggestionsExpanded = ref(true)
 const loading = ref(false)
 const page = ref(1)
-const perPage = ref(10)
+const perPage = ref(15)
 const totalPages = ref(1)
 const totalItems = ref(0)
 

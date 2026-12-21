@@ -62,13 +62,13 @@ const searchForm = ref({
 
 // Paginación
 const currentPage = ref(1)
-const itemsPerPage = ref(10)
+const itemsPerPage = ref(15)
 const totalItems = ref(0)
 const totalPages = ref(0)
 
 const pagination = ref({
   total: 0,
-  per_page: 10,
+  per_page: 15,
   current_page: 1,
   last_page: 1,
   from: 0,
@@ -144,7 +144,7 @@ const searchProducts = async () => {
       totalPages.value = response.total_pages || 0
       pagination.value = {
         total: response.total || 0,
-        per_page: response.per_page || 10,
+        per_page: response.per_page || 15,
         current_page: response.current_page || 1,
         last_page: response.total_pages || 1,
         from: response.from || 0,

@@ -46,7 +46,7 @@ const searchForm = ref({
 
 // Paginación
 const currentPage = ref(1)
-const itemsPerPage = ref(12)
+const itemsPerPage = ref(15)
 const totalItems = ref(0)
 const totalPages = ref(0)
 

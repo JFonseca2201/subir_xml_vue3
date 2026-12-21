@@ -81,7 +81,7 @@ const loading = ref(false)
 
 // Paginación
 const currentPage = ref(1)
-const itemsPerPage = ref(12)
+const itemsPerPage = ref(15)
 const totalPages = computed(() => Math.ceil(movements.value.length / itemsPerPage.value) || 1)
 
 watch(totalPages, newVal => {
