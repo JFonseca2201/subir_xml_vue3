@@ -79,6 +79,17 @@ const isDeleting = ref(false)
 
 const currentPage = ref(1)
 const itemsPerPage = ref(15)
+const isPageChanging = ref(false)
+let pageTransitionTimer = null
+
+const handlePageChange = () => {
+  if (pageTransitionTimer) clearTimeout(pageTransitionTimer)
+  isPageChanging.value = true
+  pageTransitionTimer = setTimeout(() => {
+    isPageChanging.value = false
+    pageTransitionTimer = null
+  }, 180)
+}
 
 const statusOptions = [
   { title: 'Todos los estados', value: 'all' },
@@ -115,6 +126,8 @@ const statusLabels = {
   in_progress: 'En Progreso',
   ready: 'Listo',
   delivered: 'Entregado',
+  canceled: 'Anulada',
+  cancelled: 'Anulada',
 }
 
 const filteredWorkOrders = computed(() => {
@@ -122,7 +135,7 @@ const filteredWorkOrders = computed(() => {
 
   if (statusFilter.value === 'active') {
     filtered = filtered.filter(wo => ['received', 'in_progress', 'ready'].includes(wo.status))
-  } else if (statusFilter.value !== 'all') {
+  } else if (statusFilter.value && statusFilter.value !== 'all') {
     filtered = filtered.filter(wo => wo.status === statusFilter.value)
   }
 
@@ -221,7 +234,7 @@ watch(searchQuery, val => {
   debouncedSetSearch(val)
 })
 
-watch([debouncedSearchQuery, statusFilter], () => {
+watch([debouncedSearchQuery, statusFilter, startDate, endDate], () => {
   currentPage.value = 1
 })
 
@@ -231,23 +244,27 @@ const loadWorkOrders = async (silent = false) => {
   if (workOrdersAbortController) {
     workOrdersAbortController.abort()
   }
-  workOrdersAbortController = new AbortController()
+  const currentController = new AbortController()
+  workOrdersAbortController = currentController
 
   if (silent !== true || workOrders.value.length === 0) {
     isLoading.value = true
   }
   try {
     const response = await $api('work-orders', {
-      signal: workOrdersAbortController.signal,
+      signal: currentController.signal,
     })
 
+    if (workOrdersAbortController !== currentController) return
     workOrders.value = response.data || []
   } catch (error) {
     if (error?.name === 'AbortError' || error?.message?.includes('aborted')) return
     console.error('Error al cargar órdenes de trabajo:', error)
   } finally {
-    isLoading.value = false
-    isInitialLoadDone.value = true
+    if (workOrdersAbortController === currentController) {
+      isLoading.value = false
+      isInitialLoadDone.value = true
+    }
   }
 }
 
@@ -351,18 +368,22 @@ const getDynamicIcon = workOrder => {
 }
 
 const getDynamicLegend = workOrder => {
-  if (['ready', 'delivered'].includes(workOrder.status) && !isWorkOrderInvoiced(workOrder)) return 'Facturar'
+  if (['canceled', 'cancelled'].includes(workOrder.status)) return 'Anulada'
   if (['ready', 'delivered'].includes(workOrder.status) && isWorkOrderInvoiced(workOrder)) return 'Facturado'
+  if (['ready', 'delivered'].includes(workOrder.status) && !isWorkOrderInvoiced(workOrder)) return 'Por Facturar'
 
   return statusLabels[workOrder.status] || workOrder.status
 }
 
 const getStatusPillClass = workOrder => {
+  if (['canceled', 'cancelled'].includes(workOrder.status)) {
+    return 'status-pending'
+  }
   if (['ready', 'delivered'].includes(workOrder.status) && isWorkOrderInvoiced(workOrder)) {
     return 'status-paid'
   }
   if (['ready', 'delivered'].includes(workOrder.status) && !isWorkOrderInvoiced(workOrder)) {
-    return 'status-partial'
+    return 'status-quote'
   }
 
   switch (workOrder.status) {
@@ -376,7 +397,7 @@ const getStatusPillClass = workOrder => {
       return 'status-paid'
     case 'draft':
     default:
-      return 'status-canceled'
+      return 'status-draft'
   }
 }
 
@@ -418,17 +439,17 @@ const openPdfPreview = workOrder => {
     const apiBaseUrl = getApiBaseUrl().replace(/\/$/, '')
 
     pdfPreviewUrl.value = `${apiBaseUrl}/work-orders/${workOrder.id}/pdf?token=${token}`
-    pdfPreviewTitle.value = `Orden de Trabajo #${workOrder.number || workOrder.id}`
+    pdfPreviewTitle.value = `Orden de Trabajo ${formatWorkOrderNumber(workOrder.number, workOrder.id)}`
     isPdfPreviewDialogVisible.value = true
   } catch (error) {
     console.error('Error al abrir previsualización de PDF:', error)
     showNotification('Error al generar la previsualización del PDF', 'error')
-  } finally {
     isPdfLoading.value = false
   }
 }
 
 const downloadPDF = async workOrderId => {
+  loader.start()
   try {
     const token = localStorage.getItem('token')
     const apiBaseUrl = getApiBaseUrl().replace(/\/$/, '')
@@ -471,6 +492,8 @@ const downloadPDF = async workOrderId => {
   } catch (error) {
     console.error('Error al descargar PDF:', error)
     showNotification('Error al descargar el PDF', 'error')
+  } finally {
+    loader.stop()
   }
 }
 
@@ -559,7 +582,7 @@ onMounted(() => {
     searchQuery.value = String(route.query.search)
     debouncedSearchQuery.value = String(route.query.search)
   }
-  loadWorkOrders(true)
+  loadWorkOrders()
 })
 
 onActivated(() => {
@@ -612,7 +635,7 @@ watch(() => route.query.search, newSearch => {
       <VCol cols="12" sm="4">
         <VCard
           class="kpi-stat-card elevation-0 border rounded-xl pa-3.5 bg-surface d-flex align-center gap-3 h-100 cursor-pointer"
-          :class="{ 'active-kpi-card': statusFilter === 'all' }" @click="statusFilter = 'all'">
+          :class="{ 'active-kpi-card': !statusFilter || statusFilter === 'all' }" @click="statusFilter = 'all'">
           <VAvatar size="44" color="primary" variant="tonal" rounded="lg" class="flex-shrink-0">
             <VIcon icon="ri-file-list-3-line" size="24" />
           </VAvatar>
@@ -620,7 +643,8 @@ watch(() => route.query.search, newSearch => {
             <div class="text-caption text-medium-emphasis font-weight-medium text-truncate">
               Total Órdenes
             </div>
-            <div class="text-h6 font-weight-bold text-high-emphasis text-truncate">
+            <div v-if="isLoading && !isInitialLoadDone" class="shimmer-line mt-1" style="width: 84px; height: 22px;" />
+            <div v-else class="text-h6 font-weight-bold text-high-emphasis text-truncate">
               {{ stats.total }} <span class="text-caption text-disabled font-weight-regular">&nbsp; en historial</span>
             </div>
           </div>
@@ -639,7 +663,8 @@ watch(() => route.query.search, newSearch => {
             <div class="text-caption text-medium-emphasis font-weight-medium text-truncate">
               En Taller (Operativas)
             </div>
-            <div class="text-h6 font-weight-bold text-warning text-truncate">
+            <div v-if="isLoading && !isInitialLoadDone" class="shimmer-line mt-1" style="width: 72px; height: 22px;" />
+            <div v-else class="text-h6 font-weight-bold text-warning text-truncate">
               {{ stats.received + stats.inProgress + stats.ready }} <span
                 class="text-caption text-disabled font-weight-regular">&nbsp; activas</span>
             </div>
@@ -659,7 +684,8 @@ watch(() => route.query.search, newSearch => {
             <div class="text-caption text-medium-emphasis font-weight-medium text-truncate">
               Listas para Entrega
             </div>
-            <div class="text-h6 font-weight-bold text-success text-truncate">
+            <div v-if="isLoading && !isInitialLoadDone" class="shimmer-line mt-1" style="width: 64px; height: 22px;" />
+            <div v-else class="text-h6 font-weight-bold text-success text-truncate">
               {{ stats.ready }} <span class="text-caption text-disabled font-weight-regular">&nbsp; listas</span>
             </div>
           </div>
@@ -707,7 +733,7 @@ watch(() => route.query.search, newSearch => {
             <VTextField v-model="searchQuery" label="Buscar orden"
               placeholder="Número de orden, cliente, documento o placa..." prepend-inner-icon="ri-search-2-line"
               variant="outlined" density="comfortable" hide-details="auto" clearable color="primary"
-              :loading="isLoading || isSearching" />
+              :loading="isLoading || isSearching || isPageChanging" />
           </VCol>
 
           <VCol cols="12" sm="6" md="3">
@@ -752,22 +778,32 @@ watch(() => route.query.search, newSearch => {
       <!-- VISTA MÓVIL: TARJETAS TOUCH-FRIENDLY (d-md-none) -->
       <div class="d-md-none d-flex flex-column gap-3 mb-4 mobile-card-list-container">
         <!-- Skeleton Móvil mientras carga -->
-        <template v-if="isLoading">
+        <template v-if="isLoading || isPageChanging">
           <VCard v-for="n in 4" :key="'mob-skel-wo-' + n" class="mobile-wo-card elevation-0 pa-4">
-            <div class="d-flex justify-space-between mb-2">
-              <div class="shimmer-line w-40" />
-              <div class="shimmer-button rounded" style="width: 24px; height: 24px;" />
-            </div>
-            <div class="d-flex align-center gap-2 mb-3">
-              <div class="shimmer-button rounded-lg" style="width: 34px; height: 34px;" />
-              <div class="flex-grow-1">
-                <div class="shimmer-line w-60 mb-1" />
-                <div class="shimmer-line w-35" />
+            <div class="d-flex justify-space-between align-center mb-2 pb-2 border-b">
+              <div class="d-flex align-center gap-2">
+                <div class="shimmer-line" style="width: 44px; height: 15px;" />
+                <div class="shimmer-line" style="width: 68px; height: 15px;" />
+              </div>
+              <div class="d-flex align-center gap-1">
+                <div class="shimmer-button rounded" style="width: 26px; height: 26px;" />
+                <div class="shimmer-button rounded" style="width: 26px; height: 26px;" />
               </div>
             </div>
+            <div class="d-flex align-center gap-2.5 mb-2.5">
+              <div class="shimmer-circle flex-shrink-0" style="width: 32px; height: 32px; border-radius: 50%;" />
+              <div class="flex-grow-1">
+                <div class="shimmer-line mb-1.5" style="width: 68%; height: 14px;" />
+                <div class="shimmer-line" style="width: 38%; height: 11px;" />
+              </div>
+            </div>
+            <div class="shimmer-line mb-2.5" style="width: 55%; height: 12px;" />
             <div class="d-flex justify-space-between align-center pt-2 border-t">
-              <div class="shimmer-line w-30" />
-              <div class="shimmer-chip" style="width: 70px;" />
+              <div class="shimmer-line" style="width: 82px; height: 12px;" />
+              <div class="d-flex flex-column align-end gap-1.5">
+                <div class="shimmer-line" style="width: 64px; height: 16px;" />
+                <div class="shimmer-chip" style="width: 84px; height: 22px;" />
+              </div>
             </div>
           </VCard>
         </template>
@@ -818,10 +854,10 @@ watch(() => route.query.search, newSearch => {
                         @click="openReceiptsDialog(item)" />
                       <VListItem v-if="item.status !== 'delivered' && item.status !== 'draft'"
                         prepend-icon="ri-truck-line" title="Marcar como Entregado" class="text-info font-weight-medium"
-                        @click="markAsDelivered(item)" />
-                      <VDivider v-if="can('cancel_sale')" class="my-1" />
-                      <VListItem v-if="can('cancel_sale')" prepend-icon="ri-close-circle-line" title="Anular Orden"
-                        class="text-error font-weight-medium" @click="cancelOrder(item)" />
+                        @click="updateStatus(item.id, 'delivered')" />
+                      <VDivider v-if="can('delete_sale') && !hasSriAuthorizedInvoice(item)" class="my-1" />
+                      <VListItem v-if="can('delete_sale') && !hasSriAuthorizedInvoice(item)" prepend-icon="ri-delete-bin-line"
+                        title="Eliminar Orden" class="text-error font-weight-medium" @click="deleteWorkOrder(item)" />
                     </VList>
                   </VMenu>
                 </VBtn>
@@ -895,59 +931,75 @@ watch(() => route.query.search, newSearch => {
       </div>
 
       <!-- VISTA ESCRITORIO: TABLA MODERNA (d-none d-md-block) -->
-      <VCard class="rounded-xl border elevation-0 bg-surface table-card-responsive d-none d-md-block">
+      <VCard class="rounded-xl border elevation-0 bg-surface table-card-responsive d-none d-md-block position-relative overflow-hidden">
+        <VProgressLinear v-if="isLoading || isPageChanging" indeterminate color="primary" height="3"
+          class="position-absolute" style="top: 0; left: 0; right: 0; z-index: 10;" />
         <VTable hover class="work-orders-modern-table">
           <thead>
             <tr class="bg-grey-lighten-5">
-              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 13%; white-space: nowrap;">
+              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 11%; white-space: nowrap;">
                 N° Orden
               </th>
-              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 27%;">
+              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 25%;">
                 Cliente
               </th>
-              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 23%;">
+              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 22%;">
                 Vehículo
               </th>
-              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 12%; white-space: nowrap;">
+              <th class="text-left font-weight-bold text-uppercase py-3" style="width: 11%; white-space: nowrap;">
                 Fecha
               </th>
-              <th class="text-right font-weight-bold text-uppercase py-3" style="width: 10%; white-space: nowrap;">
+              <th class="text-right font-weight-bold text-uppercase py-3" style="width: 11%; white-space: nowrap;">
                 Total
               </th>
-              <th class="text-center font-weight-bold text-uppercase py-3" style="width: 10%; white-space: nowrap;">
+              <th class="text-center font-weight-bold text-uppercase py-3" style="width: 11%; white-space: nowrap;">
                 Estado
               </th>
-              <th class="text-center font-weight-bold text-uppercase py-3" style="width: 5%; white-space: nowrap;">
+              <th class="text-center font-weight-bold text-uppercase py-3" style="width: 9%; white-space: nowrap;">
                 Acciones
               </th>
             </tr>
           </thead>
           <tbody>
             <!-- Skeleton Rows en tabla de escritorio -->
-            <template v-if="isLoading">
+            <template v-if="isLoading || isPageChanging">
               <tr v-for="n in 5" :key="'skel-row-wo-' + n" class="skeleton-row align-middle">
-                <td class="py-4" style="width: 13%;">
-                  <div class="shimmer-line w-75" />
+                <td class="py-3" style="width: 11%;">
+                  <div class="shimmer-line mb-1.5" style="width: 46px; height: 14px;" />
+                  <div class="shimmer-line" style="width: 68px; height: 15px;" />
                 </td>
-                <td class="py-4" style="width: 27%;">
-                  <div class="shimmer-line w-75 mb-2" />
-                  <div class="shimmer-line w-40" />
+                <td class="py-3" style="width: 25%;">
+                  <div class="d-flex align-center gap-2.5">
+                    <div class="shimmer-circle flex-shrink-0" style="width: 34px; height: 34px; border-radius: 50%;" />
+                    <div class="flex-grow-1">
+                      <div class="shimmer-line mb-1.5" style="width: 72%; height: 14px;" />
+                      <div class="shimmer-line" style="width: 44%; height: 11px;" />
+                    </div>
+                  </div>
                 </td>
-                <td class="py-4" style="width: 23%;">
-                  <div class="shimmer-line w-60 mb-2" />
-                  <div class="shimmer-line w-40" />
+                <td class="py-3" style="width: 22%;">
+                  <div class="d-flex align-center gap-2.5">
+                    <div class="shimmer-circle flex-shrink-0" style="width: 34px; height: 34px; border-radius: 50%;" />
+                    <div class="flex-grow-1">
+                      <div class="shimmer-line mb-1.5" style="width: 52%; height: 14px;" />
+                      <div class="shimmer-line" style="width: 74%; height: 11px;" />
+                    </div>
+                  </div>
                 </td>
-                <td class="py-4" style="width: 12%;">
-                  <div class="shimmer-line w-50" />
+                <td class="py-3" style="width: 11%;">
+                  <div class="shimmer-line" style="width: 82px; height: 13px;" />
                 </td>
-                <td class="py-4 text-right" style="width: 10%;">
-                  <div class="shimmer-line w-60 ms-auto" />
+                <td class="py-3 text-right" style="width: 11%;">
+                  <div class="shimmer-line ms-auto" style="width: 66px; height: 15px;" />
                 </td>
-                <td class="py-4 text-center" style="width: 10%;">
-                  <div class="shimmer-chip mx-auto" />
+                <td class="py-3 text-center" style="width: 11%;">
+                  <div class="shimmer-chip mx-auto" style="width: 88px; height: 24px;" />
                 </td>
-                <td class="py-4 text-center" style="width: 5%;">
-                  <div class="shimmer-button rounded mx-auto" />
+                <td class="py-3 text-center" style="width: 9%;">
+                  <div class="d-flex justify-center align-center gap-1">
+                    <div class="shimmer-button rounded" style="width: 32px; height: 32px;" />
+                    <div class="shimmer-button rounded" style="width: 32px; height: 32px;" />
+                  </div>
                 </td>
               </tr>
             </template>
@@ -1164,9 +1216,9 @@ watch(() => route.query.search, newSearch => {
             Mostrando <strong class="text-high-emphasis">{{ filteredWorkOrders.length === 0 ? 0 : `${(currentPage - 1) * itemsPerPage + 1}–${Math.min((currentPage - 1) * itemsPerPage + paginatedWorkOrders.length, filteredWorkOrders.length)}` }}</strong> de <strong
               class="text-high-emphasis">{{ filteredWorkOrders.length }}</strong> órdenes
           </div>
-          <VPagination v-model="currentPage" :length="totalPages" :disabled="isLoading" rounded="circle"
+          <VPagination v-model="currentPage" :length="totalPages" :disabled="isLoading || isPageChanging" rounded="circle"
             :total-visible="$vuetify.display.xs ? 4 : 7" :size="$vuetify.display.xs ? 'small' : 'default'"
-            density="comfortable" color="primary" class="my-0" />
+            density="comfortable" color="primary" class="my-0" @update:model-value="handlePageChange" />
         </div>
       </VCard>
     </div>
@@ -1458,8 +1510,15 @@ watch(() => route.query.search, newSearch => {
           <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
             @click="isPdfPreviewDialogVisible = false" />
         </div>
-        <VCardText class="pa-0" style="height: 720px; overflow: hidden;">
-          <iframe v-if="pdfPreviewUrl" :src="pdfPreviewUrl" width="100%" height="100%" style="border: none;" />
+        <VCardText class="pa-0 position-relative" style="height: 720px; overflow: hidden;">
+          <div v-if="isPdfLoading"
+            class="d-flex flex-column align-center justify-center position-absolute inset-0 bg-surface"
+            style="inset: 0; z-index: 2;">
+            <VProgressCircular indeterminate color="primary" size="42" width="3" class="mb-3" />
+            <span class="text-body-2 text-medium-emphasis">Cargando vista previa del PDF...</span>
+          </div>
+          <iframe v-if="pdfPreviewUrl" :src="pdfPreviewUrl" width="100%" height="100%" style="border: none;"
+            @load="isPdfLoading = false" />
         </VCardText>
         <VDivider />
         <VCardActions class="pa-3 px-5 d-flex justify-end align-center bg-surface"
@@ -1483,7 +1542,7 @@ watch(() => route.query.search, newSearch => {
     <AttachReceiptsDialog v-if="isReceiptsDialogVisible && selectedReceiptsOrder"
       v-model:is-dialog-visible="isReceiptsDialogVisible" attachable-type="work_order"
       :attachable-id="selectedReceiptsOrder.id"
-      :identifier="selectedReceiptsOrder.order_number ? '#' + selectedReceiptsOrder.order_number : '#' + selectedReceiptsOrder.id"
+      :identifier="formatWorkOrderNumber(selectedReceiptsOrder.number || selectedReceiptsOrder.order_number, selectedReceiptsOrder.id)"
       :party-name="selectedReceiptsOrder.client?.full_name || selectedReceiptsOrder.client?.name || ''" />
 
     <!-- Diálogo de Abonos / Anticipos -->

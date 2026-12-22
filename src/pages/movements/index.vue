@@ -82,6 +82,17 @@ const loading = ref(false)
 // Paginación
 const currentPage = ref(1)
 const itemsPerPage = ref(15)
+const isPageChanging = ref(false)
+let pageTransitionTimer = null
+
+const handlePageChange = () => {
+  if (pageTransitionTimer) clearTimeout(pageTransitionTimer)
+  isPageChanging.value = true
+  pageTransitionTimer = setTimeout(() => {
+    isPageChanging.value = false
+    pageTransitionTimer = null
+  }, 180)
+}
 const totalPages = computed(() => Math.ceil(movements.value.length / itemsPerPage.value) || 1)
 
 watch(totalPages, newVal => {
@@ -1429,7 +1440,7 @@ onActivated(() => {
     <div v-else>
       <!-- VISTA MÓVIL: TARJETAS TOUCH-FRIENDLY (d-md-none) -->
       <div class="d-md-none d-flex flex-column gap-4 mb-4 mobile-card-list-container">
-        <div v-if="loading" class="d-flex flex-column gap-3">
+        <div v-if="loading || isPageChanging" class="d-flex flex-column gap-3">
           <div v-for="n in 3" :key="n" class="pa-4 rounded-xl border bg-surface">
             <div class="shimmer-line w-50 mb-2" />
             <div class="shimmer-line w-75 mb-3" />
@@ -1612,7 +1623,7 @@ onActivated(() => {
       <!-- Lista de Movimientos Unificada Desktop (d-none d-md-block) -->
       <VCard
         class="d-none d-md-block rounded-xl border overflow-hidden elevation-0 bg-surface table-card-responsive position-relative">
-        <VProgressLinear v-if="loading" indeterminate color="primary" height="3" class="position-absolute"
+        <VProgressLinear v-if="loading || isPageChanging" indeterminate color="primary" height="3" class="position-absolute"
           style="top: 0; left: 0; right: 0; z-index: 10;" />
 
         <VTable hover class="movements-modern-table overflow-x-auto">
@@ -1646,7 +1657,7 @@ onActivated(() => {
           </thead>
 
           <!-- Cargando (Skeleton Rows) -->
-          <tbody v-if="loading">
+          <tbody v-if="loading || isPageChanging">
             <tr v-for="n in 5" :key="'skel-mov-' + n" class="skeleton-row align-middle">
               <td class="py-4">
                 <div class="shimmer-line" style="width: 80px; height: 16px;" />
@@ -1903,9 +1914,10 @@ onActivated(() => {
                 hide-details style="max-width: 95px;" @update:model-value="currentPage = 1" />
             </div>
           </div>
-          <VPagination v-if="totalPages > 1" v-model="currentPage" :length="totalPages" :disabled="loading"
+          <VPagination v-if="totalPages > 1" v-model="currentPage" :length="totalPages" :disabled="loading || isPageChanging"
             rounded="circle" :total-visible="$vuetify.display.xs ? 4 : 7"
-            :size="$vuetify.display.xs ? 'small' : 'default'" density="comfortable" color="primary" class="my-0" />
+            :size="$vuetify.display.xs ? 'small' : 'default'" density="comfortable" color="primary" class="my-0"
+            @update:model-value="handlePageChange" />
         </div>
       </VCard>
     </div>

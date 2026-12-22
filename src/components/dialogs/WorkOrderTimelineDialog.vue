@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch, computed, nextTick } from 'vue'
 import { getBrandNameById } from '@/data/vehicleBrands'
+import { formatShortSequenceNumber } from '@/utils/documentFormatters'
 
 const props = defineProps({
   isDialogVisible: {
@@ -69,11 +70,7 @@ const targetOrder = computed(() => props.workOrder || props.order || null)
 
 // Secuencia / Número de la orden
 const numeroOrden = computed(() => {
-  const num = targetOrder.value?.number || targetOrder.value?.id
-  if (!num) return 'SIN NÚMERO'
-  const str = String(num).trim()
-
-  return str.startsWith('#') ? str : (str.includes('-') ? str : '#' + str)
+  return formatShortSequenceNumber(targetOrder.value?.number, targetOrder.value?.id, 'SIN NÚMERO')
 })
 
 // Información del vehículo

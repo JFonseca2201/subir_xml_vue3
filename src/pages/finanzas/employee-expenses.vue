@@ -349,6 +349,17 @@ const filteredExpenses = computed(() => {
 
 const currentPage = ref(1)
 const itemsPerPage = ref(15)
+const isPageChanging = ref(false)
+let pageTransitionTimer = null
+
+const handlePageChange = () => {
+  if (pageTransitionTimer) clearTimeout(pageTransitionTimer)
+  isPageChanging.value = true
+  pageTransitionTimer = setTimeout(() => {
+    isPageChanging.value = false
+    pageTransitionTimer = null
+  }, 180)
+}
 
 const totalPages = computed(() => Math.ceil(filteredExpenses.value.length / itemsPerPage.value) || 1)
 
@@ -581,7 +592,7 @@ onMounted(() => {
     <div v-else>
       <!-- VISTA MÓVIL: TARJETAS TOUCH-FRIENDLY (d-md-none) -->
       <div class="d-md-none d-flex flex-column gap-3 mb-4 mobile-card-list-container">
-        <template v-if="loading">
+        <template v-if="loading || isPageChanging">
           <VCard v-for="n in 4" :key="'mob-skel-' + n" class="mobile-card pa-4 rounded-xl border elevation-0">
             <div class="d-flex align-center justify-space-between pb-2 border-b mb-3">
               <div class="shimmer-chip w-30" />
@@ -714,7 +725,7 @@ onMounted(() => {
             </tr>
           </thead>
           <tbody>
-            <template v-if="loading">
+            <template v-if="loading || isPageChanging">
               <tr v-for="n in 5" :key="'skel-row-' + n" class="skeleton-row align-middle">
                 <td class="py-4" style="width: 190px;">
                   <div class="shimmer-line w-75 mb-2" />
@@ -916,9 +927,9 @@ onMounted(() => {
             Mostrando <strong class="text-high-emphasis">{{ paginatedExpenses.length > 0 ? `${(currentPage - 1) * itemsPerPage + 1}–${(currentPage - 1) * itemsPerPage + paginatedExpenses.length}` : 0 }}</strong> de <strong
               class="text-high-emphasis">{{ filteredExpenses.length }}</strong> registros
           </div>
-          <VPagination v-model="currentPage" :length="totalPages" :disabled="loading" rounded="circle"
+          <VPagination v-model="currentPage" :length="totalPages" :disabled="loading || isPageChanging" rounded="circle"
             :total-visible="$vuetify.display.xs ? 4 : 7" :size="$vuetify.display.xs ? 'small' : 'default'"
-            density="comfortable" color="primary" class="my-0" />
+            density="comfortable" color="primary" class="my-0" @update:model-value="handlePageChange" />
         </div>
       </VCard>
     </div>
