@@ -82,8 +82,8 @@ const units = ref([])
 const sucursales = ref([])
 
 const disponibilidadOptions = [
-  { title: 'Con stock (> 0)', value: 'con_stock' },
-  { title: 'Sin stock (0)', value: 'sin_stock' },
+  { title: 'Con stock', value: 'con_stock' },
+  { title: 'Sin stock', value: 'sin_stock' },
   { title: 'Stock bajo', value: 'stock_bajo' },
 ]
 
@@ -663,20 +663,20 @@ watch([
           <!-- 6 columnas restantes repartidas entre los filtros visibles -->
           <VCol cols="12" md="6">
             <div class="d-flex ga-2 filtros-derechos">
-              <!-- Filtro de Stock (Con stock > 0, Sin stock, Stock bajo) -->
+              <VSelect v-model="searchForm.categorie_id" :items="categories" item-title="title" item-value="id"
+                label="Categoría" placeholder="Todas" prepend-inner-icon="ri-folder-line" variant="outlined"
+                density="comfortable" hide-details="auto" clearable color="primary" class="filtro-flex" />
+
+              <!-- Filtro de Stock -->
               <VSelect v-model="searchForm.disponibilidad" :items="disponibilidadOptions" item-title="title"
                 item-value="value" label="Stock" placeholder="Todos" prepend-inner-icon="ri-stack-line"
                 variant="outlined" density="comfortable" hide-details="auto" clearable color="primary"
                 class="filtro-flex" />
 
+              <!-- Filtros de Almacén y Unidad ocultos temporalmente -->
+              <!--
               <VSelect v-model="searchForm.warehouse_id" :items="warehouses" item-title="name" item-value="id"
                 label="Almacén" placeholder="Todos" prepend-inner-icon="ri-store-2-line" variant="outlined"
-                density="comfortable" hide-details="auto" clearable color="primary" class="filtro-flex" />
-
-              <!-- Filtros de Categoría y Unidad ocultos temporalmente -->
-              <!--
-              <VSelect v-model="searchForm.categorie_id" :items="categories" item-title="title" item-value="id"
-                label="Categoría" placeholder="Todas" prepend-inner-icon="ri-folder-line" variant="outlined"
                 density="comfortable" hide-details="auto" clearable color="primary" class="filtro-flex" />
 
               <VSelect v-model="searchForm.unit_id" :items="units" item-title="name" item-value="id" label="Unidad"
