@@ -82,9 +82,9 @@ const units = ref([])
 const sucursales = ref([])
 
 const disponibilidadOptions = [
-  { label: 'Con Stock', value: 'con_stock' },
-  { label: 'Sin Stock', value: 'sin_stock' },
-  { label: 'Stock Bajo', value: 'stock_bajo' },
+  { title: 'Con stock (> 0)', value: 'con_stock' },
+  { title: 'Sin stock (0)', value: 'sin_stock' },
+  { title: 'Stock bajo', value: 'stock_bajo' },
 ]
 
 const giftOptions = [
@@ -112,7 +112,8 @@ const searchProducts = async (silent = false) => {
   if (productsAbortController) {
     productsAbortController.abort()
   }
-  productsAbortController = new AbortController()
+  const currentController = new AbortController()
+  productsAbortController = currentController
 
   if (silent !== true || products.value.length === 0) {
     loading.value = true
@@ -133,11 +134,10 @@ const searchProducts = async (silent = false) => {
 
     const response = await $api('products', {
       params,
-      signal: productsAbortController.signal,
+      signal: currentController.signal,
     })
 
-    console.log(response)
-
+    if (productsAbortController !== currentController) return
 
     if (response.status === 200) {
       // Acceder a los datos correctos: response.products.data
@@ -157,8 +157,10 @@ const searchProducts = async (silent = false) => {
     if (error?.name === 'AbortError' || error?.message?.includes('aborted')) return
     console.error('Error al buscar productos:', error)
   } finally {
-    loading.value = false
-    isInitialLoadDone.value = true
+    if (productsAbortController === currentController) {
+      loading.value = false
+      isInitialLoadDone.value = true
+    }
   }
 }
 
@@ -192,6 +194,7 @@ const hasActiveFilters = computed(() => {
     searchForm.value.categorie_id ||
     searchForm.value.warehouse_id ||
     searchForm.value.unit_id ||
+    searchForm.value.disponibilidad ||
     (searchForm.value.inventory_status && searchForm.value.inventory_status !== 'all')
   )
 })
@@ -395,6 +398,9 @@ const buildQueryParams = () => {
   if (searchForm.value.unit_id) {
     query_params += "&unit_id=" + searchForm.value.unit_id
   }
+  if (searchForm.value.disponibilidad) {
+    query_params += "&disponibilidad=" + encodeURIComponent(searchForm.value.disponibilidad)
+  }
   if (searchForm.value.inventory_status && searchForm.value.inventory_status !== 'all') {
     query_params += "&inventory_status=" + searchForm.value.inventory_status
   }
@@ -440,24 +446,28 @@ watch(deleteDialog, newValue => {
   console.log('👀 deleteDialog cambió a:', newValue)
 })
 
-// Watcher para resetear página cuando los filtros cambian
+// Watcher para resetear página cuando cambia la búsqueda de texto (con debounce)
 let filterTimeout = null
-watch([
-  () => searchForm.value.search,
-  () => searchForm.value.categorie_id,
-  () => searchForm.value.warehouse_id,
-  () => searchForm.value.unit_id,
-  () => searchForm.value.inventory_status,
-], () => {
-  console.log('🔍 Filtros cambiados, reseteando página a 1')
+watch(() => searchForm.value.search, () => {
   currentPage.value = 1
-
-  // Búsqueda en tiempo real con debounce de 500ms
   if (filterTimeout) clearTimeout(filterTimeout)
   filterTimeout = setTimeout(() => {
     searchProducts()
-  }, 500)
-}, { deep: true })
+  }, 350)
+})
+
+// Watcher inmediato para filtros de selección (Stock, Almacén, Inventario, etc.)
+watch([
+  () => searchForm.value.categorie_id,
+  () => searchForm.value.warehouse_id,
+  () => searchForm.value.unit_id,
+  () => searchForm.value.disponibilidad,
+  () => searchForm.value.inventory_status,
+], () => {
+  currentPage.value = 1
+  if (filterTimeout) clearTimeout(filterTimeout)
+  searchProducts()
+})
 </script>
 
 <template>
@@ -565,10 +575,13 @@ watch([
     </div>
 
 
-    <!-- Barra de Métricas Rápidas (KPIs) -->
+    <!-- Barra de Métricas Rápidas (KPIs Interactivos) -->
     <VRow class="mb-4 d-none d-sm-flex" dense>
       <VCol cols="12" sm="4">
-        <VCard class="kpi-stat-card elevation-0 border rounded-xl pa-3.5 bg-surface d-flex align-center gap-3">
+        <VCard
+          class="kpi-stat-card elevation-0 border rounded-xl pa-3.5 bg-surface d-flex align-center gap-3 cursor-pointer"
+          :class="{ 'active-kpi-card': !searchForm.disponibilidad }"
+          @click="searchForm.disponibilidad = null">
           <VAvatar size="46" color="primary" variant="tonal" rounded="lg">
             <VIcon icon="ri-box-3-line" size="24" />
           </VAvatar>
@@ -584,7 +597,10 @@ watch([
       </VCol>
 
       <VCol cols="12" sm="4">
-        <VCard class="kpi-stat-card elevation-0 border rounded-xl pa-3.5 bg-surface d-flex align-center gap-3">
+        <VCard
+          class="kpi-stat-card elevation-0 border rounded-xl pa-3.5 bg-surface d-flex align-center gap-3 cursor-pointer"
+          :class="{ 'active-kpi-card-success': searchForm.disponibilidad === 'con_stock' }"
+          @click="searchForm.disponibilidad = searchForm.disponibilidad === 'con_stock' ? null : 'con_stock'">
           <VAvatar size="46" color="success" variant="tonal" rounded="lg">
             <VIcon icon="ri-checkbox-circle-line" size="24" />
           </VAvatar>
@@ -600,7 +616,10 @@ watch([
       </VCol>
 
       <VCol cols="12" sm="4">
-        <VCard class="kpi-stat-card elevation-0 border rounded-xl pa-3.5 bg-surface d-flex align-center gap-3">
+        <VCard
+          class="kpi-stat-card elevation-0 border rounded-xl pa-3.5 bg-surface d-flex align-center gap-3 cursor-pointer"
+          :class="{ 'active-kpi-card-warning': searchForm.disponibilidad === 'sin_stock' }"
+          @click="searchForm.disponibilidad = searchForm.disponibilidad === 'sin_stock' ? null : 'sin_stock'">
           <VAvatar size="46" color="warning" variant="tonal" rounded="lg">
             <VIcon icon="ri-alert-line" size="24" />
           </VAvatar>
@@ -644,17 +663,26 @@ watch([
           <!-- 6 columnas restantes repartidas entre los filtros visibles -->
           <VCol cols="12" md="6">
             <div class="d-flex ga-2 filtros-derechos">
-              <VSelect v-model="searchForm.categorie_id" :items="categories" item-title="title" item-value="id"
-                label="Categoría" placeholder="Todas" prepend-inner-icon="ri-folder-line" variant="outlined"
-                density="comfortable" hide-details="auto" clearable color="primary" class="filtro-flex" />
+              <!-- Filtro de Stock (Con stock > 0, Sin stock, Stock bajo) -->
+              <VSelect v-model="searchForm.disponibilidad" :items="disponibilidadOptions" item-title="title"
+                item-value="value" label="Stock" placeholder="Todos" prepend-inner-icon="ri-stack-line"
+                variant="outlined" density="comfortable" hide-details="auto" clearable color="primary"
+                class="filtro-flex" />
 
               <VSelect v-model="searchForm.warehouse_id" :items="warehouses" item-title="name" item-value="id"
                 label="Almacén" placeholder="Todos" prepend-inner-icon="ri-store-2-line" variant="outlined"
                 density="comfortable" hide-details="auto" clearable color="primary" class="filtro-flex" />
 
+              <!-- Filtros de Categoría y Unidad ocultos temporalmente -->
+              <!--
+              <VSelect v-model="searchForm.categorie_id" :items="categories" item-title="title" item-value="id"
+                label="Categoría" placeholder="Todas" prepend-inner-icon="ri-folder-line" variant="outlined"
+                density="comfortable" hide-details="auto" clearable color="primary" class="filtro-flex" />
+
               <VSelect v-model="searchForm.unit_id" :items="units" item-title="name" item-value="id" label="Unidad"
                 placeholder="Todas" prepend-inner-icon="ri-ruler-line" variant="outlined" density="comfortable"
                 hide-details="auto" clearable color="primary" class="filtro-flex" />
+              -->
 
               <!-- Filtro de Estado de Inventariado (Solo Superadmin y Administrador) -->
               <VSelect v-if="isAdminOrSuperAdmin" v-model="searchForm.inventory_status" :items="inventoryStatusOptions"
