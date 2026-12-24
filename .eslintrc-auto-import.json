@@ -385,6 +385,7 @@
     "useTaxConfig": true,
     "useMaintenanceReminders": true,
     "useFormValidation": true,
-    "cleanEcuadorianPlate": true
+    "cleanEcuadorianPlate": true,
+    "formatShortSequenceNumber": true
   }
 }

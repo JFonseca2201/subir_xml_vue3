@@ -13322,24 +13322,29 @@ td .d-flex .v-btn.v-btn--variant-tonal.v-btn--icon:not(.btn-attach-comprobante),
 }
 
 .pdf-snippet-quote {
-  font-size: 0.9375rem;
-  line-height: 1.6;
-  color: rgba(var(--v-theme-on-surface), 0.95);
-  border-inline-start: 4px solid rgb(var(--v-theme-primary));
-  padding-inline-start: 14px;
-  padding-block: 6px;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: rgba(var(--v-theme-on-surface), 0.9);
+  border-inline-start: 3px solid rgb(var(--v-theme-primary));
+  padding-inline-start: 12px;
+  padding-block: 5px;
   background-color: rgba(var(--v-theme-on-surface), 0.025);
   border-radius: 0 8px 8px 0;
   word-break: break-word;
   white-space: normal;
+
+  mark {
+    font-weight: 500;
+  }
 }
 
 .pdf-snippet-line {
   display: block;
-  padding: 5px 0;
-  line-height: 1.5;
-  font-weight: 600;
-  font-size: 0.9375rem;
+  padding: 4px 0;
+  line-height: 1.45;
+  font-weight: 400;
+  font-size: 0.8125rem;
   letter-spacing: 0.01em;
 
   &:not(:last-child) {

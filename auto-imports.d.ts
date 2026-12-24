@@ -60,6 +60,7 @@ declare global {
   const formatDate: typeof import('./src/@core/utils/formatters.js')['formatDate']
   const formatDateToMonthShort: typeof import('./src/@core/utils/formatters.js')['formatDateToMonthShort']
   const formatEcuadorianPlate: typeof import('./src/utils/ecuadorianPlateValidator.js')['formatEcuadorianPlate']
+  const formatShortSequenceNumber: typeof import('./src/utils/documentFormatters.js')['formatShortSequenceNumber']
   const getActivePinia: typeof import('pinia')['getActivePinia']
   const getApiBaseUrl: typeof import('./src/utils/api.js')['getApiBaseUrl']
   const getBackendBaseUrl: typeof import('./src/utils/api.js')['getBackendBaseUrl']
@@ -442,6 +443,7 @@ declare module 'vue' {
     readonly formatDate: UnwrapRef<typeof import('./src/@core/utils/formatters.js')['formatDate']>
     readonly formatDateToMonthShort: UnwrapRef<typeof import('./src/@core/utils/formatters.js')['formatDateToMonthShort']>
     readonly formatEcuadorianPlate: UnwrapRef<typeof import('./src/utils/ecuadorianPlateValidator.js')['formatEcuadorianPlate']>
+    readonly formatShortSequenceNumber: UnwrapRef<typeof import('./src/utils/documentFormatters.js')['formatShortSequenceNumber']>
     readonly getActivePinia: UnwrapRef<typeof import('pinia')['getActivePinia']>
     readonly getApiBaseUrl: UnwrapRef<typeof import('./src/utils/api.js')['getApiBaseUrl']>
     readonly getBackendBaseUrl: UnwrapRef<typeof import('./src/utils/api.js')['getBackendBaseUrl']>
@@ -809,6 +811,7 @@ declare module '@vue/runtime-core' {
     readonly formatDate: UnwrapRef<typeof import('./src/@core/utils/formatters.js')['formatDate']>
     readonly formatDateToMonthShort: UnwrapRef<typeof import('./src/@core/utils/formatters.js')['formatDateToMonthShort']>
     readonly formatEcuadorianPlate: UnwrapRef<typeof import('./src/utils/ecuadorianPlateValidator.js')['formatEcuadorianPlate']>
+    readonly formatShortSequenceNumber: UnwrapRef<typeof import('./src/utils/documentFormatters.js')['formatShortSequenceNumber']>
     readonly getActivePinia: UnwrapRef<typeof import('pinia')['getActivePinia']>
     readonly getApiBaseUrl: UnwrapRef<typeof import('./src/utils/api.js')['getApiBaseUrl']>
     readonly getBackendBaseUrl: UnwrapRef<typeof import('./src/utils/api.js')['getBackendBaseUrl']>
