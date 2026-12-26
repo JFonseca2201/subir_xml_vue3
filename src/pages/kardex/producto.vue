@@ -143,9 +143,9 @@ const clearFilters = () => {
 const formatCurrency = value => {
   if (value === null || value === undefined) return '$0.00'
 
-  return new Intl.NumberFormat('es-MX', {
+  return new Intl.NumberFormat('es-EC', {
     style: 'currency',
-    currency: 'MXN',
+    currency: 'USD',
   }).format(value)
 }
 
@@ -226,8 +226,8 @@ definePage({ meta: { permission: 'kardex' } })
           <!-- Buscador -->
           <VCol
             cols="12"
-            sm="6"
-            md="4"
+            sm="12"
+            md="6"
           >
             <VTextField
               v-model="search"
@@ -245,8 +245,8 @@ definePage({ meta: { permission: 'kardex' } })
           <!-- Rango rápido -->
           <VCol
             cols="12"
-            sm="6"
-            md="4"
+            sm="12"
+            md="6"
           >
             <VSelect
               v-model="selectedRange"
@@ -260,33 +260,6 @@ definePage({ meta: { permission: 'kardex' } })
               hide-details
               @update:model-value="onRangeChange"
             />
-          </VCol>
-
-          <VCol
-            cols="12"
-            sm="12"
-            md="4"
-            class="d-flex align-center gap-2"
-          >
-            <VBtn
-              color="primary"
-              variant="elevated"
-              :loading="isFiltering"
-              :disabled="isRefreshing || isClearing"
-              class="flex-grow-1"
-              @click="applyFilters"
-            >
-              Filtrar
-            </VBtn>
-            <VBtn
-              color="secondary"
-              variant="outlined"
-              :loading="isClearing"
-              :disabled="isRefreshing || isFiltering"
-              @click="clearFilters"
-            >
-              Limpiar
-            </VBtn>
           </VCol>
         </VRow>
 
@@ -308,6 +281,34 @@ definePage({ meta: { permission: 'kardex' } })
               density="comfortable"
               @change="applyFilters"
             />
+          </VCol>
+
+          <!-- Botones de Acción -->
+          <VCol
+            cols="12"
+            sm="4"
+            md="6"
+            class="d-flex align-center justify-end gap-2"
+          >
+            <VBtn
+              color="primary"
+              variant="elevated"
+              :loading="isFiltering"
+              :disabled="isRefreshing || isClearing"
+              class="px-6"
+              @click="applyFilters"
+            >
+              Filtrar
+            </VBtn>
+            <VBtn
+              color="secondary"
+              variant="outlined"
+              :loading="isClearing"
+              :disabled="isRefreshing || isFiltering"
+              @click="clearFilters"
+            >
+              Limpiar
+            </VBtn>
           </VCol>
         </VRow>
       </VCardText>
@@ -582,7 +583,7 @@ definePage({ meta: { permission: 'kardex' } })
                   </td>
 
                   <!-- Total Ventas -->
-                  <td class="text-right py-3 bg-success-light text-success font-weight-bold text-body-2">
+                  <td class="text-right py-3 px-4 bg-success-light text-success font-weight-bold text-body-2 text-no-wrap">
                     {{ formatCurrency(item.monto_vendido) }}
                   </td>
 
@@ -592,7 +593,7 @@ definePage({ meta: { permission: 'kardex' } })
                   </td>
 
                   <!-- Total Compras -->
-                  <td class="text-right py-3 bg-error-light text-error font-weight-bold text-body-2">
+                  <td class="text-right py-3 px-4 bg-error-light text-error font-weight-bold text-body-2 text-no-wrap">
                     {{ item.tipo === 'servicio' ? '-' : formatCurrency(item.monto_comprado) }}
                   </td>
                 </tr>

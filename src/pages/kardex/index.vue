@@ -461,6 +461,7 @@ definePage({ meta: { permission: 'kardex' } })
         <VBtn
           color="primary"
           prepend-icon="ri-refresh-line"
+          class="font-weight-semibold"
           :loading="isRefreshing"
           :disabled="isFiltering || isClearing"
           @click="loadKardex('refresh')"

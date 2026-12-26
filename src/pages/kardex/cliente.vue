@@ -508,8 +508,8 @@ onMounted(() => {
     <!-- Header Principal -->
     <div class="d-flex align-center justify-space-between flex-wrap gap-4 mb-6">
       <div>
-        <h1 class="text-h4 font-weight-bold mb-1 d-flex align-center">
-          <VIcon icon="ri-user-search-line" color="primary" class="me-2" size="32" />
+        <h1 class="text-h5 font-weight-bold mb-1 d-flex align-center">
+          <VIcon icon="ri-user-search-line" color="primary" class="me-2" size="24" />
           Kardex por Cliente & Vehículo
         </h1>
         <p class="text-medium-emphasis mb-0 d-none d-sm-block">
@@ -519,25 +519,20 @@ onMounted(() => {
 
       <!-- Botones de Acción -->
       <div class="d-flex align-center justify-end gap-2 flex-wrap ms-auto">
-        <VBtn color="primary" prepend-icon="ri-refresh-line" class="font-weight-bold" :loading="isLoading"
-          @click="loadKardex">
-          Actualizar
-        </VBtn>
-
-        <VBtn variant="outlined" color="error" prepend-icon="ri-file-pdf-2-line" class="font-weight-medium"
+        <VBtn color="error" variant="tonal" prepend-icon="ri-file-pdf-line" class="font-weight-medium"
           :loading="isLoading" @click="exportKardexPDF">
           Exportar PDF
         </VBtn>
 
-        <VBtn variant="tonal" color="secondary" prepend-icon="ri-filter-off-line" class="font-weight-medium"
-          @click="resetFilters">
-          Limpiar Filtros
+        <VBtn color="primary" prepend-icon="ri-refresh-line" class="font-weight-semibold" :loading="isLoading"
+          @click="loadKardex">
+          Actualizar
         </VBtn>
       </div>
     </div>
 
     <!-- Panel de Filtros Inteligentes -->
-    <VCard class="rounded-xl border elevation-0 mb-6 overflow-hidden">
+    <VCard class="rounded-lg border-light border overflow-hidden elevation-0 mb-6">
       <div class="pa-4 bg-surface border-b d-flex flex-wrap align-center justify-space-between gap-3">
         <div class="d-flex align-center gap-2">
           <VIcon icon="ri-equalizer-line" color="primary" size="20" />
@@ -555,7 +550,7 @@ onMounted(() => {
         </div>
       </div>
 
-      <VCardText class="pa-4 pa-sm-6">
+      <VCardText class="pa-4">
         <VRow dense>
           <!-- Selector de Cliente (Cédula, RUC, Nombre) -->
           <VCol cols="12" md="6" lg="4">
@@ -664,6 +659,17 @@ onMounted(() => {
               prepend-inner-icon="ri-money-dollar-circle-line" />
           </VCol>
         </VRow>
+
+        <VRow dense class="mt-3">
+          <VCol cols="12" class="d-flex align-center justify-end gap-2">
+            <VBtn color="primary" variant="elevated" :loading="isLoading" class="px-6" @click="loadKardex">
+              Filtrar
+            </VBtn>
+            <VBtn color="secondary" variant="outlined" :disabled="isLoading" @click="resetFilters">
+              Limpiar
+            </VBtn>
+          </VCol>
+        </VRow>
       </VCardText>
     </VCard>
 
@@ -764,14 +770,14 @@ onMounted(() => {
     <VRow class="mb-6">
       <!-- Total Facturado -->
       <VCol cols="12" sm="6" lg="3">
-        <VCard class="kardex-stat-widget pa-4 elevation-0">
+        <VCard class="kardex-stat-widget pa-5 h-100 elevation-0">
           <div class="d-flex align-center justify-space-between mb-2">
             <span class="text-caption font-weight-bold text-uppercase text-medium-emphasis">Total Facturado</span>
             <VAvatar size="38" color="primary" variant="tonal" class="rounded-lg">
               <VIcon icon="ri-file-list-3-line" size="20" />
             </VAvatar>
           </div>
-          <div class="text-h5 font-weight-black text-high-emphasis mb-1">
+          <div class="text-h5 font-weight-black text-high-emphasis mb-1 text-no-wrap">
             {{ formatCurrency(metrics.total_facturado) }}
           </div>
           <span class="text-caption text-medium-emphasis">
@@ -783,14 +789,14 @@ onMounted(() => {
 
       <!-- Total Pagado -->
       <VCol cols="12" sm="6" lg="3">
-        <VCard class="kardex-stat-widget pa-4 elevation-0">
+        <VCard class="kardex-stat-widget pa-5 h-100 elevation-0">
           <div class="d-flex align-center justify-space-between mb-2">
             <span class="text-caption font-weight-bold text-uppercase text-success">Total Cobrado</span>
             <VAvatar size="38" color="success" variant="tonal" class="rounded-lg">
               <VIcon icon="ri-checkbox-circle-line" size="20" />
             </VAvatar>
           </div>
-          <div class="text-h5 font-weight-black text-success mb-1">
+          <div class="text-h5 font-weight-black text-success mb-1 text-no-wrap">
             {{ formatCurrency(metrics.total_pagado) }}
           </div>
           <span class="text-caption text-medium-emphasis">
@@ -801,14 +807,14 @@ onMounted(() => {
 
       <!-- Saldo Pendiente -->
       <VCol cols="12" sm="6" lg="3">
-        <VCard class="kardex-stat-widget pa-4 elevation-0">
+        <VCard class="kardex-stat-widget pa-5 h-100 elevation-0">
           <div class="d-flex align-center justify-space-between mb-2">
             <span class="text-caption font-weight-bold text-uppercase text-warning">Saldo Pendiente</span>
             <VAvatar size="38" color="warning" variant="tonal" class="rounded-lg">
               <VIcon icon="ri-time-line" size="20" />
             </VAvatar>
           </div>
-          <div class="text-h5 font-weight-black text-warning mb-1">
+          <div class="text-h5 font-weight-black text-warning mb-1 text-no-wrap">
             {{ formatCurrency(metrics.saldo_pendiente) }}
           </div>
           <span class="text-caption text-medium-emphasis">
@@ -819,20 +825,20 @@ onMounted(() => {
 
       <!-- Desglose Repuestos vs Servicios -->
       <VCol cols="12" sm="6" lg="3">
-        <VCard class="kardex-stat-widget pa-4 elevation-0">
+        <VCard class="kardex-stat-widget pa-5 h-100 elevation-0">
           <div class="d-flex align-center justify-space-between mb-2">
             <span class="text-caption font-weight-bold text-uppercase text-info">Repuestos & Servicios</span>
             <VAvatar size="38" color="info" variant="tonal" class="rounded-lg">
               <VIcon icon="ri-tools-line" size="20" />
             </VAvatar>
           </div>
-          <div class="d-flex justify-space-between align-baseline mb-1">
+          <div class="d-flex justify-space-between align-baseline gap-2 mb-1">
             <span class="text-body-2 font-weight-bold text-medium-emphasis">Repuestos:</span>
-            <span class="font-weight-bold text-high-emphasis">{{ formatCurrency(metrics.total_repuestos) }}</span>
+            <span class="font-weight-bold text-high-emphasis text-no-wrap">{{ formatCurrency(metrics.total_repuestos) }}</span>
           </div>
-          <div class="d-flex justify-space-between align-baseline">
+          <div class="d-flex justify-space-between align-baseline gap-2">
             <span class="text-body-2 font-weight-bold text-medium-emphasis">Mano de Obra:</span>
-            <span class="font-weight-bold text-primary">{{ formatCurrency(metrics.total_servicios) }}</span>
+            <span class="font-weight-bold text-primary text-no-wrap">{{ formatCurrency(metrics.total_servicios) }}</span>
           </div>
         </VCard>
       </VCol>
