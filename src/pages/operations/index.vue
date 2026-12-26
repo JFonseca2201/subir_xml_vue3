@@ -698,7 +698,6 @@ const dashboardOptions = async (silent = false) => {
 
       // Si buscó algo específico en un mes concreto sin resultados pero SÍ existen en otros meses, ampliar a Todos los meses automáticamente
       if (
-        reset &&
         movementSearch.value &&
         movementSearch.value.trim() !== '' &&
         selectedMonth.value !== 'all' &&
