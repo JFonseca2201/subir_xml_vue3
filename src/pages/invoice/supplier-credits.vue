@@ -2,6 +2,8 @@
 import { ref, onMounted, watch } from 'vue'
 import { $api } from '@/utils/api'
 import { useGlobalToast } from '@/composables/useGlobalToast'
+import SupplierCreditUsagesDialog from '@/components/inventory/invoices/SupplierCreditUsagesDialog.vue'
+import SupplierCreditRefundDialog from '@/components/inventory/invoices/SupplierCreditRefundDialog.vue'
 
 const { showNotification } = useGlobalToast()
 
@@ -776,250 +778,22 @@ onMounted(() => {
     </VCard>
 
     <!-- DIÁLOGO: Reembolso de Saldo a Cuenta Bancaria -->
-    <VDialog
+    <SupplierCreditRefundDialog
       v-model="isRefundDialogVisible"
-      max-width="520"
-      persistent
-    >
-      <VCard class="custom-dialog-card elevation-12">
-        <!-- Header Banner Primary -->
-        <div class="custom-dialog-header-primary">
-          <VBtn
-            icon="ri-close-line"
-            variant="text"
-            size="small"
-            class="custom-dialog-close-btn"
-            :disabled="isRefundSubmitting"
-            @click="isRefundDialogVisible = false"
-          />
-          <div class="custom-dialog-avatar">
-            <VIcon icon="ri-refund-2-line" />
-          </div>
-          <h3 class="custom-dialog-title">
-            Reembolso de Saldo a Favor
-          </h3>
-          <p class="custom-dialog-subtitle">
-            Ingreso de fondos por devolución del proveedor
-          </p>
-        </div>
-
-        <VCardText class="pa-6">
-          <!-- Tarjeta Informativa del Proveedor y Saldo -->
-          <div
-            v-if="selectedCreditForRefund"
-            class="pa-3 rounded-lg bg-grey-lighten-4 border mb-5"
-          >
-            <div class="d-flex align-center justify-space-between flex-wrap gap-2">
-              <div>
-                <div class="text-caption text-medium-emphasis">
-                  Proveedor
-                </div>
-                <div class="text-body-2 font-weight-bold text-high-emphasis">
-                  {{ selectedCreditForRefund.supplier?.trade_name || selectedCreditForRefund.supplier?.name || 'Proveedor' }}
-                </div>
-                <div
-                  v-if="selectedCreditForRefund.supplier?.ruc || selectedCreditForRefund.supplier?.tax_id"
-                  class="text-caption text-medium-emphasis"
-                >
-                  RUC: {{ selectedCreditForRefund.supplier?.ruc || selectedCreditForRefund.supplier?.tax_id }}
-                </div>
-              </div>
-              <div class="text-right">
-                <div class="text-caption text-medium-emphasis">
-                  Saldo Disponible
-                </div>
-                <div class="text-h6 font-weight-bold text-primary">
-                  {{ formatMoney(selectedCreditForRefund.remaining_balance) }}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <VRow dense>
-            <VCol
-              cols="12"
-              class="mb-3"
-            >
-              <label class="text-caption font-weight-bold text-grey-darken-3 d-block mb-1">
-                Cuenta de Destino del Reembolso <span class="text-error">*</span>
-              </label>
-              <VSelect
-                v-model="refundForm.account_id"
-                :items="accounts"
-                item-title="display_name"
-                item-value="id"
-                placeholder="Seleccione cuenta destino..."
-                variant="outlined"
-                density="compact"
-                hide-details="auto"
-                prepend-inner-icon="ri-bank-card-line"
-              />
-            </VCol>
-
-            <VCol
-              cols="12"
-              class="mb-3"
-            >
-              <label class="text-caption font-weight-bold text-grey-darken-3 d-block mb-1">
-                Monto a Reembolsar ($) <span class="text-error">*</span>
-              </label>
-              <VTextField
-                v-model.number="refundForm.amount"
-                type="number"
-                step="0.01"
-                min="0.01"
-                :max="selectedCreditForRefund?.remaining_balance"
-                prefix="$"
-                variant="outlined"
-                density="compact"
-                hide-details="auto"
-                prepend-inner-icon="ri-money-dollar-circle-line"
-              />
-              <div class="text-caption text-medium-emphasis mt-1 d-flex justify-space-between align-center">
-                <span>Máximo disponible: {{ formatMoney(selectedCreditForRefund?.remaining_balance) }}</span>
-                <span
-                  class="text-primary cursor-pointer font-weight-medium"
-                  @click="refundForm.amount = Number(selectedCreditForRefund?.remaining_balance || 0)"
-                >
-                  Usar Total
-                </span>
-              </div>
-            </VCol>
-
-            <VCol cols="12">
-              <label class="text-caption font-weight-bold text-grey-darken-3 d-block mb-1">
-                Observación / Referencia
-              </label>
-              <VTextField
-                v-model="refundForm.notes"
-                placeholder="Ej: Transferencia recibida por devolución #..."
-                variant="outlined"
-                density="compact"
-                hide-details="auto"
-                prepend-inner-icon="ri-file-text-line"
-              />
-            </VCol>
-          </VRow>
-        </VCardText>
-
-        <VCardActions class="pa-4 bg-surface d-flex justify-end align-center gap-3 border-t border-light">
-          <VBtn
-            variant="outlined"
-            color="secondary"
-            prepend-icon="ri-close-line"
-            class="rounded-lg px-6 font-weight-medium"
-            height="40"
-            :disabled="isRefundSubmitting"
-            @click="isRefundDialogVisible = false"
-          >
-            Cancelar
-          </VBtn>
-          <VBtn
-            color="primary"
-            variant="elevated"
-            prepend-icon="ri-check-line"
-            class="rounded-lg px-6 font-weight-bold"
-            height="40"
-            :loading="isRefundSubmitting"
-            :disabled="isRefundSubmitting"
-            @click="submitRefund"
-          >
-            Confirmar Reembolso
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+      :credit="selectedCreditForRefund"
+      :form="refundForm"
+      :accounts="accounts"
+      :loading="isRefundSubmitting"
+      :format-money="formatMoney"
+      @confirm="submitRefund"
+    />
 
     <!-- DIÁLOGO: Historial de Cruces / Usos del Saldo -->
-    <VDialog
+    <SupplierCreditUsagesDialog
       v-model="isUsagesDialogVisible"
-      max-width="600"
-    >
-      <VCard class="custom-dialog-card elevation-12">
-        <div class="custom-dialog-header-primary">
-          <VBtn
-            icon="ri-close-line"
-            variant="text"
-            size="small"
-            class="custom-dialog-close-btn"
-            @click="isUsagesDialogVisible = false"
-          />
-          <div class="custom-dialog-avatar">
-            <VIcon icon="ri-history-line" />
-          </div>
-          <h3 class="custom-dialog-title">
-            Historial de Cruces y Aplicaciones
-          </h3>
-          <p class="custom-dialog-subtitle">
-            Ref: {{ selectedCreditForUsages?.reference_number || 'Crédito #' + selectedCreditForUsages?.id }}
-          </p>
-        </div>
-
-        <VCardText class="pa-5">
-          <div
-            v-if="!selectedCreditForUsages?.usages || selectedCreditForUsages.usages.length === 0"
-            class="text-center py-6"
-          >
-            <VIcon
-              icon="ri-time-line"
-              size="36"
-              color="grey-lighten-1"
-              class="mb-2"
-            />
-            <p class="text-body-2 text-medium-emphasis mb-0">
-              Este saldo aún no ha sido aplicado en ninguna compra posterior.
-            </p>
-          </div>
-
-          <VTable
-            v-else
-            class="usages-table border rounded-lg"
-          >
-            <thead class="bg-grey-lighten-4">
-              <tr>
-                <th class="text-left py-2 px-3 text-caption font-weight-bold">
-                  Factura de Compra
-                </th>
-                <th class="text-right py-2 px-3 text-caption font-weight-bold">
-                  Monto Aplicado
-                </th>
-                <th class="text-left py-2 px-3 text-caption font-weight-bold">
-                  Fecha
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="usage in selectedCreditForUsages.usages"
-                :key="usage.id"
-              >
-                <td class="py-2 px-3 text-body-2 font-weight-medium">
-                  {{ usage.invoice?.invoice_number || 'Compra #' + (usage.invoice_id || 'N/A') }}
-                </td>
-                <td class="py-2 px-3 text-right font-weight-bold text-primary">
-                  {{ formatMoney(usage.amount_applied) }}
-                </td>
-                <td class="py-2 px-3 text-caption text-medium-emphasis">
-                  {{ formatDate(usage.created_at) }}
-                </td>
-              </tr>
-            </tbody>
-          </VTable>
-        </VCardText>
-
-        <VCardActions class="pa-4 bg-surface d-flex justify-end align-center border-t border-light">
-          <VBtn
-            variant="outlined"
-            color="secondary"
-            prepend-icon="ri-close-line"
-            class="rounded-lg px-6 font-weight-medium"
-            height="40"
-            @click="isUsagesDialogVisible = false"
-          >
-            Cerrar
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+      :credit="selectedCreditForUsages"
+      :format-money="formatMoney"
+      :format-date="formatDate"
+    />
   </div>
 </template>

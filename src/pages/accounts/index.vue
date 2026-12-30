@@ -5,6 +5,7 @@ import { useGlobalToast } from '@/composables/useGlobalToast'
 import { $api } from '@/utils/api'
 import { useRouter } from 'vue-router'
 import AccountFormDialog from '@/components/inventory/accounts/AccountFormDialog.vue'
+import AccountDeleteDialog from '@/components/inventory/accounts/AccountDeleteDialog.vue'
 import { usePermissions } from '@/composables/usePermissions'
 
 const router = useRouter()
@@ -725,83 +726,13 @@ onMounted(() => {
       @account-updated="onAccountUpdated" />
 
     <!-- Dialog Eliminar Cuenta Estándar del Sistema -->
-    <VDialog v-model="showDeleteDialog" scrollable max-width="500" persistent transition="dialog-bottom-transition">
-      <VCard class="custom-dialog-card elevation-12">
-        <!-- Header Banner Primary (Color del sistema) -->
-        <div class="custom-dialog-header-primary">
-          <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
-            :disabled="loader.loading" @click="closeDeleteDialog" />
-          <div class="custom-dialog-avatar">
-            <VIcon icon="ri-delete-bin-line" />
-          </div>
-          <h3 class="custom-dialog-title">
-            Eliminar Cuenta
-          </h3>
-          <p class="custom-dialog-subtitle">
-            Esta acción removerá la cuenta financiera seleccionada
-          </p>
-        </div>
-
-        <VCardText class="pa-6">
-          <div class="text-center">
-            <!-- Account Avatar -->
-            <VAvatar size="72" color="primary" variant="tonal" class="mb-3">
-              <VIcon :icon="accountToDelete?.type === 'bank' ? 'ri-bank-line' : 'ri-money-dollar-circle-line'"
-                size="36" />
-            </VAvatar>
-
-            <!-- Account Info Summary -->
-            <div class="mb-2">
-              <h4 class="text-h6 font-weight-bold mb-1 text-high-emphasis text-uppercase">
-                {{ accountToDelete?.name || 'Cuenta sin nombre' }}
-              </h4>
-              <p class="text-caption text-medium-emphasis mb-3">
-                {{ accountToDelete?.type === 'bank' ? 'Cuenta Bancaria' : 'Caja / Efectivo' }}
-              </p>
-
-              <!-- Detalles en Card Plana -->
-              <div class="pa-3 rounded-xl border d-flex flex-column gap-2 text-start info-card-flat">
-                <div v-if="accountToDelete?.bank_name" class="d-flex justify-space-between align-center">
-                  <span class="text-caption text-medium-emphasis">Banco / Entidad:</span>
-                  <span class="text-caption font-weight-bold text-uppercase">{{ accountToDelete.bank_name }}</span>
-                </div>
-
-                <div v-if="accountToDelete?.account_number" class="d-flex justify-space-between align-center">
-                  <span class="text-caption text-medium-emphasis">Número de Cuenta:</span>
-                  <span class="text-caption font-mono font-weight-bold">{{ accountToDelete.account_number }}</span>
-                </div>
-
-                <div class="d-flex justify-space-between align-center">
-                  <span class="text-caption text-medium-emphasis">Saldo Actual:</span>
-                  <span class="text-caption font-weight-bold text-primary font-mono">{{ showBalances ?
-                    formatCurrency(accountToDelete?.current_balance || 0) : '$ ••••••' }}</span>
-                </div>
-              </div>
-
-              <div class="mt-4 d-flex align-center justify-center gap-1 text-error text-caption font-weight-medium">
-                <VIcon icon="ri-error-warning-line" size="16" />
-                <span>Esta acción es irreversible y deshabilitará la cuenta.</span>
-              </div>
-            </div>
-          </div>
-        </VCardText>
-
-        <VDivider />
-
-        <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface"
-          style="position: sticky; bottom: 0; z-index: 2;">
-          <VBtn variant="outlined" color="secondary" prepend-icon="ri-close-line"
-            class="rounded-lg px-6 font-weight-medium" height="40" :disabled="loader.loading"
-            @click="closeDeleteDialog">
-            Cancelar
-          </VBtn>
-          <VBtn color="error" variant="elevated" prepend-icon="ri-delete-bin-line"
-            class="rounded-lg px-6 font-weight-bold elevation-2" height="40" :loading="loader.loading"
-            @click="confirmDeleteAccount">
-            Eliminar Cuenta
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <AccountDeleteDialog
+      v-model="showDeleteDialog"
+      :account="accountToDelete"
+      :loading="loader.loading"
+      :show-balances="showBalances"
+      @confirm="confirmDeleteAccount"
+      @close="closeDeleteDialog"
+    />
   </div>
 </template>

@@ -7,6 +7,7 @@ import { $api } from '@/utils/api'
 import CategorieAddDialog from '@/components/inventory/config/categories/CategorieAddDialog.vue'
 import CategorieEditDialog from '@/components/inventory/config/categories/CategorieEditDialog.vue'
 import CategorieDeleteDialog from '@/components/inventory/config/categories/CategorieDeleteDialog.vue'
+import CategorieImageDialog from '@/components/inventory/config/categories/CategorieImageDialog.vue'
 
 const loader = useLoaderStore()
 
@@ -708,56 +709,10 @@ definePage({ meta: { permission: "settings" } })
     />
 
     <!-- Diálogo para ver imagen de categoría -->
-    <VDialog
+    <CategorieImageDialog
       v-model="isCategorieImageDialogVisible"
-      scrollable
-      max-width="500px"
-    >
-      <VCard class="custom-dialog-card elevation-12">
-        <div class="custom-dialog-header-primary">
-          <VBtn
-            icon="ri-close-line"
-            variant="text"
-            size="small"
-            class="custom-dialog-close-btn"
-            @click="isCategorieImageDialogVisible = false"
-          />
-          <div class="custom-dialog-avatar">
-            <VIcon icon="ri-image-line" />
-          </div>
-          <h3 class="custom-dialog-title">
-            {{ categorie_selected_image?.title || 'Imagen de Categoría' }}
-          </h3>
-          <p class="custom-dialog-subtitle">
-            Vista previa de la imagen asociada
-          </p>
-        </div>
-
-        <VCardText class="pa-6 text-center">
-          <VImg
-            :src="getCategoryIcon(categorie_selected_image?.imagen)"
-            max-width="360"
-            max-height="280"
-            contain
-            class="rounded-lg mx-auto border"
-          />
-        </VCardText>
-
-        <VDivider />
-
-        <VCardActions class="pa-4 d-flex justify-end align-center bg-surface">
-          <VBtn
-            color="secondary"
-            variant="outlined"
-            prepend-icon="ri-close-line"
-            class="rounded-lg px-6 font-weight-medium"
-            height="40"
-            @click="isCategorieImageDialogVisible = false"
-          >
-            Cerrar
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+      :title="categorie_selected_image?.title || 'Imagen de Categoría'"
+      :image-src="getCategoryIcon(categorie_selected_image?.imagen)"
+    />
   </div>
 </template>

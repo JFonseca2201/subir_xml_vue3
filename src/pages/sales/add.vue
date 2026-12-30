@@ -15,6 +15,7 @@ import SriInvoiceProgressDialog from '@/components/inventory/sales/SriInvoicePro
 import WorkOrderImportDialog from '@/components/inventory/sales/WorkOrderImportDialog.vue'
 import SaleInvoiceConfirmDialog from '@/components/inventory/sales/SaleInvoiceConfirmDialog.vue'
 import SaleNoteConfirmDialog from '@/components/inventory/sales/SaleNoteConfirmDialog.vue'
+import VehicleSuggestionDialog from '@/components/inventory/sales/VehicleSuggestionDialog.vue'
 import VSearch from '@/components/common/VSearch.vue'
 import { useFormDraft } from '@/composables/useFormDraft'
 import { useTaxConfig } from '@/composables/useTaxConfig'
@@ -3107,98 +3108,13 @@ onActivated(async () => {
     <ProductStockDialog v-if="selectedStockProduct" v-model:isDialogVisible="isQuickStockDialogVisible"
       :product="selectedStockProduct" :required-quantity="stockDialogRequiredQty" @updated="handleQuickStockUpdated" />
     <!-- Diálogo para escoger vehículo cuando el cliente tiene múltiples vehículos -->
-    <VDialog v-model="showVehicleSuggestionDialog" max-width="580" scrollable>
-      <VCard class="custom-dialog-card elevation-12">
-        <div class="custom-dialog-header-primary">
-          <VBtn
-            icon="ri-close-line"
-            variant="text"
-            size="small"
-            class="custom-dialog-close-btn"
-            @click="showVehicleSuggestionDialog = false"
-          />
-          <div class="custom-dialog-avatar">
-            <VIcon icon="ri-car-line" />
-          </div>
-          <h3 class="custom-dialog-title">
-            Vehículos Registrados del Cliente
-          </h3>
-          <p class="custom-dialog-subtitle">
-            Selecciona el vehículo asociado a la venta
-          </p>
-        </div>
-
-        <VCardText class="pa-5 bg-surface" style="max-height: 440px;">
-          <div v-if="selectedClient"
-            class="mb-4 pa-3 rounded-lg border d-flex align-center justify-space-between gap-3"
-            style="background-color: #f8fafc; border-color: #e2e8f0 !important;">
-            <div class="d-flex align-center gap-2 min-w-0">
-              <VIcon icon="ri-user-line" size="17" color="primary" class="flex-shrink-0" />
-              <div class="text-caption text-high-emphasis text-truncate">
-                <span class="text-medium-emphasis">Cliente:</span>
-                <strong class="ms-1">{{ selectedClient.full_name || selectedClient.name }}</strong>
-              </div>
-            </div>
-            <VChip size="x-small" color="primary" variant="tonal" class="font-weight-semibold flex-shrink-0">
-              {{ clientVehicles.length }} {{ clientVehicles.length === 1 ? 'vehículo' : 'vehículos' }}
-            </VChip>
-          </div>
-
-          <div class="d-flex flex-column gap-3">
-            <div v-for="veh in clientVehicles" :key="veh.id"
-              class="wo-vehicle-option-row d-flex align-center justify-space-between gap-3 pa-3 rounded-lg border bg-white cursor-pointer"
-              @click="selectSuggestedVehicle(veh)">
-              <div class="d-flex align-center gap-3 min-w-0 flex-grow-1">
-                <VAvatar size="40" color="primary" variant="tonal" rounded="lg" class="flex-shrink-0">
-                  <VIcon icon="ri-car-fill" size="20" />
-                </VAvatar>
-                <div class="d-flex flex-column min-w-0 flex-grow-1">
-                  <div class="d-flex align-center gap-2 flex-wrap">
-                    <span class="font-mono font-weight-bold text-high-emphasis text-body-2">
-                      {{ veh.formatted_plate || veh.license_plate }}
-                    </span>
-                    <VChip size="x-small" color="primary" variant="tonal" class="font-weight-semibold">
-                      {{ getBrandNameById(veh.brand?.name || veh.brand || veh.brand_id) }}
-                    </VChip>
-                  </div>
-                  <div class="text-caption text-high-emphasis font-weight-medium text-truncate mt-0.5"
-                    :title="veh.model || 'Sin modelo especificado'">
-                    {{ veh.model || 'Sin modelo especificado' }}
-                  </div>
-                  <div v-if="veh.year || veh.color" class="d-flex align-center gap-1.5 mt-0.5 text-caption text-medium-emphasis"
-                    style="font-size: 11px;">
-                    <span v-if="veh.year">Año: {{ veh.year }}</span>
-                    <span v-if="veh.year && veh.color">•</span>
-                    <span v-if="veh.color">Color: {{ String(veh.color).toUpperCase() }}</span>
-                  </div>
-                </div>
-              </div>
-
-              <VBtn size="small" variant="tonal" color="primary" append-icon="ri-check-line"
-                class="rounded-lg font-weight-semibold text-none px-3 flex-shrink-0"
-                @click.stop="selectSuggestedVehicle(veh)">
-                Elegir
-              </VBtn>
-            </div>
-          </div>
-        </VCardText>
-
-        <VDivider />
-
-        <VCardActions class="pa-4 bg-surface d-flex align-center justify-space-between flex-wrap gap-2">
-          <VBtn variant="elevated" color="primary" prepend-icon="ri-add-line"
-            class="rounded-lg font-weight-bold px-5" height="40"
-            @click="showVehicleSuggestionDialog = false; isVehicleAddDialogVisible = true">
-            Registrar Nuevo Vehículo
-          </VBtn>
-          <VBtn variant="outlined" color="secondary" prepend-icon="ri-close-line"
-            class="rounded-lg font-weight-medium px-5" height="40"
-            @click="showVehicleSuggestionDialog = false">
-            Continuar sin vehículo
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <VehicleSuggestionDialog
+      v-model="showVehicleSuggestionDialog"
+      :client="selectedClient"
+      :vehicles="clientVehicles"
+      @select="selectSuggestedVehicle"
+      @register-new="isVehicleAddDialogVisible = true"
+    />
 
     <!-- Diálogo de confirmación para Factura -->
     <SaleInvoiceConfirmDialog v-model:is-dialog-visible="isConfirmInvoiceDialogVisible" :client="selectedClient"

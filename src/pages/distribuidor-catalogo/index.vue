@@ -4,6 +4,8 @@ import { useDisplay } from 'vuetify'
 import { $api } from '@/utils/api'
 import { useGlobalToast } from '@/composables/useGlobalToast'
 import DistributorCatalogImportDialog from '@/components/distribuidor-catalogo/DistributorCatalogImportDialog.vue'
+import DistributorCatalogDeleteDialog from '@/components/distribuidor-catalogo/DistributorCatalogDeleteDialog.vue'
+import CatalogPdfSearchResultsDialog from '@/components/distribuidor-catalogo/CatalogPdfSearchResultsDialog.vue'
 
 const { xs: isMobileScreen } = useDisplay()
 const { showNotification } = useGlobalToast()
@@ -994,283 +996,32 @@ onUnmounted(() => {
       </VCard>
     </div>
 
-    <!-- ========================================================================= -->
-    <!-- REQUERIMIENTOS 1, 2 Y 4: V-DIALOG FLOTANTE DE RESULTADOS DE BÚSQUEDA PDF -->
-    <!-- ========================================================================= -->
-    <VDialog v-model="isSearchDialogVisible" max-width="1140" scrollable transition="dialog-bottom-transition">
-      <VCard class="custom-dialog-card rounded-xl elevation-16 overflow-hidden">
-        <!-- Header Banner Primary (Estilo estándar de diálogos del sistema: Unified Dialog Headers System) -->
-        <div class="custom-dialog-header-primary">
-          <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
-            title="Cerrar modal (Esc)" @click="isSearchDialogVisible = false" />
-          <div class="custom-dialog-avatar">
-            <VIcon icon="ri-search-eye-line" />
-          </div>
-          <h3 class="custom-dialog-title">
-            Coincidencias en Catálogos PDF
-          </h3>
-          <p class="custom-dialog-subtitle">
-            <span v-if="searchQuery || debouncedSearch">
-              Resultados para: <strong>"{{ debouncedSearch || searchQuery }}"</strong> • {{ totalPdfResults }}
-              coincidencia(s)
-            </span>
-            <span v-else>
-              Búsqueda de texto plano e identificación de precios en catálogos oficiales
-            </span>
-          </p>
-        </div>
-
-        <!-- REQUERIMIENTO 2: Barra de Búsqueda Instantánea en Tiempo Real dentro del Modal -->
-        <div class="pa-3 px-4 px-sm-5  border-b bg-background">
-          <VRow dense align="center" class="gap-y-2 py-4">
-            <VCol cols="12" sm="6" md="6">
-              <VTextField v-model="searchQuery" label="Búsqueda instantánea en el texto de los PDFs"
-                prepend-inner-icon="ri-search-2-line" variant="outlined" density="compact" hide-details="auto" clearable
-                color="primary" placeholder="Escribe repuesto, modelo o código... (busca mientras tecleas)"
-                @click:clear="clearSearch">
-                <template #append-inner>
-                  <VProgressCircular v-if="isPdfSearching" indeterminate size="18" width="2" color="primary"
-                    class="me-1" />
-                  <VChip v-else-if="searchQuery && searchQuery.trim().length >= 2" size="x-small" color="primary"
-                    variant="tonal" class="font-mono font-weight-bold px-1.5">
-                    Live
-                  </VChip>
-                </template>
-              </VTextField>
-            </VCol>
-
-            <VCol cols="12" sm="6" md="6">
-              <VSelect v-model="selectedSupplierId" :items="supplierOptions" item-title="title" item-value="value"
-                label="Distribuidor con PDF" prepend-inner-icon="ri-store-2-line" variant="outlined" density="compact"
-                hide-details="auto" color="primary" />
-            </VCol>
-          </VRow>
-        </div>
-
-        <!-- Cuerpo del Diálogo con Resultados Detallados -->
-        <VCardText class="pa-4 pa-sm-5 overflow-y-auto" style="max-height: 65vh;">
-          <!-- Indicador de Carga Inicial -->
-          <div v-if="isPdfSearching && pdfResults.length === 0" class="py-6">
-            <VSkeletonLoader type="table-row@5" />
-          </div>
-
-          <!-- Listado de Coincidencias Encontradas -->
-          <div v-else-if="pdfResults.length > 0">
-            <!-- Barra de progreso lineal durante cambio de página (evita desmontar la tabla y el paginador) -->
-            <VProgressLinear v-if="isPdfSearching" indeterminate height="3" color="primary" class="mb-3 rounded" />
-            <!-- VISTA ESCRITORIO: TABLA DETALLADA (d-none d-md-table) -->
-            <VTable hover class="d-none d-md-table border rounded-xl overflow-hidden mb-3 w-100">
-              <thead>
-                <tr class="text-caption font-weight-bold text-uppercase bg-background dialog-table-header">
-                  <th class="text-left py-3 px-3" style="width: 135px;">Distribuidor</th>
-                  <th class="text-left py-3 px-3">Repuesto / Producto</th>
-                  <th class="text-center py-3 px-2" style="width: 105px;">Precio Ref.</th>
-                  <th class="text-center py-3 px-2" style="width: 110px;">Acción</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="res in pdfResults" :key="res.id" class="pdf-result-row">
-                  <!-- Distribuidor y Catálogo (Espacio compacto y reducido) -->
-                  <td class="py-3 px-3 text-start" style="width: 135px;">
-                    <div class="font-weight-bold text-high-emphasis text-caption text-truncate"
-                      style="max-width: 125px; font-size: 0.8rem;" :title="res.supplier_name">
-                      {{ formatSupplierName(res.supplier_name) }}
-                    </div>
-                    <div class="text-caption text-medium-emphasis text-truncate d-flex align-center gap-1 mt-0.5"
-                      style="font-size: 0.68rem; max-width: 125px;" :title="res.catalog_title">
-                      <VIcon icon="ri-file-pdf-2-line" size="11" class="text-primary flex-shrink-0" />
-                      <span class="text-truncate">{{ res.catalog_title }}</span>
-                    </div>
-                  </td>
-
-                  <!-- Repuesto / Producto individual con su propio código debajo -->
-                  <td class="py-3 px-3 text-wrap-break" style="white-space: normal;">
-                    <div class="pdf-snippet-quote" v-html="res.snippet" />
-
-                    <div v-if="res.code" class="d-flex align-center gap-1.5 mt-1.5">
-                      <span class="pdf-line-code-badge font-mono">
-                        <VIcon icon="ri-barcode-line" size="11" class="text-primary" />
-                        <span class="text-medium-emphasis">Cód:</span>
-                        <strong class="text-high-emphasis font-weight-bold">{{ res.code }}</strong>
-                      </span>
-                    </div>
-                  </td>
-
-                  <!-- Precio Asociado (Backend + Fallback Snippet con soporte coma decimal) -->
-                  <td class="text-center py-3 px-2" style="width: 105px;">
-                    <VChip v-if="getItemPrice(res)" size="small" color="success" variant="tonal"
-                      class="font-weight-bold font-mono px-2">
-                      <VIcon icon="ri-money-dollar-circle-line" size="13" class="me-0.5" />
-                      ${{ getItemPrice(res) }}
-                    </VChip>
-                    <span v-else class="text-caption text-disabled font-mono">—</span>
-                  </td>
-
-                  <!-- Botón de Apertura Directa Unificado: Pág. X -->
-                  <td class="text-center py-3 px-2" style="width: 110px;">
-                    <VBtn size="small" color="primary" variant="tonal" prepend-icon="ri-external-link-line"
-                      class="font-weight-bold rounded-lg text-none px-2.5" :href="res.pdf_url" target="_blank">
-                      Pág. {{ res.page_number }}
-                    </VBtn>
-                  </td>
-                </tr>
-              </tbody>
-            </VTable>
-
-            <!-- VISTA MÓVIL: TARJETAS EN MODAL (d-md-none) -->
-            <div class="d-md-none d-flex flex-column gap-3 mb-3">
-              <VCard v-for="res in pdfResults" :key="`mob-res-${res.id}`" class="rounded-xl border pa-3 bg-surface">
-                <div class="d-flex align-center justify-space-between mb-2 pb-1.5 border-b">
-                  <div class="min-w-0">
-                    <div class="font-weight-bold text-caption text-high-emphasis text-truncate"
-                      :title="res.supplier_name">
-                      {{ formatSupplierName(res.supplier_name) }}
-                    </div>
-                    <div class="text-caption text-medium-emphasis text-truncate" style="font-size: 0.72rem;">
-                      {{ res.catalog_title }}
-                    </div>
-                  </div>
-                  <VChip v-if="res.code" size="x-small" color="secondary" variant="tonal"
-                    class="font-weight-bold font-mono flex-shrink-0">
-                    <VIcon icon="ri-barcode-line" size="11" class="me-0.5" />
-                    {{ res.code }}
-                  </VChip>
-                </div>
-
-                <div class="pdf-snippet-quote mb-2" v-html="res.snippet" />
-
-                <div class="d-flex align-center justify-space-between pt-1.5 border-t">
-                  <div>
-                    <VChip v-if="getItemPrice(res)" size="x-small" color="success" variant="tonal"
-                      class="font-weight-bold font-mono">
-                      <VIcon icon="ri-money-dollar-circle-line" size="12" class="me-1" />
-                      ${{ getItemPrice(res) }}
-                    </VChip>
-                    <span v-else class="text-caption text-disabled">Sin precio ref.</span>
-                  </div>
-
-                  <VBtn size="small" color="primary" variant="tonal" prepend-icon="ri-external-link-line"
-                    class="font-weight-bold rounded-lg text-none" :href="res.pdf_url" target="_blank">
-                    Pág. {{ res.page_number }}
-                  </VBtn>
-                </div>
-              </VCard>
-            </div>
-
-            <!-- Paginación dentro del Diálogo -->
-            <div v-if="totalPdfPages > 1"
-              class="d-flex justify-space-between align-center flex-wrap gap-2 pt-3 mt-2 border-t">
-              <span class="text-caption text-medium-emphasis">
-                Página {{ pdfCurrentPage }} de {{ totalPdfPages }} ({{ totalPdfResults }} coincidencias)
-              </span>
-              <div style="min-width: 260px; flex-shrink: 0;" class="d-flex justify-end">
-                <VPagination v-model="pdfCurrentPage" :length="totalPdfPages"
-                  :total-visible="$vuetify.display.xs ? 4 : 5" :disabled="isPdfSearching" rounded="circle"
-                  density="comfortable" size="small" color="primary" class="my-0"
-                  @update:model-value="onPdfPageChange" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Estado Vacío dentro del Modal -->
-          <div v-else class="text-center pa-8">
-            <VAvatar size="64" color="secondary" variant="tonal" class="mb-3">
-              <VIcon icon="ri-search-line" size="32" />
-            </VAvatar>
-            <h4 class="text-subtitle-1 font-weight-bold text-high-emphasis mb-1">
-              No se encontraron coincidencias para "{{ debouncedSearch || searchQuery }}"
-            </h4>
-            <p class="text-caption text-medium-emphasis mb-3" style="max-width: 440px; margin: 0 auto;">
-              Prueba buscando por número de parte, aplicación vehicular (ej: Corolla, Accent) o término de repuesto
-              (bujía,
-              pastilla, amortiguador).
-            </p>
-          </div>
-        </VCardText>
-
-        <VDivider />
-
-        <VCardActions class="pa-4 d-flex justify-space-between align-center bg-surface">
-          <div class="text-caption text-medium-emphasis d-none d-sm-block">
-            Búsqueda en índices de texto plano en disco (Escenario 1)
-          </div>
-          <VBtn variant="outlined" color="secondary" prepend-icon="ri-close-line"
-            class="rounded-lg px-5 font-weight-medium text-none ms-auto" height="38"
-            @click="isSearchDialogVisible = false">
-            Cerrar
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <!-- V-DIALOG FLOTANTE DE RESULTADOS DE BÚSQUEDA PDF -->
+    <CatalogPdfSearchResultsDialog
+      v-model="isSearchDialogVisible"
+      v-model:search-query="searchQuery"
+      v-model:selected-supplier-id="selectedSupplierId"
+      v-model:current-page="pdfCurrentPage"
+      :debounced-search="debouncedSearch"
+      :supplier-options="supplierOptions"
+      :results="pdfResults"
+      :total-results="totalPdfResults"
+      :total-pages="totalPdfPages"
+      :is-searching="isPdfSearching"
+      :format-supplier-name="formatSupplierName"
+      :get-item-price="getItemPrice"
+      @clear-search="clearSearch"
+      @page-change="onPdfPageChange"
+    />
 
     <!-- Modal de Confirmación para Eliminar Catálogo PDF -->
-    <VDialog v-model="isDeleteDialogVisible" max-width="460" persistent transition="dialog-bottom-transition">
-      <VCard class="custom-dialog-card rounded-xl elevation-16 overflow-hidden">
-        <div class="custom-dialog-header-danger bg-error text-white pa-5 text-center position-relative">
-          <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
-            :disabled="isDeletingCatalog" @click="closeDeleteDialog" />
-          <div class="custom-dialog-avatar mx-auto mb-2 d-flex align-center justify-center rounded-circle">
-            <VIcon icon="ri-delete-bin-line" size="30" />
-          </div>
-          <h3 class="custom-dialog-title font-weight-bold mb-1 text-white">
-            Eliminar Catálogo PDF
-          </h3>
-          <p class="custom-dialog-subtitle text-caption mb-0 text-white opacity-80">
-            Esta acción removerá el archivo PDF del servidor y su índice de texto plano
-          </p>
-        </div>
-
-        <VCardText class="pa-5 text-center">
-          <div v-if="catalogToDelete" class="d-flex flex-column align-center">
-            <VAvatar color="error" variant="tonal" size="52" class="rounded-xl mb-3">
-              <VIcon icon="ri-file-pdf-fill" size="30" color="error" />
-            </VAvatar>
-
-            <h4 class="text-subtitle-1 font-weight-bold text-high-emphasis mb-1">
-              {{ catalogToDelete.title || catalogToDelete.file_name }}
-            </h4>
-            <div class="text-caption text-medium-emphasis mb-3">
-              Distribuidor: <strong>{{ catalogToDelete.supplier_name }}</strong>
-            </div>
-
-            <div class="pa-3 rounded-xl border d-flex flex-column gap-1.5 text-start w-100 mb-3 bg-background">
-              <div class="d-flex justify-space-between align-center">
-                <span class="text-caption text-medium-emphasis">Archivo físico:</span>
-                <span class="text-caption font-mono font-weight-bold text-truncate" style="max-width: 220px;">
-                  {{ catalogToDelete.original_filename || catalogToDelete.file_name }}
-                </span>
-              </div>
-              <div class="d-flex justify-space-between align-center">
-                <span class="text-caption text-medium-emphasis">Tamaño / Páginas:</span>
-                <span class="text-caption font-mono">
-                  {{ catalogToDelete.formatted_file_size }} • {{ catalogToDelete.total_pages }} págs.
-                </span>
-              </div>
-            </div>
-
-            <div class="d-flex align-center justify-center gap-1.5 text-error text-caption font-weight-medium">
-              <VIcon icon="ri-error-warning-line" size="16" />
-              <span>Esta acción es irreversible y no se puede deshacer.</span>
-            </div>
-          </div>
-        </VCardText>
-
-        <VDivider />
-
-        <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface">
-          <VBtn variant="outlined" color="secondary" prepend-icon="ri-close-line"
-            class="rounded-lg px-5 font-weight-medium text-none" height="40" :disabled="isDeletingCatalog"
-            @click="closeDeleteDialog">
-            Cancelar
-          </VBtn>
-          <VBtn color="error" variant="elevated" prepend-icon="ri-delete-bin-line"
-            class="rounded-lg px-5 font-weight-bold elevation-2 text-none" height="40" :loading="isDeletingCatalog"
-            @click="confirmDeleteCatalog">
-            Eliminar Catálogo
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <DistributorCatalogDeleteDialog
+      v-model="isDeleteDialogVisible"
+      :catalog="catalogToDelete"
+      :loading="isDeletingCatalog"
+      @confirm="confirmDeleteCatalog"
+      @close="closeDeleteDialog"
+    />
 
     <!-- Modal para Subir Catálogo PDF (Componente exclusivo PDF) -->
     <DistributorCatalogImportDialog v-model:is-dialog-visible="isImportDialogVisible" :suppliers="suppliers"

@@ -7,6 +7,8 @@ import { useLoaderStore } from '@/stores/loader'
 import { XMLParser } from "fast-xml-parser"
 import { useFormDraft } from '@/composables/useFormDraft'
 import { useTaxConfig } from '@/composables/useTaxConfig'
+import ManualPurchaseProductDialog from '@/components/inventory/invoices/ManualPurchaseProductDialog.vue'
+import ManualPurchaseBrandDialog from '@/components/inventory/invoices/ManualPurchaseBrandDialog.vue'
 
 const router = useRouter()
 const { showNotification } = useGlobalToast()
@@ -2421,264 +2423,28 @@ onMounted(() => {
     </div>
 
     <!-- Modal Dialog para Agregar Producto Manual -->
-    <VDialog v-model="isManualProductDialogOpen" scrollable max-width="600">
-      <VCard class="custom-dialog-card">
-        <!-- Header Banner Primary -->
-        <div class="custom-dialog-header-primary">
-          <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
-            @click="isManualProductDialogOpen = false" />
-          <div class="custom-dialog-avatar">
-            <VIcon icon="ri-add-box-line" />
-          </div>
-          <h3 class="custom-dialog-title">
-            {{ Number(manualItem.item_type) === 1 ? 'Ingresar Producto al Inventario' : (Number(manualItem.item_type)
-              === 3
-              ? 'Ingresar Insumo por Envase / Caja' : 'Ingresar Gasto Directo de Taller') }}
-          </h3>
-          <p class="custom-dialog-subtitle">
-            {{ Number(manualItem.item_type) === 1 ? 'Agrega un producto comercial al catálogo con stock para venta' :
-              (Number(manualItem.item_type) === 3
-                ? 'Agrega un insumo por caja/envase cerrado para inventario interno y salidas de taller'
-                : 'Agrega un gasto operativo o consumible directo sin inventario') }}
-          </p>
-        </div>
-
-        <VCardText class="pa-4">
-          <VRow dense>
-            <VCol cols="12" class="mb-2">
-              <VTextField v-model="manualItem.description" label="Descripción / Nombre del Producto *"
-                placeholder="Ej: Aceite Sintético 5W30 4L o Flete de transporte" variant="outlined"
-                density="comfortable" prepend-inner-icon="ri-text" />
-            </VCol>
-
-            <VCol cols="12" sm="6" class="mb-2">
-              <VSelect v-model="manualItem.item_type" :items="itemTypeOptions" item-title="title" item-value="value"
-                label="Tipo de Ítem *" variant="outlined" density="comfortable"
-                prepend-inner-icon="ri-price-tag-2-line" />
-            </VCol>
-
-            <VCol cols="12" sm="6" class="mb-2">
-              <VTextField v-model="manualItem.code" label="Código / SKU" placeholder="Ej: PROD-101 (Opcional)"
-                variant="outlined" density="comfortable" prepend-inner-icon="ri-barcode-line" />
-            </VCol>
-
-            <VCol v-if="Number(manualItem.item_type) === 1 || Number(manualItem.item_type) === 3" cols="12" sm="6"
-              class="mb-2">
-              <VCombobox v-model="manualItem.brand" :items="brands"
-                :label="Number(manualItem.item_type) === 1 ? 'Marca del Producto' : 'Marca del Insumo'"
-                placeholder="Seleccionar o escribir marca nueva..." variant="outlined" density="comfortable"
-                prepend-inner-icon="ri-price-tag-3-line" clearable :return-object="false" />
-            </VCol>
-
-            <VCol v-if="Number(manualItem.item_type) === 1" cols="12" sm="6" class="mb-2">
-              <VSelect v-model="manualItem.product_categorie_id" :items="categories" item-title="title" item-value="id"
-                label="Categoría del Producto *" placeholder="Seleccione categoría" variant="outlined"
-                density="comfortable" prepend-inner-icon="ri-folders-line" />
-            </VCol>
-
-            <VCol cols="12" sm="4" class="mb-2">
-              <VTextField v-model.number="manualItem.quantity" type="number" min="0.01" step="1" label="Cantidad *"
-                variant="outlined" density="comfortable" />
-            </VCol>
-
-            <VCol cols="12" sm="4" class="mb-2">
-              <VTextField v-model.number="manualItem.unit_price" type="number" min="0" step="0.01" prefix="$"
-                label="Precio Unitario *" placeholder="0.00" variant="outlined" density="comfortable" />
-            </VCol>
-
-            <VCol cols="12" sm="4" class="mb-2">
-              <VTextField v-model.number="manualItem.discount" type="number" min="0" step="0.01" prefix="$"
-                label="Descuento ($)" placeholder="0.00" variant="outlined" density="comfortable" />
-            </VCol>
-
-            <VCol cols="12">
-              <VSwitch v-model="manualItem.is_taxable" label="Aplica IVA (15%)" color="primary" hide-details />
-            </VCol>
-          </VRow>
-        </VCardText>
-
-        <VDivider />
-
-        <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface"
-          style="position: sticky; bottom: 0; z-index: 2;">
-          <VBtn variant="outlined" color="secondary" prepend-icon="ri-close-line"
-            class="rounded-lg px-6 font-weight-medium" height="40" @click="isManualProductDialogOpen = false">
-            Cancelar
-          </VBtn>
-          <VBtn color="primary" variant="elevated" prepend-icon="ri-add-line" class="rounded-lg px-6 font-weight-bold"
-            height="40" @click="addManualProduct">
-            Añadir a la Compra
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <ManualPurchaseProductDialog
+      v-model="isManualProductDialogOpen"
+      :item="manualItem"
+      :item-type-options="itemTypeOptions"
+      :brands="brands"
+      :categories="categories"
+      @confirm="addManualProduct"
+    />
 
     <!-- Modal Dialog para Clasificación y Marca del Ítem -->
-    <VDialog v-model="isBrandDialogOpen" scrollable max-width="560">
-      <VCard class="custom-dialog-card elevation-16">
-        <!-- Header Banner Primary -->
-        <div class="custom-dialog-header-primary">
-          <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
-            @click="isBrandDialogOpen = false" />
-          <div class="custom-dialog-avatar">
-            <VIcon icon="ri-settings-4-line" />
-          </div>
-          <h3 class="custom-dialog-title">
-            Configuración y Clasificación del Ítem
-          </h3>
-          <p class="custom-dialog-subtitle">
-            Define si este ítem es Producto para venta, Insumo de taller o Gasto directo (logística/flete)
-          </p>
-        </div>
-
-        <VCardText class="pa-4">
-          <!-- Detalle del Ítem / Repuesto -->
-          <div class="pa-3 rounded-xl bg-slate-50 border border-slate-200 mb-4">
-            <div class="d-flex align-center justify-space-between mb-1">
-              <span class="text-caption font-weight-bold text-slate-500 text-uppercase tracking-wider">
-                Ítem en la Factura
-              </span>
-              <div class="d-flex align-center gap-1.5">
-                <VChip v-if="selectedBrandItem?.code" size="x-small" color="primary" variant="tonal"
-                  class="font-weight-bold">
-                  SKU: {{ selectedBrandItem.code }}
-                </VChip>
-                <VChip v-if="selectedBrandItem?.subtotal" size="x-small" color="success" variant="tonal"
-                  class="font-weight-bold font-mono">
-                  ${{ Number(selectedBrandItem.subtotal).toFixed(2) }}
-                </VChip>
-              </div>
-            </div>
-            <div class="text-body-2 font-weight-bold text-slate-900">
-              {{ selectedBrandItem?.description || 'Sin descripción' }}
-            </div>
-          </div>
-
-          <!-- Selector de Tipo de Ítem (Producto vs Insumo vs Gasto) -->
-          <div class="mb-4">
-            <label class="text-caption font-weight-bold text-slate-700 mb-1.5 d-block">
-              ¿Cómo debe registrarse este ítem en el sistema?
-            </label>
-            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
-              <button type="button" class="item-type-select-btn"
-                :class="{ 'active primary-active': itemEditType === 1 }" @click="itemEditType = 1">
-                <VIcon icon="ri-box-3-line" size="22" class="mb-1" />
-                <div class="btn-main-title">Producto</div>
-                <div class="btn-sub-title">Stock Venta</div>
-              </button>
-
-              <button type="button" class="item-type-select-btn"
-                :class="{ 'active warning-active': itemEditType === 3 }" @click="itemEditType = 3">
-                <VIcon icon="ri-archive-line" size="22" class="mb-1" />
-                <div class="btn-main-title">Insumo</div>
-                <div class="btn-sub-title">Uso Taller</div>
-              </button>
-
-              <button type="button" class="item-type-select-btn" :class="{ 'active info-active': itemEditType === 2 }"
-                @click="itemEditType = 2">
-                <VIcon icon="ri-tools-line" size="22" class="mb-1" />
-                <div class="btn-main-title">Gasto / Flete</div>
-                <div class="btn-sub-title">Logística</div>
-              </button>
-            </div>
-          </div>
-
-          <!-- Si es Producto (Tipo 1) -->
-          <div v-if="itemEditType === 1">
-            <!-- Categoría del Producto -->
-            <div class="mb-3">
-              <label class="text-caption font-weight-bold text-slate-700 mb-1 d-block">
-                Categoría del Producto *:
-              </label>
-              <VSelect v-model="itemEditCategory" :items="categories" item-title="title" item-value="id"
-                placeholder="Seleccione la categoría..." variant="outlined" density="comfortable"
-                prepend-inner-icon="ri-folders-line" clearable />
-            </div>
-
-            <!-- Marca del Producto -->
-            <div class="mb-3">
-              <label class="text-caption font-weight-bold text-slate-700 mb-1 d-block">
-                Marca del Amortiguador / Producto:
-              </label>
-              <VCombobox v-model="brandEditValue" :items="brands"
-                placeholder="Seleccionar o escribir marca (ej: TOKICO, KYB, MONROE)..." variant="outlined"
-                density="comfortable" prepend-inner-icon="ri-price-tag-3-line" clearable :return-object="false"
-                @keydown.enter="saveBrandEdit" />
-            </div>
-
-            <!-- Marcas Sugeridas Rápidas -->
-            <div class="mb-3">
-              <div class="text-caption font-weight-medium text-slate-500 mb-1">
-                Marcas frecuentes (clic rápido):
-              </div>
-              <div class="d-flex flex-wrap gap-1.5">
-                <VChip v-for="b in popularShockBrands" :key="b" size="small" variant="outlined"
-                  :color="brandEditValue?.toUpperCase() === b ? 'primary' : 'default'"
-                  class="cursor-pointer font-weight-medium"
-                  :class="{ 'bg-primary-tonal font-weight-bold border-primary': brandEditValue?.toUpperCase() === b }"
-                  @click="brandEditValue = b">
-                  {{ b }}
-                </VChip>
-              </div>
-            </div>
-
-            <!-- Opción: Aplicar a similares -->
-            <div class="pa-2.5 rounded-lg bg-grey-lighten-4 border border-dashed mb-2">
-              <VCheckbox v-model="applyToSimilarBrand" color="primary" density="compact" hide-details>
-                <template #label>
-                  <span class="text-caption font-weight-medium text-slate-800">
-                    Aplicar también esta marca y categoría a otros productos similares en esta compra
-                  </span>
-                </template>
-              </VCheckbox>
-            </div>
-          </div>
-
-          <!-- Si es Insumo de Taller (Tipo 3) -->
-          <div v-else-if="itemEditType === 3">
-            <VAlert type="warning" variant="tonal" density="compact" class="rounded-lg mb-3 text-caption"
-              icon="ri-archive-line">
-              Este ítem ingresará al inventario interno de taller por caja/envase cerrado (salida por consumo en 1
-              clic). NO
-              se venderá en el punto de venta.
-            </VAlert>
-
-            <div class="mb-3">
-              <label class="text-caption font-weight-bold text-slate-700 mb-1 d-block">
-                Marca del Insumo (Opcional):
-              </label>
-              <VCombobox v-model="brandEditValue" :items="brands"
-                placeholder="Seleccionar o escribir marca (ej: SM, WURTH, ABRO)..." variant="outlined"
-                density="comfortable" prepend-inner-icon="ri-price-tag-3-line" clearable :return-object="false" />
-            </div>
-          </div>
-
-          <!-- Si es Gasto Directo / Logística (Tipo 2) -->
-          <div v-else-if="itemEditType === 2">
-            <VAlert type="info" variant="tonal" density="compact" class="rounded-lg mb-2 text-caption"
-              icon="ri-tools-line">
-              <strong>Gasto Directo / Operativo:</strong> Este ítem (ej. flete, transporte, logística, servicios o
-              consumibles) se registrará como egreso contable directo sin crear un producto en el catálogo comercial ni
-              alterar stock.
-            </VAlert>
-          </div>
-        </VCardText>
-
-        <VDivider />
-
-        <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface"
-          style="position: sticky; bottom: 0; z-index: 2;">
-          <VBtn variant="outlined" color="secondary" prepend-icon="ri-close-line"
-            class="rounded-lg px-5 font-weight-medium" height="40" @click="isBrandDialogOpen = false">
-            Cancelar
-          </VBtn>
-          <VBtn color="primary" variant="elevated" prepend-icon="ri-check-line" class="rounded-lg px-6 font-weight-bold"
-            height="40" @click="saveBrandEdit">
-            Guardar Configuración
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <ManualPurchaseBrandDialog
+      v-model="isBrandDialogOpen"
+      v-model:item-type="itemEditType"
+      v-model:item-category="itemEditCategory"
+      v-model:brand-value="brandEditValue"
+      v-model:apply-to-similar="applyToSimilarBrand"
+      :selected-item="selectedBrandItem"
+      :categories="categories"
+      :brands="brands"
+      :popular-brands="popularShockBrands"
+      @confirm="saveBrandEdit"
+    />
 
   </div>
 </template>

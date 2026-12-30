@@ -7,6 +7,9 @@ import { formatShortSequenceNumber } from '@/utils/documentFormatters'
 import { useGlobalToast } from '@/composables/useGlobalToast'
 import { useLoaderStore } from '@/stores/loader'
 import SaleViewDialog from '@/components/inventory/sales/SaleViewDialog.vue'
+import QuoteConvertDialog from '@/components/inventory/quotes/QuoteConvertDialog.vue'
+import QuoteCancelDialog from '@/components/inventory/quotes/QuoteCancelDialog.vue'
+import QuoteMailDialog from '@/components/inventory/quotes/QuoteMailDialog.vue'
 import DateRangePicker from '@/components/common/DateRangePicker.vue'
 import { getBrandNameById } from '@/data/vehicleBrands'
 import Swal from 'sweetalert2'
@@ -1172,201 +1175,32 @@ onActivated(() => {
       :sale-data="selectedQuote" :loading="viewLoading" />
 
     <!-- Convert Dialog -->
-    <VDialog v-model="isConvertDialogVisible" scrollable max-width="600" persistent>
-      <VCard class="custom-dialog-card">
-        <!-- Header Banner Primary -->
-        <div class="custom-dialog-header-primary">
-          <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
-            :disabled="isConverting" @click="isConvertDialogVisible = false" />
-          <div class="custom-dialog-avatar">
-            <VIcon icon="ri-exchange-dollar-line" />
-          </div>
-          <h3 class="custom-dialog-title">
-            Facturar / Convertir
-          </h3>
-          <p class="custom-dialog-subtitle">
-            Crea una nota de venta o factura de esta cotización
-          </p>
-        </div>
-
-        <VCardText class="pa-6">
-          <!-- Banner resumen -->
-          <div
-            class="rounded-lg pa-4 mb-5 d-flex flex-column flex-sm-row justify-space-between align-start align-sm-center gap-2"
-            style="background-color: #f0f1ff; border: 1px solid #666cff2b;">
-            <div>
-              <div class="text-caption text-uppercase font-weight-bold mb-1" style="color: #666cff;">
-                Cotización a Facturar
-              </div>
-              <div class="text-h6 font-weight-bold text-grey-darken-4">
-                {{ selectedQuote?.document_number }}
-              </div>
-              <div class="text-body-2 text-medium-emphasis">
-                {{ getClientName(selectedQuote?.client) }}
-              </div>
-            </div>
-            <div class="text-sm-right mt-2 mt-sm-0">
-              <div class="text-caption text-uppercase font-weight-bold mb-1" style="color: #666cff;">
-                Monto Total
-              </div>
-              <div class="text-h5 font-weight-bold" style="color: #666cff;">
-                {{ formatCurrency(selectedQuote?.total) }}
-              </div>
-            </div>
-          </div>
-
-          <!-- Campos Formulario -->
-          <VRow>
-            <!-- Tipo de Documento Destino -->
-            <VCol cols="12">
-              <VSelect v-model="convertForm.document_type" :items="convertDocTypeOptions" item-title="title"
-                item-value="value" label="Seleccionar destino *" variant="outlined" density="comfortable"
-                color="primary" prepend-inner-icon="ri-file-list-3-line" />
-            </VCol>
-
-            <VCol cols="12">
-              <VAlert type="info" variant="tonal" density="comfortable" class="rounded-lg">
-                <div class="font-weight-medium">
-                  {{ convertForm.document_type === 'work_order'
-                    ? 'Se abrirá la interfaz de creación de Orden de Trabajo.'
-                    : 'Se abrirá la interfaz de Facturación con todos los datos.' }}
-                </div>
-              </VAlert>
-            </VCol>
-          </VRow>
-        </VCardText>
-
-        <VDivider />
-
-        <VCardActions class="pa-4 d-flex justify-end align-center gap-3"
-          style="position: sticky; bottom: 0; z-index: 2;">
-          <VBtn color="secondary" variant="outlined" prepend-icon="ri-close-line"
-            class="rounded-lg px-6 font-weight-medium" height="40" @click="isConvertDialogVisible = false">
-            Cancelar
-          </VBtn>
-          <VBtn color="primary" variant="elevated" prepend-icon="ri-arrow-right-line"
-            class="rounded-lg px-6 font-weight-bold" height="40" @click="confirmConvert">
-            {{ convertForm.document_type === 'work_order' ? 'Continuar a Crear OT' : 'Continuar a Facturar Venta' }}
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <QuoteConvertDialog
+      v-model="isConvertDialogVisible"
+      v-model:document-type="convertForm.document_type"
+      :quote="selectedQuote"
+      :doc-type-options="convertDocTypeOptions"
+      :loading="isConverting"
+      :get-client-name="getClientName"
+      :format-currency="formatCurrency"
+      @confirm="confirmConvert"
+    />
 
     <!-- Cancel Dialog -->
-    <VDialog v-model="isCancelDialogVisible" scrollable max-width="500">
-      <VCard class="custom-dialog-card">
-        <!-- Header Banner Primary -->
-        <div class="custom-dialog-header-primary">
-          <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
-            @click="isCancelDialogVisible = false" />
-          <div class="custom-dialog-avatar">
-            <VIcon icon="ri-close-circle-line" />
-          </div>
-          <h3 class="custom-dialog-title">
-            Anular Cotización
-          </h3>
-          <p class="custom-dialog-subtitle">
-            Esta acción cambiará el estado de la cotización
-          </p>
-        </div>
-
-        <VCardText class="pa-6 text-center">
-          <p class="text-body-1 mb-2">
-            ¿Está seguro que desea anular la cotización <strong>{{ quoteToCancel?.document_number }}</strong>?
-          </p>
-          <p class="text-body-2 text-medium-emphasis mb-3">
-            Esta acción no se puede revertir y la cotización pasará a estado Anulada.
-          </p>
-          <div v-if="quoteToCancel?.client" class="rounded-lg pa-3 text-caption text-medium-emphasis border"
-            style="background: rgba(var(--v-theme-on-surface), 0.02);">
-            Cliente: <strong class="text-high-emphasis">{{ getClientName(quoteToCancel?.client) }}</strong>
-          </div>
-        </VCardText>
-
-        <VDivider />
-        <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface"
-          style="position: sticky; bottom: 0; z-index: 2;">
-          <VBtn variant="outlined" color="secondary" prepend-icon="ri-close-line"
-            class="rounded-lg px-6 font-weight-medium" height="40" @click="isCancelDialogVisible = false">
-            Cancelar
-          </VBtn>
-          <VBtn color="error" variant="elevated" prepend-icon="ri-close-circle-line"
-            class="rounded-lg px-6 font-weight-bold" height="40" @click="confirmCancelQuote">
-            Anular
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <QuoteCancelDialog
+      v-model="isCancelDialogVisible"
+      :quote="quoteToCancel"
+      :get-client-name="getClientName"
+      @confirm="confirmCancelQuote"
+    />
 
     <!-- Mail Confirmation Dialog -->
-    <VDialog v-model="isMailDialogVisible" scrollable max-width="480">
-      <VCard class="custom-dialog-card">
-        <!-- Header Banner Primary -->
-        <div class="custom-dialog-header-primary">
-          <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
-            :disabled="isMailSending" @click="isMailDialogVisible = false" />
-          <div class="custom-dialog-avatar">
-            <VIcon icon="ri-mail-send-line" />
-          </div>
-          <h3 class="custom-dialog-title">
-            Enviar Cotización
-          </h3>
-          <p class="custom-dialog-subtitle">
-            Se enviará la cotización por correo electrónico
-          </p>
-        </div>
-
-        <VCardText class="pa-6">
-          <div class="text-center mb-6">
-            <p class="text-body-2 text-medium-emphasis mb-2">
-              ¿Estás seguro de enviar este documento a:
-            </p>
-            <div class="text-h6 font-weight-bold text-grey-darken-4 mb-1">
-              {{ getClientName(mailQuoteSelected?.client) }}
-            </div>
-            <div class="d-flex align-center justify-center text-body-2"
-              :class="mailQuoteSelected?.client?.email ? 'text-medium-emphasis' : 'text-error font-weight-medium'">
-              <VIcon :icon="mailQuoteSelected?.client?.email ? 'ri-mail-line' : 'ri-error-warning-line'" size="16"
-                class="mr-2" />
-              {{ mailQuoteSelected?.client?.email || 'El cliente no tiene correo registrado' }}
-            </div>
-          </div>
-
-          <VCard variant="tonal" color="primary" class="rounded-lg border-opacity-25">
-            <VCardText class="pa-4 d-flex justify-space-between align-center">
-              <div class="d-flex flex-column">
-                <span class="text-caption font-weight-bold text-primary text-uppercase mb-1"
-                  style="letter-spacing: 0.5px;">Documento</span>
-                <div class="d-flex align-center gap-2">
-                  <VIcon icon="ri-file-text-line" size="18" color="primary" />
-                  <span class="font-weight-bold text-grey-darken-4 text-subtitle-1">{{
-                    mailQuoteSelected?.document_number }}</span>
-                </div>
-              </div>
-              <VChip size="small" color="primary" variant="elevated" elevation="1"
-                class="font-weight-medium text-capitalize px-3">
-                Cotización
-              </VChip>
-            </VCardText>
-          </VCard>
-        </VCardText>
-
-        <VDivider class="border-opacity-25" />
-
-        <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface"
-          style="position: sticky; bottom: 0; z-index: 2;">
-          <VBtn color="secondary" variant="outlined" prepend-icon="ri-close-line"
-            class="rounded-lg px-6 font-weight-medium" height="40" :disabled="isMailSending"
-            @click="isMailDialogVisible = false">
-            Cancelar
-          </VBtn>
-          <VBtn color="primary" variant="elevated" prepend-icon="ri-send-plane-fill"
-            class="rounded-lg px-6 font-weight-bold" height="40" :loading="isMailSending"
-            :disabled="!mailQuoteSelected?.client?.email" @click="confirmSendMail">
-            Enviar Correo
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <QuoteMailDialog
+      v-model="isMailDialogVisible"
+      :quote="mailQuoteSelected"
+      :loading="isMailSending"
+      :get-client-name="getClientName"
+      @confirm="confirmSendMail"
+    />
   </div>
 </template>

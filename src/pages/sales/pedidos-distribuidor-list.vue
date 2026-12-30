@@ -7,6 +7,9 @@ import { useGlobalToast } from '@/composables/useGlobalToast'
 import { useLoaderStore } from '@/stores/loader'
 import DateRangePicker from '@/components/common/DateRangePicker.vue'
 import StandardSkeleton from '@/components/common/StandardSkeleton.vue'
+import PedidoDeleteDialog from '@/components/inventory/sales/PedidoDeleteDialog.vue'
+import PedidoDetailDialog from '@/components/inventory/sales/PedidoDetailDialog.vue'
+import PedidoRepuestosHistoryDialog from '@/components/inventory/sales/PedidoRepuestosHistoryDialog.vue'
 import Swal from 'sweetalert2'
 
 const router = useRouter()
@@ -981,474 +984,46 @@ onActivated(() => {
     </div>
 
     <!-- Dialogo de Detalle de Pedido -->
-    <VDialog v-model="isViewDialogVisible" scrollable max-width="800">
-      <VCard v-if="selectedPedido" class="custom-dialog-card">
-        <!-- Header Banner Primary -->
-        <div class="custom-dialog-header-primary">
-          <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
-            @click="isViewDialogVisible = false" />
-          <div class="custom-dialog-avatar">
-            <VIcon icon="ri-truck-line" />
-          </div>
-          <h3 class="custom-dialog-title">
-            Detalle de Pedido #{{ String(selectedPedido.id).padStart(5, '0') }}
-          </h3>
-          <p class="custom-dialog-subtitle mb-2">
-            Información del distribuidor y repuestos solicitados
-          </p>
-
-          <!-- Selector de Estado Elegante -->
-          <VMenu close-on-content-click>
-            <template #activator="{ props }">
-              <div v-bind="props" class="status-pill-clean cursor-pointer shadow-sm"
-                :class="getStatusClass(selectedPedido.estado)">
-                <span class="status-dot" />
-                <span>{{ getStatusInfo(selectedPedido.estado).text }}</span>
-                <VIcon icon="ri-arrow-down-s-line" size="14" class="ms-0.5 opacity-70" />
-              </div>
-            </template>
-            <VList density="compact" class="py-1 rounded-lg elevation-4 border">
-              <VListItem v-for="status in statusOptions.filter(s => s.value !== 'all')" :key="status.value"
-                @click="updateStatus(selectedPedido, status.value)">
-                <template #prepend>
-                  <VIcon :icon="status.icon" :color="status.color" class="mr-2" size="18" />
-                </template>
-                <VListItemTitle class="font-weight-medium text-body-2">
-                  {{ status.label }}
-                </VListItemTitle>
-              </VListItem>
-            </VList>
-          </VMenu>
-        </div>
-
-
-        <VCardText class="pa-6">
-          <VRow class="mb-4">
-            <VCol cols="12" sm="6">
-              <div class="text-caption text-medium-emphasis">
-                Distribuidor / Proveedor:
-              </div>
-              <div class="text-body-1 font-weight-bold">
-                {{ selectedPedido.distribuidor?.name || 'DESCONOCIDO' }}
-              </div>
-              <div v-if="selectedPedido.distribuidor?.ruc" class="text-body-2 mt-1">
-                RUC: {{ selectedPedido.distribuidor.ruc }}
-              </div>
-              <div v-if="selectedPedido.distribuidor?.address" class="text-body-2">
-                Dirección: {{ selectedPedido.distribuidor.address }}
-              </div>
-            </VCol>
-            <VCol cols="12" sm="6">
-              <div class="text-caption text-medium-emphasis">
-                Generado por:
-              </div>
-              <div class="text-body-1 font-weight-bold">
-                {{ selectedPedido.usuario?.name || 'S/N' }}
-              </div>
-              <div class="text-caption text-medium-emphasis mt-2">
-                Fecha y Hora:
-              </div>
-              <div class="text-body-2">
-                {{ formatDate(selectedPedido.created_at) }}
-              </div>
-            </VCol>
-          </VRow>
-
-          <VDivider class="mb-4" />
-
-          <div class="text-h6 font-weight-bold mb-3">
-            Ítems Solicitados
-          </div>
-
-          <!-- Desktop Table -->
-          <div class="pedido-items-table-wrap d-none d-md-block">
-            <VTable class="pedido-items-table w-100">
-              <thead class="bg-grey-lighten-5">
-                <tr>
-                  <th class="font-weight-bold text-left text-grey-darken-3"
-                    style="font-size: 0.72rem; letter-spacing: 0.6px;">
-                    PRODUCTO
-                  </th>
-                  <th class="font-weight-bold text-center text-grey-darken-3"
-                    style="width: 100px; font-size: 0.72rem; letter-spacing: 0.6px;">
-                    CANTIDAD
-                  </th>
-                  <th class="font-weight-bold text-right text-grey-darken-3"
-                    style="width: 160px; font-size: 0.72rem; letter-spacing: 0.6px;">
-                    PRECIO COMPRA EST.
-                  </th>
-                  <th class="font-weight-bold text-right text-grey-darken-3"
-                    style="width: 130px; font-size: 0.72rem; letter-spacing: 0.6px;">
-                    SUBTOTAL
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="item in selectedPedido.detalles" :key="item.id">
-                  <td>
-                    <div class="font-weight-medium text-grey-darken-4 text-wrap">
-                      {{ item.description }}
-                    </div>
-                    <div v-if="item.producto?.sku" class="text-caption text-medium-emphasis mt-0.5">
-                      SKU: {{ item.producto.sku }}
-                    </div>
-                    <div v-if="!item.producto_id" class="status-pill-clean status-partial mt-1 d-inline-flex">
-                      <span class="status-dot" />
-                      <span>Ingreso Manual</span>
-                    </div>
-                  </td>
-                  <td class="text-center font-weight-bold">
-                    {{ item.cantidad }}
-                  </td>
-                  <td class="text-right">
-                    {{ formatCurrency(item.precio_compra_estimado) }}
-                  </td>
-                  <td class="text-right font-weight-bold text-primary">
-                    {{ formatCurrency(item.cantidad * item.precio_compra_estimado) }}
-                  </td>
-                </tr>
-              </tbody>
-            </VTable>
-          </div>
-
-          <!-- Mobile Cards View for Requested Items -->
-          <div class="d-md-none d-flex flex-column gap-3">
-            <VCard v-for="item in selectedPedido.detalles" :key="item.id"
-              class="border rounded-xl pa-3 bg-white elevation-0">
-              <div class="d-flex justify-space-between align-start mb-2">
-                <div class="flex-grow-1 me-2">
-                  <div class="font-weight-medium text-grey-darken-4 text-body-2">
-                    {{ item.description }}
-                  </div>
-                  <div v-if="item.producto?.sku" class="text-caption text-medium-emphasis mt-0.5">
-                    SKU: {{ item.producto.sku }}
-                  </div>
-                </div>
-                <div v-if="!item.producto_id" class="status-pill-clean status-partial shrink-0">
-                  <span class="status-dot" />
-                  <span>Manual</span>
-                </div>
-              </div>
-
-              <VDivider class="my-2" />
-
-              <div class="d-flex justify-space-between align-center text-caption">
-                <div>
-                  <span class="text-medium-emphasis">Cant: </span>
-                  <span class="font-weight-bold text-high-emphasis">{{ item.cantidad }}</span>
-                </div>
-                <div>
-                  <span class="text-medium-emphasis">P. Unit: </span>
-                  <span class="font-weight-medium">{{ formatCurrency(item.precio_compra_estimado) }}</span>
-                </div>
-                <div class="text-right">
-                  <span class="text-medium-emphasis">Subtotal: </span>
-                  <span class="font-weight-bold text-primary">{{ formatCurrency(item.cantidad *
-                    item.precio_compra_estimado)
-                  }}</span>
-                </div>
-              </div>
-            </VCard>
-          </div>
-
-          <div class="d-flex justify-end pt-5">
-            <div class="text-right">
-              <span class="text-subtitle-1 text-medium-emphasis mr-4">Total Estimado del Pedido:</span>
-              <span class="text-h5 font-weight-black text-primary">{{ formatCurrency(selectedPedido.total) }}</span>
-            </div>
-          </div>
-        </VCardText>
-
-        <VCardActions class="pa-4 border-top-light d-flex justify-end align-center gap-3 bg-surface flex-wrap"
-          style="position: sticky; bottom: 0; z-index: 2;">
-          <VBtn color="success" variant="elevated" prepend-icon="ri-file-pdf-line"
-            class="rounded-lg px-6 font-weight-bold" height="40" @click="generateSinglePDF(selectedPedido)">
-            Generar PDF
-          </VBtn>
-          <VBtn color="info" variant="tonal" prepend-icon="ri-printer-line" class="rounded-lg px-4 font-weight-medium"
-            height="40" @click="printPedido(selectedPedido.id)">
-            Imprimir
-          </VBtn>
-          <VBtn color="secondary" variant="outlined" prepend-icon="ri-close-line"
-            class="rounded-lg px-6 font-weight-medium" height="40" @click="isViewDialogVisible = false">
-            Cerrar
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <PedidoDetailDialog
+      v-model="isViewDialogVisible"
+      :pedido="selectedPedido"
+      :status-options="statusOptions"
+      :get-status-class="getStatusClass"
+      :get-status-info="getStatusInfo"
+      :format-date="formatDate"
+      :format-currency="formatCurrency"
+      @update-status="updateStatus"
+      @generate-pdf="generateSinglePDF"
+      @print="printPedido"
+    />
 
     <!-- Diálogo de Historial de Repuestos Vendidos -->
-    <VDialog v-model="isRepuestosDialogVisible" max-width="1200px" scrollable>
-      <VCard class="custom-dialog-card">
-        <!-- Header Banner Primary -->
-        <div class="custom-dialog-header-primary">
-          <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
-            @click="isRepuestosDialogVisible = false" />
-          <div class="custom-dialog-avatar">
-            <VIcon icon="ri-history-line" />
-          </div>
-          <h3 class="custom-dialog-title">
-            Historial de Repuestos & Mantenimiento
-          </h3>
-          <p class="custom-dialog-subtitle">
-            Registro histórico de ítems procesados
-          </p>
-        </div>
-
-        <VCardText class="pa-3 pa-sm-6 bg-grey-lighten-5">
-          <!-- Filtros de búsqueda locales -->
-          <div class="d-flex flex-wrap align-center gap-3 mb-4 mb-sm-5 bg-white pa-3 pa-sm-4 rounded-lg border">
-            <VTextField v-model="searchRepuesto" label="Buscar por repuesto, placa, marca..."
-              placeholder="Ej. Aceite, GSM-1234..." prepend-inner-icon="ri-search-line" variant="outlined"
-              density="compact" hide-details clearable class="w-100 flex-grow-1" style="min-width: 200px;"
-              color="primary" :loading="loading" />
-
-            <VSelect v-model="filterCategory" :items="categoriesList" label="Categoría" variant="outlined"
-              density="compact" hide-details class="w-100 w-sm-auto flex-grow-1" style="min-width: 140px;"
-              color="primary" />
-
-            <AppDateTimePicker v-model="filterRangeDate" label="Rango de Fechas" placeholder="Seleccionar rango"
-              :config="{ mode: 'range' }" variant="outlined" density="compact" hide-details
-              class="w-100 w-sm-auto flex-grow-1" style="min-width: 200px;" color="primary" />
-
-            <div class="d-flex gap-2 ms-auto w-100 w-sm-auto justify-end">
-              <VBtn color="secondary" variant="outlined" prepend-icon="ri-filter-off-line" size="comfortable"
-                class="flex-grow-1 flex-sm-grow-0" @click="resetFilters">
-                Limpiar
-              </VBtn>
-              <VBtn color="primary" variant="tonal" prepend-icon="ri-refresh-line" :loading="loadingRepuestos"
-                size="comfortable" class="flex-grow-1 flex-sm-grow-0" @click="loadRepuestosHistorial">
-                Actualizar
-              </VBtn>
-            </div>
-          </div>
-
-          <!-- Loader de carga (Skeleton) -->
-          <StandardSkeleton v-if="loadingRepuestos" :rows="6" :columns="6" />
-
-          <!-- Tabla de Resultados Desktop -->
-          <div v-else-if="filteredRepuestos.length > 0"
-            class="d-none d-md-block rounded-lg border bg-white overflow-hidden elevation-0">
-            <VTable hover class="pedidos-table">
-              <thead class="bg-grey-lighten-4">
-                <tr>
-                  <th class="text-left font-weight-bold text-grey-darken-3">
-                    FECHA
-                  </th>
-                  <th class="text-left font-weight-bold text-grey-darken-3">
-                    COMPROBANTE
-                  </th>
-                  <th class="text-left font-weight-bold text-grey-darken-3">
-                    CATEGORÍA
-                  </th>
-                  <th class="text-center font-weight-bold text-grey-darken-3">
-                    CANT.
-                  </th>
-                  <th class="text-left font-weight-bold text-grey-darken-3">
-                    REPUESTO
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="item in filteredRepuestos" :key="item.id" class="align-middle">
-                  <td class="text-no-wrap text-caption text-grey-darken-3">
-                    {{ formatShortDate(item.fecha) }}
-                  </td>
-                  <td class="text-no-wrap text-caption text-grey-darken-3">
-                    {{ item.comprobante }}
-                  </td>
-                  <td>
-                    <div class="status-pill-clean" :class="getCategoryPillClass(item.categoria)">
-                      <span class="status-dot" />
-                      <span>{{ item.categoria }}</span>
-                    </div>
-                  </td>
-                  <td class="text-center font-weight-bold">
-                    {{ item.cantidad }}
-                  </td>
-                  <td>
-                    <div class="text-wrap font-weight-medium max-w-200">
-                      {{ item.repuesto }}
-                    </div>
-                    <div v-if="item.sku" class="text-caption text-medium-emphasis mt-0">
-                      SKU: {{ item.sku }}
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-            </VTable>
-          </div>
-
-          <!-- Vista de Tarjetas Mobile -->
-          <div v-if="!loadingRepuestos && filteredRepuestos.length > 0" class="d-md-none d-flex flex-column gap-3">
-            <VCard v-for="item in filteredRepuestos" :key="item.id" class="border rounded-xl pa-3 bg-white elevation-0">
-              <div class="d-flex justify-space-between align-start mb-2">
-                <div class="flex-grow-1 me-2">
-                  <div class="font-weight-bold text-slate-900 text-body-2">
-                    {{ item.repuesto }}
-                  </div>
-                  <div v-if="item.sku" class="text-caption text-medium-emphasis">
-                    SKU: {{ item.sku }}
-                  </div>
-                </div>
-                <div class="status-pill-clean shrink-0" :class="getCategoryPillClass(item.categoria)">
-                  <span class="status-dot" />
-                  <span>{{ item.categoria }}</span>
-                </div>
-              </div>
-
-              <VDivider class="my-2" />
-
-              <div class="d-flex justify-space-between align-center text-caption text-medium-emphasis">
-                <div class="d-flex align-center gap-1">
-                  <VIcon icon="ri-calendar-line" size="14" />
-                  <span>{{ formatShortDate(item.fecha) }}</span>
-                </div>
-                <div class="d-flex align-center gap-1">
-                  <VIcon icon="ri-file-text-line" size="14" />
-                  <span class="font-weight-medium">{{ item.comprobante }}</span>
-                </div>
-                <div class="d-flex align-center gap-1 font-weight-bold text-high-emphasis">
-                  <span>Cant:</span>
-                  <span class="font-mono font-weight-bold text-body-2 text-primary">{{ item.cantidad }}</span>
-                </div>
-              </div>
-            </VCard>
-          </div>
-
-          <!-- Empty State -->
-          <div v-else-if="!loadingRepuestos && filteredRepuestos.length === 0"
-            class="text-center py-12 bg-white rounded-xl border">
-            <VAvatar size="80" color="grey-lighten-3" class="mb-4">
-              <VIcon icon="ri-file-history-line" size="40" class="text-grey-darken-1" />
-            </VAvatar>
-            <h4 class="text-h6 font-weight-bold text-grey-darken-3 mb-1">
-              Sin registros encontrados
-            </h4>
-            <p class="text-body-2 text-medium-emphasis mb-0 max-w-400 mx-auto">
-              No se encontraron repuestos vendidos que coincidan con la búsqueda o no hay ventas registradas con estos
-              componentes.
-            </p>
-          </div>
-        </VCardText>
-
-        <VCardActions class="pa-4 bg-surface d-flex justify-end align-center gap-3 border-t"
-          style="position: sticky; bottom: 0; z-index: 2;">
-          <VBtn color="secondary" variant="outlined" prepend-icon="ri-close-line"
-            class="rounded-lg px-6 font-weight-medium" height="40" @click="isRepuestosDialogVisible = false">
-            Cerrar
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <PedidoRepuestosHistoryDialog
+      v-model="isRepuestosDialogVisible"
+      v-model:search-repuesto="searchRepuesto"
+      v-model:filter-category="filterCategory"
+      v-model:filter-range-date="filterRangeDate"
+      :categories-list="categoriesList"
+      :items="filteredRepuestos"
+      :loading="loading"
+      :loading-repuestos="loadingRepuestos"
+      :format-short-date="formatShortDate"
+      :get-category-pill-class="getCategoryPillClass"
+      @reset-filters="resetFilters"
+      @refresh="loadRepuestosHistorial"
+    />
 
     <!-- Modal Confirmar Eliminación Estándar del Sistema -->
-    <VDialog v-model="showDeleteDialog" scrollable max-width="500" persistent transition="dialog-bottom-transition">
-      <VCard v-if="pedidoToDelete" class="custom-dialog-card elevation-12">
-        <!-- Header Banner Primary (Color del sistema) -->
-        <div class="custom-dialog-header-primary">
-          <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
-            :disabled="deleteLoading" @click="closeDeleteDialog" />
-          <div class="custom-dialog-avatar">
-            <VIcon icon="ri-delete-bin-line" />
-          </div>
-          <h3 class="custom-dialog-title">
-            Eliminar Pedido
-          </h3>
-          <p class="custom-dialog-subtitle">
-            Esta acción removerá el pedido a distribuidor seleccionado
-          </p>
-        </div>
-
-        <VCardText class="pa-6">
-          <div class="text-center">
-            <!-- Pedido Avatar -->
-            <VAvatar size="72" color="primary" variant="tonal" class="mb-3">
-              <VIcon icon="ri-truck-line" size="36" />
-            </VAvatar>
-
-            <!-- Info Summary -->
-            <div class="mb-2">
-              <h4 class="text-h6 font-weight-bold mb-1 text-high-emphasis">
-                ¿Eliminar este pedido a distribuidor?
-              </h4>
-              <p class="text-caption text-medium-emphasis mb-3">
-                Pedido <strong class="font-mono text-error font-weight-bold">#{{ String(pedidoToDelete.id).padStart(5,
-                  '0')
-                }}</strong>
-              </p>
-
-              <!-- Detalles en Card Plana -->
-              <div class="pa-3 rounded-xl border d-flex flex-column gap-2 text-start info-card-flat"
-                style="background-color: #f8fafc;">
-                <div v-if="pedidoToDelete.distribuidor?.name" class="d-flex justify-space-between align-center">
-                  <span class="text-caption text-medium-emphasis">Distribuidor:</span>
-                  <span class="text-caption font-weight-bold text-slate-900 text-truncate" style="max-width: 220px;">
-                    {{ pedidoToDelete.distribuidor.name }}
-                  </span>
-                </div>
-
-                <div v-if="pedidoToDelete.distribuidor?.ruc" class="d-flex justify-space-between align-center">
-                  <span class="text-caption text-medium-emphasis">RUC:</span>
-                  <span class="text-caption font-mono font-weight-medium">
-                    {{ pedidoToDelete.distribuidor.ruc }}
-                  </span>
-                </div>
-
-                <div class="d-flex justify-space-between align-center">
-                  <span class="text-caption text-medium-emphasis">Fecha:</span>
-                  <span class="text-caption font-mono font-weight-medium">
-                    {{ formatDate(pedidoToDelete.created_at) }}
-                  </span>
-                </div>
-
-                <div v-if="pedidoToDelete.usuario?.name" class="d-flex justify-space-between align-center">
-                  <span class="text-caption text-medium-emphasis">Solicitado por:</span>
-                  <span class="text-caption font-weight-medium text-slate-800">
-                    {{ pedidoToDelete.usuario.name }}
-                  </span>
-                </div>
-
-                <div v-if="pedidoToDelete.estado" class="d-flex justify-space-between align-center">
-                  <span class="text-caption text-medium-emphasis">Estado:</span>
-                  <div class="status-pill-clean" :class="getStatusClass(pedidoToDelete.estado)">
-                    <span class="status-dot" />
-                    <span>{{ getStatusInfo(pedidoToDelete.estado).text }}</span>
-                  </div>
-                </div>
-
-                <div class="d-flex justify-space-between align-center">
-                  <span class="text-caption text-medium-emphasis">Total del Pedido:</span>
-                  <span class="text-caption font-mono font-weight-bold text-primary">
-                    {{ formatCurrency(pedidoToDelete.total) }}
-                  </span>
-                </div>
-              </div>
-
-              <div
-                class="mt-4 d-flex align-center justify-center gap-1 text-error text-caption font-weight-medium text-center">
-                <VIcon icon="ri-error-warning-line" size="16" />
-                <span>Esta acción es irreversible y no se puede deshacer.</span>
-              </div>
-            </div>
-          </div>
-        </VCardText>
-
-        <VDivider />
-
-        <VCardActions class="pa-4 d-flex justify-end align-center gap-3"
-          style="position: sticky; bottom: 0; z-index: 2;">
-          <VBtn variant="outlined" color="secondary" prepend-icon="ri-close-line"
-            class="rounded-lg px-6 font-weight-medium" height="40" :disabled="deleteLoading" @click="closeDeleteDialog">
-            Cancelar
-          </VBtn>
-          <VBtn color="error" variant="elevated" prepend-icon="ri-delete-bin-line"
-            class="rounded-lg px-6 font-weight-bold elevation-2" height="40" :loading="deleteLoading"
-            @click="confirmDeletePedido">
-            Confirmar Eliminación
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <PedidoDeleteDialog
+      v-model="showDeleteDialog"
+      :pedido="pedidoToDelete"
+      :loading="deleteLoading"
+      :format-date="formatDate"
+      :format-currency="formatCurrency"
+      :get-status-class="getStatusClass"
+      :get-status-info="getStatusInfo"
+      @confirm="confirmDeletePedido"
+      @close="closeDeleteDialog"
+    />
   </div>
 </template>

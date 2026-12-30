@@ -7,6 +7,8 @@ import { useRouter } from 'vue-router'
 import TransferDialog from '@/components/inventory/finances-records/TransferDialog.vue'
 import MovementReceiptNoteDialog from '@/components/inventory/finances-records/MovementReceiptNoteDialog.vue'
 import AttachReceiptsDialog from '@/components/common/AttachReceiptsDialog.vue'
+import PhotoViewerDialog from '@/components/common/PhotoViewerDialog.vue'
+import TransferDeleteDialog from '@/components/inventory/transfers/TransferDeleteDialog.vue'
 
 import { usePermissions } from '@/composables/usePermissions'
 
@@ -1060,206 +1062,32 @@ onActivated(() => {
     @updated="loadTransfers" />
 
   <!-- Lightbox / Visor de Fotos en Pantalla Completa con Descarga -->
-  <VDialog v-model="isPhotoViewerVisible" max-width="920" scrollable class="photo-viewer-dialog">
-    <VCard class="rounded-xl overflow-hidden elevation-10">
-      <!-- Header del Visor Primary -->
-      <VCardTitle
-        class="d-flex align-center justify-space-between bg-primary text-white pa-3 pa-sm-4 flex-none gap-2">
-        <div class="d-flex align-center gap-2 gap-sm-3 overflow-hidden me-1" style="min-width: 0; flex: 1 1 auto;">
-          <VAvatar color="white" variant="tonal" size="36" rounded="lg" class="flex-shrink-0">
-            <VIcon icon="ri-image-line" color="white" size="20" />
-          </VAvatar>
-          <div style="min-width: 0;" class="overflow-hidden">
-            <div class="text-subtitle-1 font-weight-bold text-white leading-tight text-truncate">
-              {{ currentActivePhoto?.file_name || 'Comprobante de Pago' }}
-            </div>
-            <div class="text-caption text-white opacity-80 text-truncate">
-              Archivo {{ currentPhotoIndex + 1 }} de {{ currentPhotoList.length }}
-              <span v-if="currentPhotoTransfer"> • {{ getTransferDocNumber(currentPhotoTransfer) }}</span>
-            </div>
-          </div>
-        </div>
-        <div class="d-flex align-center gap-1 gap-sm-2 flex-shrink-0">
-          <VBtn color="white" variant="tonal" size="small" class="font-weight-medium text-white me-1"
-            :loading="isDownloading" @click="downloadAttachment(currentActivePhoto)">
-            <VIcon icon="ri-download-2-line" :class="{ 'me-sm-1': true }" />
-            <span class="d-none d-sm-inline">Descargar</span>
-          </VBtn>
-          <VBtn icon="ri-close-line" variant="text" color="white" size="small"
-            @click="isPhotoViewerVisible = false" />
-        </div>
-      </VCardTitle>
-
-      <!-- Cuerpo del Visor -->
-      <VCardText class="pa-2 pa-sm-4 d-flex align-center justify-center position-relative"
-        style="min-height: 380px; max-height: 75vh; overflow: auto; background: rgba(var(--v-theme-on-surface), 0.04);">
-        <!-- Navegación Anterior -->
-        <VBtn v-if="currentPhotoList.length > 1" icon="ri-arrow-left-s-line" variant="elevated" color="primary"
-          class="position-absolute elevation-4" style="left: 12px; z-index: 10;" :disabled="currentPhotoIndex === 0"
-          @click="currentPhotoIndex--" />
-
-        <!-- Visualización de Imagen -->
-        <div v-if="isCurrentPhotoAnImage" class="d-flex align-center justify-center w-100 h-100 pa-2">
-          <img :src="getAttachmentUrl(currentActivePhoto)" :alt="currentActivePhoto?.file_name || 'Comprobante'"
-            class="img-fluid rounded-xl elevation-4 border"
-            style="max-width: 100%; max-height: 68vh; object-fit: contain; background: transparent;">
-        </div>
-
-        <!-- Visualización si es PDF -->
-        <div v-else class="d-flex flex-column align-center justify-center pa-4 pa-sm-8 text-center">
-          <VAvatar color="error" size="64" variant="tonal" class="mb-3">
-            <VIcon icon="ri-file-pdf-2-line" size="36" />
-          </VAvatar>
-          <div class="text-subtitle-1 font-weight-bold mb-1 text-high-emphasis text-truncate"
-            style="max-width: 280px;">
-            Documento PDF
-          </div>
-          <div class="text-caption text-medium-emphasis mb-4 text-truncate" style="max-width: 280px;">
-            {{ currentActivePhoto?.file_name }}
-          </div>
-          <div class="d-flex flex-column flex-sm-row gap-2 w-100 justify-center" style="max-width: 320px;">
-            <VBtn color="primary" variant="elevated" prepend-icon="ri-external-link-line" target="_blank"
-              :href="getAttachmentUrl(currentActivePhoto)" size="small">
-              Abrir PDF en pestaña
-            </VBtn>
-            <VBtn color="success" variant="tonal" prepend-icon="ri-download-2-line" size="small"
-              @click="downloadAttachment(currentActivePhoto)">
-              Descargar PDF
-            </VBtn>
-          </div>
-        </div>
-
-        <!-- Navegación Siguiente -->
-        <VBtn v-if="currentPhotoList.length > 1" icon="ri-arrow-right-s-line" variant="elevated" color="primary"
-          class="position-absolute elevation-4" style="right: 12px; z-index: 10;"
-          :disabled="currentPhotoIndex === currentPhotoList.length - 1" @click="currentPhotoIndex++" />
-      </VCardText>
-
-      <!-- Footer del Visor -->
-      <VCardActions
-        class="pa-3 pa-sm-4 bg-surface border-t d-flex flex-column flex-sm-row justify-space-between align-stretch align-sm-center flex-none gap-2">
-        <div
-          class="text-caption text-medium-emphasis font-weight-medium text-center text-sm-start order-1 order-sm-0">
-          <span v-if="currentActivePhoto?.file_size">
-            Tamaño: {{ (currentActivePhoto.file_size / 1024).toFixed(1) }} KB
-          </span>
-        </div>
-        <div class="photo-viewer-buttons d-flex flex-column flex-sm-row gap-2 order-0 order-sm-1">
-          <VBtn variant="elevated" color="primary" size="small" prepend-icon="ri-attachment-2"
-            class="font-weight-medium"
-            @click="() => { isPhotoViewerVisible = false; openAttachDialog(currentPhotoTransfer); }">
-            Gestionar Adjuntos
-          </VBtn>
-          <VBtn variant="outlined" prepend-icon="ri-close-line" color="secondary" size="small"
-            class="font-weight-medium px-4" @click="isPhotoViewerVisible = false">
-            Cerrar
-          </VBtn>
-        </div>
-      </VCardActions>
-    </VCard>
-  </VDialog>
+  <PhotoViewerDialog
+    v-model="isPhotoViewerVisible"
+    v-model:current-index="currentPhotoIndex"
+    :photos="currentPhotoList"
+    :doc-number="currentPhotoTransfer ? getTransferDocNumber(currentPhotoTransfer) : ''"
+    :is-downloading="isDownloading"
+    :get-url="getAttachmentUrl"
+    :is-image="isCurrentPhotoAnImage"
+    @download="downloadAttachment"
+    @manage="openAttachDialog(currentPhotoTransfer)"
+  />
 
   <!-- Modal de transferencias -->
   <TransferDialog v-model="showTransferDialog" :transfer-data="editingTransfer" @transferred="onTransferred" />
 
   <!-- Modal Confirmar Eliminación Estándar del Sistema -->
-  <VDialog v-model="showDeleteDialog" scrollable max-width="500" persistent transition="dialog-bottom-transition">
-    <VCard class="custom-dialog-card elevation-12">
-      <!-- Header Banner Primary (Color del sistema) -->
-      <div class="custom-dialog-header-primary">
-        <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
-          :disabled="loader.loading" @click="closeDeleteDialog" />
-        <div class="custom-dialog-avatar">
-          <VIcon icon="ri-delete-bin-line" />
-        </div>
-        <h3 class="custom-dialog-title">
-          Eliminar Transferencia
-        </h3>
-        <p class="custom-dialog-subtitle">
-          Esta acción revertirá la transferencia de fondos entre cuentas
-        </p>
-      </div>
-
-      <VCardText class="pa-6">
-        <div class="text-center">
-          <!-- Transfer Avatar -->
-          <VAvatar size="72" color="primary" variant="tonal" class="mb-3">
-            <VIcon icon="ri-arrow-left-right-line" size="36" />
-          </VAvatar>
-
-          <!-- Transfer Info Summary -->
-          <div class="mb-2">
-            <h4 class="text-h6 font-weight-bold mb-1 text-high-emphasis">
-              ¿Eliminar esta transferencia?
-            </h4>
-            <p class="text-caption text-medium-emphasis mb-3">
-              Monto a revertir: <strong class="text-error font-weight-bold font-mono">{{
-                formatCurrency(transferToDelete?.amount) }}</strong>
-            </p>
-
-            <!-- Detalles en Card Plana -->
-            <div class="pa-3 rounded-xl border d-flex flex-column gap-2 text-start info-card-flat">
-              <div class="d-flex justify-space-between align-center">
-                <span class="text-caption text-medium-emphasis">Cuenta Origen (Sale de):</span>
-                <span class="text-caption font-weight-bold text-error">
-                  {{ getAccountName(transferToDelete?.source_account) }}
-                </span>
-              </div>
-
-              <div class="d-flex justify-space-between align-center">
-                <span class="text-caption text-medium-emphasis">Cuenta Destino (Ingresa a):</span>
-                <span class="text-caption font-weight-bold text-success">
-                  {{ getAccountName(transferToDelete?.destination_account) }}
-                </span>
-              </div>
-
-              <div v-if="transferToDelete?.description" class="d-flex justify-space-between align-center">
-                <span class="text-caption text-medium-emphasis">Descripción:</span>
-                <span class="text-caption text-high-emphasis text-truncate" style="max-width: 220px;">
-                  {{ transferToDelete.description }}
-                </span>
-              </div>
-
-              <div class="d-flex justify-space-between align-center">
-                <span class="text-caption text-medium-emphasis">Fecha:</span>
-                <span class="text-caption font-mono font-weight-medium">
-                  {{ formatDate(transferToDelete?.transfer_date || transferToDelete?.created_at) }}
-                </span>
-              </div>
-
-              <div class="d-flex justify-space-between align-center">
-                <span class="text-caption text-medium-emphasis">Monto Transferido:</span>
-                <span class="text-caption font-weight-bold text-primary font-mono">
-                  {{ formatCurrency(transferToDelete?.amount) }}
-                </span>
-              </div>
-            </div>
-
-            <div
-              class="mt-4 d-flex align-center justify-center gap-1 text-error text-caption font-weight-medium text-center">
-              <VIcon icon="ri-error-warning-line" size="16" />
-              <span>Esta acción revertirá los fondos a sus cuentas de origen y destino originales.</span>
-            </div>
-          </div>
-        </div>
-      </VCardText>
-
-      <VDivider />
-
-      <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface"
-        style="position: sticky; bottom: 0; z-index: 2;">
-        <VBtn variant="outlined" color="secondary" prepend-icon="ri-close-line"
-          class="rounded-lg px-6 font-weight-medium" height="40" :disabled="loader.loading" @click="closeDeleteDialog">
-          Cancelar
-        </VBtn>
-        <VBtn color="error" variant="elevated" prepend-icon="ri-delete-bin-line"
-          class="rounded-lg px-6 font-weight-bold elevation-2" height="40" :loading="loader.loading"
-          @click="confirmDeleteTransfer">
-          Confirmar Eliminación
-        </VBtn>
-      </VCardActions>
-    </VCard>
-  </VDialog>
+  <TransferDeleteDialog
+    v-model="showDeleteDialog"
+    :transfer="transferToDelete"
+    :loading="loader.loading"
+    :get-account-name="getAccountName"
+    :format-currency="formatCurrency"
+    :format-date="formatDate"
+    @confirm="confirmDeleteTransfer"
+    @close="closeDeleteDialog"
+  />
 </template>
 <route lang="yaml">
 meta:

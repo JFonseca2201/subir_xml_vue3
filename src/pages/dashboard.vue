@@ -13,6 +13,9 @@ import { getBrandNameById } from '@/data/vehicleBrands.js'
 import ClientShowDialog from '@/components/inventory/clients/ClientShowDialog.vue'
 import VehicleShowDialog from '@/components/inventory/vehicles/VehicleShowDialog.vue'
 import MonthlySalesBreakdownDialog from '@/components/dashboard/MonthlySalesBreakdownDialog.vue'
+import ReminderDetailsDialog from '@/components/dashboard/ReminderDetailsDialog.vue'
+import ReminderEmailDialog from '@/components/dashboard/ReminderEmailDialog.vue'
+import LowStockAlertDialog from '@/components/dashboard/LowStockAlertDialog.vue'
 
 const theme = useTheme()
 const { fetchDrawerReminders, openDrawer, badgeCount } = useMaintenanceReminders()
@@ -2011,139 +2014,16 @@ const tecnicosOptions = computed(() => {
     </div>
 
     <!-- Low Stock Alert Dialog -->
-    <VDialog v-model="isStockDialogVisible" max-width="820" scrollable>
-      <VCard class="custom-dialog-card elevation-24">
-        <!-- Header Banner Primary -->
-        <div class="custom-dialog-header-primary pb-4">
-          <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
-            @click="isStockDialogVisible = false" />
-          <div class="custom-dialog-avatar">
-            <VIcon icon="ri-alert-line" />
-          </div>
-          <h3 class="custom-dialog-title">
-            Productos Bajo Stock Mínimo
-          </h3>
-          <p class="custom-dialog-subtitle mb-3">
-            Artículos del inventario que requieren reabastecimiento urgente
-          </p>
-
-          <!-- Buscador Fijo en la Cabecera -->
-          <div class="mx-auto px-4 w-100" style="max-width: 540px;">
-            <VTextField v-model="searchLowStockQuery" placeholder="Buscar por descripción o código SKU..."
-              prepend-inner-icon="ri-search-line" variant="solo" density="compact" clearable hide-details
-              bg-color="white" class="elevation-1 rounded-lg text-body-2 text-grey-darken-4"
-              :loading="loadingLowStock" />
-          </div>
-        </div>
-
-        <VCardText class="pa-3 pa-sm-4 bg-grey-lighten-4" style="max-height: 520px; overflow-y: auto;"
-          @scroll="onLowStockScroll">
-          <!-- Spinner de carga inicial -->
-          <div v-if="loadingLowStock && lowStockProductsList.length === 0"
-            class="text-center py-10 bg-white rounded-lg border">
-            <VProgressCircular indeterminate size="36" color="primary" class="mb-2" /><br>
-            <span class="text-caption text-medium-emphasis">Cargando productos bajo stock...</span>
-          </div>
-
-          <!-- Sin productos -->
-          <div v-else-if="!loadingLowStock && lowStockProductsList.length === 0"
-            class="text-center py-10 text-medium-emphasis bg-white rounded-lg border">
-            <VIcon icon="ri-checkbox-circle-line" size="48" color="success" class="mb-2" /><br>
-            <span class="text-body-1 font-weight-medium">
-              {{ searchLowStockQuery ? 'No se encontraron productos con ese criterio de búsqueda.'
-                : '¡Excelente! No hay productos con stock menor o igual al mínimo.' }}
-            </span>
-          </div>
-
-          <!-- Tabla estructurada por Columnas con Scroll Infinito -->
-          <template v-else>
-            <div class="border rounded-lg overflow-hidden bg-white">
-              <VTable class="w-100" density="comfortable" hover>
-                <thead class="bg-grey-lighten-5" style="position: sticky; top: 0; z-index: 2;">
-                  <tr>
-                    <th class="text-left font-weight-bold text-grey-darken-3" style="min-width: 250px;">
-                      Producto / Repuesto
-                    </th>
-                    <th class="text-center font-weight-bold text-grey-darken-3" style="width: 120px;">
-                      Stock Actual
-                    </th>
-                    <th class="text-center font-weight-bold text-grey-darken-3" style="width: 110px;">
-                      Stock Mín.
-                    </th>
-                    <th class="text-center font-weight-bold text-grey-darken-3" style="width: 110px;">
-                      Estado
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="item in lowStockProductsList" :key="item.id">
-                    <td class="py-3">
-                      <div class="d-flex align-center gap-3">
-                        <VAvatar color="error" variant="tonal" size="14" rounded="lg" class="flex-shrink-0">
-                          <VIcon icon="ri-error-warning-line" size="10" />
-                        </VAvatar>
-                        <div style="min-width: 0;">
-                          <div class="font-weight-bold text-high-emphasis text-body-2 text-wrap"
-                            style="line-height: 1.35; word-break: break-word;">
-                            {{ item.description }}
-                          </div>
-                          <div class="text-caption text-medium-emphasis mt-1">
-                            <code
-                              class="text-primary bg-primary-lighten-5 px-1 rounded font-weight-medium">{{ item.sku || 'N/A' }}</code>
-                          </div>
-                        </div>
-                      </div>
-                    </td>
-                    <td class="text-center py-3">
-                      <VChip :color="Number(item.stock) <= 0 ? 'error' : 'warning'" size="small"
-                        class="font-weight-bold">
-                        {{ Number(item.stock).toFixed(2) }}
-                      </VChip>
-                    </td>
-                    <td class="text-center py-3">
-                      <span class="text-medium-emphasis text-body-2 font-weight-bold">
-                        {{ Number(item.min_stock).toFixed(2) }}
-                      </span>
-                    </td>
-                    <td class="text-center py-3">
-                      <VChip :color="Number(item.stock) <= 0 ? 'error' : 'warning'" variant="tonal" size="x-small"
-                        class="font-weight-bold">
-                        {{ Number(item.stock) <= 0 ? 'Agotado' : 'Crítico' }} </VChip>
-                    </td>
-                  </tr>
-                </tbody>
-              </VTable>
-            </div>
-
-            <!-- Loader de Scroll Infinito al final -->
-            <div v-if="loadingMoreLowStock" class="d-flex justify-center align-center py-4 gap-2">
-              <VProgressCircular indeterminate size="24" width="2" color="primary" />
-              <span class="text-caption text-medium-emphasis font-weight-medium">Cargando más productos...</span>
-            </div>
-
-            <!-- Fin de lista alcanzado -->
-            <div v-else-if="!hasMoreLowStock && lowStockProductsList.length > 0"
-              class="text-center py-3 text-caption text-disabled">
-              Has llegado al final de la lista ({{ lowStockProductsList.length }} productos)
-            </div>
-          </template>
-        </VCardText>
-
-        <VDivider />
-
-        <VCardActions class="pa-4 d-flex justify-space-between align-center bg-surface"
-          style="position: sticky; bottom: 0; z-index: 2;">
-          <div class="text-caption text-medium-emphasis ps-2">
-            Mostrando <strong>{{ lowStockProductsList.length }}</strong> de <strong>{{ totalLowStockCount }}</strong>
-            productos
-          </div>
-          <VBtn color="secondary" variant="outlined" prepend-icon="ri-close-line"
-            class="rounded-lg px-6 font-weight-medium" height="40" @click="isStockDialogVisible = false">
-            Cerrar
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <LowStockAlertDialog
+      v-model="isStockDialogVisible"
+      v-model:search-query="searchLowStockQuery"
+      :products="lowStockProductsList"
+      :total-count="totalLowStockCount"
+      :loading="loadingLowStock"
+      :loading-more="loadingMoreLowStock"
+      :has-more="hasMoreLowStock"
+      @scroll="onLowStockScroll"
+    />
 
     <!-- Client Details Dialog -->
     <ClientShowDialog v-if="isClientDialogVisible" v-model:isDialogVisible="isClientDialogVisible"
@@ -2157,246 +2037,21 @@ const tecnicosOptions = computed(() => {
     <MonthlySalesBreakdownDialog v-model="isMonthlySalesBreakdownOpen" />
 
     <!-- Dialog Detalle de Mantenimiento Preventivo -->
-    <VDialog v-model="isReminderDetailsOpen" max-width="520">
-      <VCard v-if="selectedReminder" class="rounded-xl overflow-hidden">
-        <div class="custom-dialog-header-primary pa-4 d-flex justify-space-between align-center text-white">
-          <div class="d-flex align-center gap-3">
-            <VAvatar color="white" variant="tonal" size="40">
-              <VIcon :icon="selectedReminder.category_icon" size="22" color="white" />
-            </VAvatar>
-            <div>
-              <h3 class="text-subtitle-1 font-weight-bold text-white mb-0">
-                Recordatorio Preventivo
-              </h3>
-              <p class="text-caption text-white opacity-80 mb-0 text-truncate" style="max-width: 320px;">
-                {{ selectedReminder.title }}
-              </p>
-            </div>
-          </div>
-          <VBtn icon="ri-close-line" variant="text" color="white" size="small" @click="isReminderDetailsOpen = false" />
-        </div>
-
-        <VCardText class="pa-4 pt-4">
-          <VRow>
-            <VCol cols="12" class="mb-2">
-              <div class="pa-3 rounded-lg d-flex justify-space-between align-center"
-                style="background-color: rgba(var(--v-theme-primary), 0.08); border: 1px dashed rgba(var(--v-theme-primary), 0.3);">
-                <div>
-                  <span class="text-caption text-medium-emphasis">Fecha Estimada</span>
-                  <div class="font-weight-bold text-primary text-body-1">
-                    {{ selectedReminder.scheduled_date }}
-                  </div>
-                </div>
-                <div class="text-right">
-                  <span class="text-caption text-medium-emphasis">Kilometraje Objetivo</span>
-                  <div class="font-weight-bold text-h6 text-success">
-                    {{ Number(selectedReminder.target_mileage).toLocaleString() }} KM
-                  </div>
-                </div>
-              </div>
-            </VCol>
-
-            <VCol cols="6">
-              <span class="text-caption text-medium-emphasis">Vehículo / Placa</span>
-              <div class="font-weight-bold text-body-2">
-                {{ selectedReminder.vehicle?.license_plate }}
-              </div>
-              <div class="text-caption text-medium-emphasis">
-                {{ getBrandNameById(selectedReminder.vehicle?.brand) }} {{ selectedReminder.vehicle?.model }} ({{
-                  selectedReminder.vehicle?.usage_type ? String(selectedReminder.vehicle.usage_type).toUpperCase() :
-                    'PARTICULAR' }})
-              </div>
-            </VCol>
-
-            <VCol cols="6">
-              <span class="text-caption text-medium-emphasis">Cliente</span>
-              <div class="font-weight-bold text-body-2 text-truncate">
-                {{ selectedReminder.client?.full_name }}
-              </div>
-              <div class="text-caption text-medium-emphasis">
-                Telf: {{ selectedReminder.client?.phone || 'Sin teléfono' }}
-              </div>
-            </VCol>
-
-            <VCol cols="6">
-              <span class="text-caption text-medium-emphasis">Último Servicio Realizado</span>
-              <div class="font-weight-medium text-body-2">
-                {{ Number(selectedReminder.last_service_mileage).toLocaleString() }} KM
-              </div>
-              <div class="text-caption text-medium-emphasis">
-                {{ selectedReminder.last_service_date }}
-              </div>
-            </VCol>
-
-            <VCol cols="6">
-              <span class="text-caption text-medium-emphasis">Tasa de Uso Estimada</span>
-              <div class="font-weight-bold text-info text-body-2">
-                {{ selectedReminder.avg_daily_km }} KM / día
-              </div>
-              <div class="text-caption text-medium-emphasis">
-                Intervalo: +{{ Number(selectedReminder.interval_km || 10000).toLocaleString() }} KM
-              </div>
-            </VCol>
-
-            <VCol v-if="selectedReminder.description" cols="12">
-              <span class="text-caption text-medium-emphasis">Descripción / Notas</span>
-              <div class="text-body-2 pa-2 rounded bg-light">
-                {{ selectedReminder.description }}
-              </div>
-            </VCol>
-
-            <VCol v-if="selectedReminder.notified_at" cols="12">
-              <VAlert type="info" variant="tonal" density="compact" class="text-caption mb-0">
-                Notificado el {{ selectedReminder.notified_at }} vía {{ selectedReminder.notification_channel ||
-                  'WhatsApp'
-                }}
-              </VAlert>
-            </VCol>
-          </VRow>
-        </VCardText>
-
-        <VDivider />
-
-        <VCardActions class="pa-4 d-flex flex-wrap justify-space-between align-center gap-2 bg-surface">
-          <div class="d-flex gap-2">
-            <VBtn color="success" variant="elevated" prepend-icon="ri-whatsapp-line"
-              class="rounded-lg font-weight-bold" @click="sendWhatsAppNotification(selectedReminder)">
-              WhatsApp
-            </VBtn>
-            <VBtn color="primary" variant="elevated" prepend-icon="ri-mail-send-line"
-              class="rounded-lg font-weight-bold" @click="openEmailDialog(selectedReminder)">
-              Correo
-            </VBtn>
-          </div>
-
-          <div class="d-flex gap-2">
-            <VBtn v-if="selectedReminder.status !== 'scheduled'" color="info" variant="tonal"
-              prepend-icon="ri-calendar-check-line" class="rounded-lg font-weight-semibold"
-              @click="updateReminderStatus(selectedReminder, 'scheduled')">
-              Agendar
-            </VBtn>
-            <VBtn v-if="selectedReminder.status !== 'completed'" color="success" variant="tonal"
-              prepend-icon="ri-check-double-line" class="rounded-lg font-weight-semibold"
-              @click="updateReminderStatus(selectedReminder, 'completed')">
-              Completado
-            </VBtn>
-          </div>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <ReminderDetailsDialog
+      v-model="isReminderDetailsOpen"
+      :reminder="selectedReminder"
+      @whatsapp="sendWhatsAppNotification"
+      @email="openEmailDialog"
+      @update-status="updateReminderStatus"
+    />
 
     <!-- VDialog para Envío Manual de Correo Electrónico -->
-    <VDialog v-model="isEmailDialogVisible" max-width="560" persistent>
-      <VCard v-if="emailReminderTarget" class="custom-dialog-card elevation-24 rounded-xl overflow-hidden">
-        <!-- Header Banner Primary acorde al diseño global del sistema -->
-        <div class="custom-dialog-header-primary">
-          <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
-            :disabled="isSendingAction" @click="isEmailDialogVisible = false" />
-          <div class="custom-dialog-avatar">
-            <VIcon icon="ri-mail-send-line" size="26" />
-          </div>
-          <h3 class="custom-dialog-title">
-            Enviar Correo de Mantenimiento
-          </h3>
-          <p class="custom-dialog-subtitle">
-            Confirmación y vista previa de notificación al cliente
-          </p>
-        </div>
-
-        <VCardText class="pa-5">
-          <!-- Resumen del Vehículo y Kilometraje Cumplido -->
-          <div class="pa-3 rounded-lg mb-4 d-flex justify-space-between align-center"
-            style="background-color: rgba(var(--v-theme-primary), 0.08); border: 1px dashed rgba(var(--v-theme-primary), 0.35);">
-            <div>
-              <div class="font-weight-bold text-body-2 text-high-emphasis d-flex align-center gap-1">
-                <VIcon icon="ri-car-line" size="18" color="primary" />
-                {{ emailReminderTarget.vehicle?.license_plate }} - {{
-                  getBrandNameById(emailReminderTarget.vehicle?.brand)
-                  || emailReminderTarget.vehicle?.brand_name || emailReminderTarget.vehicle?.brand }} {{
-                  emailReminderTarget.vehicle?.model }}
-              </div>
-              <div class="text-caption text-medium-emphasis mt-1">
-                Cliente: <strong>{{ emailReminderTarget.client?.full_name || 'Sin nombre' }}</strong>
-              </div>
-            </div>
-            <div class="text-right">
-              <VChip size="small" color="primary" variant="flat" class="font-weight-bold">
-                {{ Number(emailReminderTarget.target_mileage).toLocaleString() }} KM
-              </VChip>
-              <div class="text-caption text-medium-emphasis mt-1">
-                +{{ Number(emailReminderTarget.interval_km || 10000).toLocaleString() }} KM cumplidos
-              </div>
-            </div>
-          </div>
-
-          <!-- Formulario de Envío -->
-          <div class="d-flex flex-column gap-3">
-            <div>
-              <label class="text-caption font-weight-bold text-high-emphasis mb-1 d-block">
-                Correo Electrónico Destinatario *
-              </label>
-              <VTextField v-model="emailForm.email" placeholder="correo@ejemplo.com" type="email" density="comfortable"
-                prepend-inner-icon="ri-mail-line" class="email-clean-input"
-                hint="Puedes editar o ingresar el correo al que se enviará la notificación." persistent-hint
-                :disabled="isSendingAction" />
-            </div>
-
-            <div>
-              <label class="text-caption font-weight-bold text-high-emphasis mb-1 d-block">
-                Asunto del Correo
-              </label>
-              <VTextField v-model="emailForm.subject" density="comfortable" prepend-inner-icon="ri-mail-star-line"
-                class="subject-clean-input" />
-            </div>
-
-            <!-- Vista previa del mensaje -->
-            <div class="pa-3 rounded-lg"
-              style="background-color: rgba(var(--v-theme-surface), 1); border: 1px solid rgba(var(--v-theme-on-surface), 0.1); font-size: 0.75rem;">
-              <div class="font-weight-bold text-caption text-primary mb-1 d-flex align-center gap-1">
-                <VIcon icon="ri-file-text-line" size="14" />
-                Mensaje que recibirá el cliente:
-              </div>
-              <p class="mb-1 text-medium-emphasis">
-                ¡Hola, <strong>{{ emailReminderTarget.client?.full_name || 'Estimado cliente' }}</strong>!
-              </p>
-              <p class="mb-1 text-medium-emphasis">
-                De acuerdo a nuestro registro de control, tu vehículo <strong>{{
-                  getBrandNameById(emailReminderTarget.vehicle?.brand) || emailReminderTarget.vehicle?.brand_name ||
-                  emailReminderTarget.vehicle?.brand }} {{ emailReminderTarget.vehicle?.model }} (Placa: {{
-                    emailReminderTarget.vehicle?.license_plate }})</strong> ya ha cumplido el ciclo de los <strong>{{
-                    Number(emailReminderTarget.interval_km || 10000).toLocaleString() }} KM</strong> desde su último
-                mantenimiento, alcanzando los <strong>{{ Number(emailReminderTarget.target_mileage).toLocaleString() }}
-                  KM</strong>.
-              </p>
-              <p class="mb-0 text-medium-emphasis">
-                Servicio preventivo: <strong>{{ emailReminderTarget.title }}</strong>.
-              </p>
-            </div>
-
-            <VAlert v-if="emailReminderTarget.status === 'notified'" type="info" variant="tonal" density="compact"
-              class="text-caption mb-0">
-              Este vehículo ya fue notificado previamente el {{ emailReminderTarget.notified_at }}. Al enviar
-              nuevamente, se
-              registrará como un reenvío.
-            </VAlert>
-          </div>
-        </VCardText>
-
-        <VDivider />
-
-        <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface">
-          <VBtn variant="outlined" color="secondary" prepend-icon="ri-close-line"
-            class="rounded-lg px-6 font-weight-medium" height="40" :disabled="isSendingAction"
-            @click="isEmailDialogVisible = false">
-            Cancelar
-          </VBtn>
-          <VBtn color="primary" variant="elevated" prepend-icon="ri-send-plane-fill"
-            class="rounded-lg px-6 font-weight-bold" height="40" :loading="isSendingAction"
-            @click="confirmSendEmail">
-            {{ emailReminderTarget.status === 'notified' ? 'Reenviar Correo' : 'Enviar Correo Ahora' }}
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <ReminderEmailDialog
+      v-model="isEmailDialogVisible"
+      :reminder="emailReminderTarget"
+      :form="emailForm"
+      :loading="isSendingAction"
+      @confirm="confirmSendEmail"
+    />
   </div>
 </template>

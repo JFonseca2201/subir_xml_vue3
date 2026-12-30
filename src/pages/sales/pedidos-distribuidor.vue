@@ -5,6 +5,8 @@ import { $api } from '@/utils/api'
 import { useGlobalToast } from '@/composables/useGlobalToast'
 import { useLoaderStore } from '@/stores/loader'
 import { useFormDraft } from '@/composables/useFormDraft'
+import PedidoManualProductDialog from '@/components/inventory/sales/PedidoManualProductDialog.vue'
+import SuggestedReplacementsDialog from '@/components/inventory/sales/SuggestedReplacementsDialog.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -1121,217 +1123,28 @@ onActivated(async () => {
     </VForm>
 
     <!-- Modal Producto Manual -->
-    <VDialog v-model="isManualProductDialogVisible" max-width="500">
-      <VCard class="custom-dialog-card elevation-12">
-        <div class="custom-dialog-header-primary">
-          <VBtn
-            icon="ri-close-line"
-            variant="text"
-            size="small"
-            class="custom-dialog-close-btn"
-            @click="isManualProductDialogVisible = false"
-          />
-          <div class="custom-dialog-avatar">
-            <VIcon icon="ri-add-circle-line" />
-          </div>
-          <h3 class="custom-dialog-title">
-            Agregar Producto Manual
-          </h3>
-          <p class="custom-dialog-subtitle">
-            Registra un repuesto puntual en el pedido al distribuidor
-          </p>
-        </div>
-        <VCardText class="pa-5 bg-surface">
-          <VForm ref="manualFormRef" @submit.prevent="addManualItemFromDialog">
-            <VRow dense>
-              <VCol cols="12">
-                <VTextField v-model="manualProduct.description" label="Descripción del Producto *"
-                  placeholder="Ej: Filtro de Aceite Especial" variant="outlined" density="comfortable"
-                  :rules="[requiredRule]" color="primary" />
-              </VCol>
-              <VCol cols="12">
-                <VTextField v-model="manualProduct.sku" label="Código / Referencia (Opcional)"
-                  placeholder="Ej: FLT-9988" variant="outlined" density="comfortable" color="primary" />
-              </VCol>
-              <VCol cols="6">
-                <VTextField v-model.number="manualProduct.quantity" type="number" min="1" label="Cantidad *"
-                  variant="outlined" density="comfortable" :rules="[requiredRule]" color="primary" />
-              </VCol>
-              <VCol cols="6">
-                <VTextField v-model.number="manualProduct.price" type="number" min="0" step="0.01"
-                  label="Precio Compra Est. ($)" prefix="$" variant="outlined" density="comfortable"
-                  :rules="[requiredRule]" color="primary" />
-              </VCol>
-            </VRow>
-          </VForm>
-        </VCardText>
-        <VDivider />
-        <VCardActions class="pa-4 bg-surface d-flex justify-end align-center gap-3">
-          <VBtn color="secondary" variant="outlined" prepend-icon="ri-close-line"
-            class="rounded-lg px-6 font-weight-medium" height="40" @click="isManualProductDialogVisible = false">
-            Cancelar
-          </VBtn>
-          <VBtn color="primary" variant="elevated" prepend-icon="ri-add-line"
-            class="rounded-lg px-6 font-weight-bold" height="40" @click="addManualItemFromDialog">
-            Agregar al Pedido
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <PedidoManualProductDialog
+      v-model="isManualProductDialogVisible"
+      :product="manualProduct"
+      :required-rule="requiredRule"
+      @confirm="addManualItemFromDialog"
+    />
 
     <!-- VDialog: Repuestos Sugeridos a Reponer -->
-    <VDialog v-model="isReplacementsDialogVisible" max-width="950" scrollable>
-      <VCard class="custom-dialog-card rounded-xl overflow-hidden">
-        <!-- Header Banner Primary -->
-        <div class="custom-dialog-header-primary pb-5">
-          <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
-            @click="isReplacementsDialogVisible = false" />
-          <div class="custom-dialog-avatar">
-            <VIcon icon="ri-history-line" />
-          </div>
-          <h2 class="custom-dialog-title">
-            Repuestos Sugeridos a Reponer
-          </h2>
-          <p class="custom-dialog-subtitle">
-            Repuestos solicitados en órdenes de trabajo que necesitan reposición
-          </p>
-          <div class="d-flex justify-center mb-3">
-            <VChip size="small" color="white" variant="tonal" class="font-weight-bold text-white border">
-              {{ totalPendingCount }} Repuestos Pendientes
-            </VChip>
-          </div>
-          <!-- Buscador Fijo en la Cabecera -->
-          <div class="mx-auto px-2" style="max-width: 650px;">
-            <VTextField v-model="searchReplacementQuery"
-              placeholder="Buscar por repuesto, código SKU o distribuidor sugerido..."
-              prepend-inner-icon="ri-search-line" variant="solo" density="comfortable" clearable hide-details
-              bg-color="white" class="elevation-1 rounded-lg text-body-2 text-grey-darken-4"
-              :loading="loadingReplacements" />
-          </div>
-        </div>
-
-        <VCardText class="pa-4 bg-grey-lighten-4" style="max-height: 560px; overflow-y: auto;" @scroll="onReplacementsScroll">
-          <!-- Tabla de sugerencias con Scroll Infinito -->
-          <div class="border rounded-lg overflow-hidden bg-white">
-            <VTable class="w-100" density="comfortable" hover>
-              <thead class="bg-grey-lighten-5">
-                <tr>
-                  <th class="text-left font-weight-bold text-grey-darken-3">
-                    Repuesto
-                  </th>
-                  <th class="text-left font-weight-bold text-grey-darken-3">
-                    Distribuidor Sugerido
-                  </th>
-                  <th class="text-right font-weight-bold text-grey-darken-3" style="width: 130px;">
-                    Costo Adq.
-                  </th>
-                  <th class="text-center font-weight-bold text-grey-darken-3" style="width: 140px;">
-                    Estado
-                  </th>
-                  <th class="text-center font-weight-bold text-grey-darken-3" style="width: 150px;">
-                    Acciones
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="item in pendingReplacements" :key="item.id">
-                  <td class="py-3">
-                    <div class="font-weight-medium text-body-2 text-grey-darken-4">
-                      {{ item.description }}
-                    </div>
-                    <div v-if="item.sku" class="text-caption text-medium-emphasis font-mono">
-                      SKU: {{ item.sku }}
-                    </div>
-                  </td>
-                  <td class="py-3">
-                    <div class="font-weight-medium text-body-2 text-grey-darken-4">
-                      {{ item.supplier?.name || 'Sin Proveedor' }}
-                    </div>
-                    <div v-if="item.supplier?.ruc" class="text-caption text-medium-emphasis">
-                      RUC: {{ item.supplier.ruc }}
-                    </div>
-                  </td>
-                  <td class="py-3 text-right font-weight-bold font-mono text-body-2">
-                    ${{ parseFloat(item.purchase_price || 0).toFixed(2) }}
-                  </td>
-                  <td class="py-3 text-center">
-                    <VChip v-if="isItemAlreadyInOrder(item)" size="small" color="success" variant="tonal"
-                      class="font-weight-bold">
-                      <VIcon icon="ri-check-line" size="14" class="mr-1" />
-                      En Pedido ({{ getItemQtyInOrder(item) }})
-                    </VChip>
-                    <VChip v-else size="small" color="warning" variant="tonal">
-                      Pendiente
-                    </VChip>
-                  </td>
-                  <td class="py-3 text-center">
-                    <div class="d-flex justify-center align-center gap-2">
-                      <VBtn icon="ri-add-line"
-                        :color="isItemAlreadyInOrder(item) ? 'success' : 'primary'"
-                        variant="tonal"
-                        size="small"
-                        :title="isItemAlreadyInOrder(item) ? 'Sumar 1 unidad más al pedido' : 'Agregar producto al pedido'"
-                        @click="addReplacementsToOrder(item)" />
-                      <VBtn icon="ri-check-line"
-                        variant="tonal"
-                        color="secondary"
-                        size="small"
-                        title="Marcar como adquirido en bodega"
-                        @click="markAsAcquired(item.id)" />
-                    </div>
-                  </td>
-                </tr>
-
-                <!-- Indicador de carga en scroll infinito -->
-                <tr v-if="loadingMoreReplacements">
-                  <td colspan="5" class="text-center py-3 bg-grey-lighten-5">
-                    <div class="d-flex align-center justify-center gap-2 text-caption text-primary font-weight-medium">
-                      <VProgressCircular indeterminate size="18" width="2" color="primary" />
-                      <span>Cargando más repuestos sugeridos...</span>
-                    </div>
-                  </td>
-                </tr>
-
-                <!-- Estado de carga inicial -->
-                <tr v-if="loadingReplacements && pendingReplacements.length === 0">
-                  <td colspan="5" class="text-center py-8">
-                    <VProgressCircular indeterminate size="36" color="primary" class="mb-2" /><br>
-                    <span class="text-caption text-medium-emphasis">Cargando repuestos pendientes...</span>
-                  </td>
-                </tr>
-
-                <!-- Estado vacío sin resultados -->
-                <tr v-else-if="!loadingReplacements && pendingReplacements.length === 0">
-                  <td colspan="5" class="text-center py-8 text-medium-emphasis">
-                    <VIcon icon="ri-search-line" size="40" color="grey-lighten-1" class="mb-2" /><br>
-                    {{ searchReplacementQuery ? 'No se encontraron repuestos con ese término de búsqueda.' :
-                      'No hay repuestos pendientes de reposición.' }}
-                  </td>
-                </tr>
-
-                <!-- Fin del listado alcanzado -->
-                <tr v-else-if="!hasMoreReplacements && pendingReplacements.length > 0">
-                  <td colspan="5" class="text-center py-2 text-caption text-medium-emphasis bg-grey-lighten-5">
-                    Has llegado al final de los repuestos sugeridos ({{ totalFilteredCount }})
-                  </td>
-                </tr>
-              </tbody>
-            </VTable>
-          </div>
-        </VCardText>
-
-        <VDivider />
-
-        <VCardActions class="pa-4 bg-surface d-flex justify-space-between align-center">
-          <div class="text-caption text-medium-emphasis">
-            Mostrando {{ pendingReplacements.length }} de {{ totalFilteredCount }} repuestos sugeridos
-          </div>
-          <VBtn color="secondary" variant="outlined" @click="isReplacementsDialogVisible = false"
-            prepend-icon="ri-close-line">
-            Cerrar
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <SuggestedReplacementsDialog
+      v-model="isReplacementsDialogVisible"
+      v-model:search-query="searchReplacementQuery"
+      :items="pendingReplacements"
+      :total-pending-count="totalPendingCount"
+      :total-filtered-count="totalFilteredCount"
+      :loading="loadingReplacements"
+      :loading-more="loadingMoreReplacements"
+      :has-more="hasMoreReplacements"
+      :is-item-in-order="isItemAlreadyInOrder"
+      :get-item-qty-in-order="getItemQtyInOrder"
+      @scroll="onReplacementsScroll"
+      @add-to-order="addReplacementsToOrder"
+      @mark-acquired="markAsAcquired"
+    />
   </div>
 </template>

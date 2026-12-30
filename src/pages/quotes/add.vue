@@ -12,6 +12,7 @@ import VehicleAddDialog from '@/components/inventory/vehicles/VehicleAddDialog.v
 import AddServiceDialog from '@/components/inventory/product/AddServiceDialog.vue'
 import VSearch from '@/components/common/VSearch.vue'
 import DistributorCatalogSearchDialog from '@/components/distribuidor-catalogo/DistributorCatalogSearchDialog.vue'
+import QuoteManualProductDialog from '@/components/inventory/quotes/QuoteManualProductDialog.vue'
 import { useFormDraft } from '@/composables/useFormDraft'
 
 const router = useRouter()
@@ -1094,80 +1095,10 @@ onActivated(async () => {
       @service-added="handleServiceAdded" @add-service="handleServiceAdded" />
 
     <!-- Modal de Producto / Ítem Manual -->
-    <VDialog v-model="isManualProductDialogVisible" max-width="540" persistent>
-      <VCard class="custom-dialog-card elevation-12">
-        <div class="custom-dialog-header-primary">
-          <VBtn
-            icon="ri-close-line"
-            variant="text"
-            size="small"
-            class="custom-dialog-close-btn"
-            @click="isManualProductDialogVisible = false"
-          />
-          <div class="custom-dialog-avatar">
-            <VIcon icon="ri-file-add-line" />
-          </div>
-          <h3 class="custom-dialog-title">
-            Agregar Producto Manual a Cotización
-          </h3>
-          <p class="custom-dialog-subtitle">
-            Ingresa un ítem personalizado fuera del catálogo
-          </p>
-        </div>
-
-        <VCardText class="pa-5">
-          <VForm ref="manualFormRef" @submit.prevent="addManualItem">
-            <VRow dense>
-              <VCol cols="12">
-                <VTextField v-model="manualProduct.description" label="Descripción del Producto o Repuesto *"
-                  placeholder="Ej. Batería Bosch 75Ah, Pastillas Especiales..." variant="outlined" density="comfortable"
-                  :rules="[v => !!v || 'La descripción es obligatoria']" autofocus />
-              </VCol>
-
-              <VCol cols="12" sm="6">
-                <VTextField v-model="manualProduct.sku" label="Código / Referencia (Opcional)"
-                  placeholder="Ej. BOSCH-75" variant="outlined" density="comfortable" />
-              </VCol>
-
-              <VCol cols="12" sm="6">
-                <VSelect v-model="manualProduct.type" label="Tipo de Ítem" :items="[
-                  { title: 'Producto / Repuesto', value: 'product' },
-                  { title: 'Servicio / Mano de Obra', value: 'service' }
-                ]" item-title="title" item-value="value" variant="outlined" density="comfortable" />
-              </VCol>
-
-              <VCol cols="12" sm="4">
-                <VTextField v-model.number="manualProduct.quantity" type="number" min="1" label="Cantidad *"
-                  variant="outlined" density="comfortable" :rules="[v => (Number(v) > 0) || 'Debe ser mayor a 0']" />
-              </VCol>
-
-              <VCol cols="12" sm="4">
-                <VTextField v-model.number="manualProduct.price" type="number" min="0" step="0.01" prefix="$"
-                  label="PVP Unitario ($) *" placeholder="0.00" variant="outlined" density="comfortable"
-                  :rules="[v => (v !== '' && v !== null && Number(v) >= 0) || 'Precio obligatorio']" />
-              </VCol>
-
-              <VCol cols="12" sm="4">
-                <VTextField v-model.number="manualProduct.discount" type="number" min="0" step="0.01" prefix="$"
-                  label="Descuento ($)" placeholder="0.00" variant="outlined" density="comfortable" />
-              </VCol>
-            </VRow>
-          </VForm>
-        </VCardText>
-
-        <VDivider />
-
-        <VCardActions class="pa-4 bg-surface d-flex justify-end gap-2">
-          <VBtn variant="outlined" color="secondary" class="rounded-lg px-4" prepend-icon="ri-close-line"
-            @click="isManualProductDialogVisible = false">
-            Cancelar
-          </VBtn>
-          <VBtn color="primary" variant="elevated" class="rounded-lg px-6 font-weight-bold" @click="addManualItem"
-            prepend-icon="ri-save-line">
-            Agregar Ítem
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <QuoteManualProductDialog
+      v-model="isManualProductDialogVisible"
+      :product="manualProduct"
+      @confirm="addManualItem"
+    />
   </div>
 </template>

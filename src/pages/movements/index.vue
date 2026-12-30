@@ -8,6 +8,7 @@ import IncomeDialog from '@/components/inventory/finances-records/IncomeDialog.v
 import ExpenseDialog from '@/components/inventory/finances-records/ExpenseDialog.vue'
 import DeleteDialog from '@/components/inventory/finances-records/DeleteDialog.vue'
 import AttachReceiptsDialog from '@/components/common/AttachReceiptsDialog.vue'
+import PhotoViewerDialog from '@/components/common/PhotoViewerDialog.vue'
 import MovementReceiptNoteDialog from '@/components/inventory/finances-records/MovementReceiptNoteDialog.vue'
 import InvoicePdfPreviewDialog from '@/components/inventory/invoices/InvoicePdfPreviewDialog.vue'
 import InvoiceShowDialog from '@/components/inventory/invoices/InvoiceShowDialog.vue'
@@ -2028,105 +2029,17 @@ onActivated(() => {
       @updated="() => loadMovements(false)" />
 
     <!-- Lightbox / Visor de Fotos en Pantalla Completa con Descarga -->
-    <VDialog v-model="isPhotoViewerVisible" max-width="920" scrollable class="photo-viewer-dialog">
-      <VCard class="rounded-xl overflow-hidden elevation-10">
-        <!-- Header del Visor Primary -->
-        <VCardTitle
-          class="d-flex align-center justify-space-between bg-primary text-white pa-3 pa-sm-4 flex-none gap-2">
-          <div class="d-flex align-center gap-2 gap-sm-3 overflow-hidden me-1" style="min-width: 0; flex: 1 1 auto;">
-            <VAvatar color="white" variant="tonal" size="36" rounded="lg" class="flex-shrink-0">
-              <VIcon icon="ri-image-line" color="white" size="20" />
-            </VAvatar>
-            <div style="min-width: 0;" class="overflow-hidden">
-              <div class="text-subtitle-1 font-weight-bold text-white leading-tight text-truncate">
-                {{ currentActivePhoto?.file_name || 'Comprobante de Pago' }}
-              </div>
-              <div class="text-caption text-white opacity-80 text-truncate">
-                Archivo {{ currentPhotoIndex + 1 }} de {{ currentPhotoList.length }}
-                <span v-if="currentPhotoMovement"> • {{ getMovementDocNumber(currentPhotoMovement) }}</span>
-              </div>
-            </div>
-          </div>
-          <div class="d-flex align-center gap-1 gap-sm-2 flex-shrink-0">
-            <!-- Botón de Descarga Principal -->
-            <VBtn color="white" variant="tonal" size="small" class="font-weight-medium text-white me-1"
-              :loading="isDownloading" @click="downloadAttachment(currentActivePhoto)">
-              <VIcon icon="ri-download-2-line" :class="{ 'me-sm-1': true }" />
-              <span class="d-none d-sm-inline">Descargar</span>
-            </VBtn>
-            <VBtn icon="ri-close-line" variant="text" color="white" size="small"
-              @click="isPhotoViewerVisible = false" />
-          </div>
-        </VCardTitle>
-
-        <!-- Cuerpo del Visor -->
-        <VCardText class="pa-2 pa-sm-4 d-flex align-center justify-center position-relative"
-          style="min-height: 380px; max-height: 75vh; overflow: auto; background: rgba(var(--v-theme-on-surface), 0.04);">
-          <!-- Navegación Anterior -->
-          <VBtn v-if="currentPhotoList.length > 1" icon="ri-arrow-left-s-line" variant="elevated" color="primary"
-            class="position-absolute elevation-4" style="left: 12px; z-index: 10;" :disabled="currentPhotoIndex === 0"
-            @click="currentPhotoIndex--" />
-
-          <!-- Visualización de Imagen -->
-          <div v-if="isCurrentPhotoAnImage" class="d-flex align-center justify-center w-100 h-100 pa-2">
-            <img :src="getAttachmentUrl(currentActivePhoto)" :alt="currentActivePhoto?.file_name || 'Comprobante'"
-              class="img-fluid rounded-xl elevation-4 border"
-              style="max-width: 100%; max-height: 68vh; object-fit: contain; background: transparent;">
-          </div>
-
-          <!-- Visualización si es PDF -->
-          <div v-else class="d-flex flex-column align-center justify-center pa-4 pa-sm-8 text-center">
-            <VAvatar color="error" size="64" variant="tonal" class="mb-3">
-              <VIcon icon="ri-file-pdf-2-line" size="36" />
-            </VAvatar>
-            <div class="text-subtitle-1 font-weight-bold mb-1 text-high-emphasis text-truncate"
-              style="max-width: 280px;">
-              Documento PDF
-            </div>
-            <div class="text-caption text-medium-emphasis mb-4 text-truncate" style="max-width: 280px;">
-              {{ currentActivePhoto?.file_name }}
-            </div>
-            <div class="d-flex flex-column flex-sm-row gap-2 w-100 justify-center" style="max-width: 320px;">
-              <VBtn color="primary" variant="elevated" prepend-icon="ri-external-link-line" target="_blank"
-                :href="getAttachmentUrl(currentActivePhoto)" size="small">
-                Abrir PDF en pestaña
-              </VBtn>
-              <VBtn color="success" variant="tonal" prepend-icon="ri-download-2-line" size="small"
-                @click="downloadAttachment(currentActivePhoto)">
-                Descargar PDF
-              </VBtn>
-            </div>
-          </div>
-
-          <!-- Navegación Siguiente -->
-          <VBtn v-if="currentPhotoList.length > 1" icon="ri-arrow-right-s-line" variant="elevated" color="primary"
-            class="position-absolute elevation-4" style="right: 12px; z-index: 10;"
-            :disabled="currentPhotoIndex === currentPhotoList.length - 1" @click="currentPhotoIndex++" />
-        </VCardText>
-
-        <!-- Footer del Visor -->
-        <VCardActions
-          class="pa-3 pa-sm-4 bg-surface border-t d-flex flex-column flex-sm-row justify-space-between align-stretch align-sm-center flex-none gap-2">
-          <div
-            class="text-caption text-medium-emphasis font-weight-medium text-center text-sm-start order-1 order-sm-0">
-            <span v-if="currentActivePhoto?.file_size">
-              Tamaño: {{ (currentActivePhoto.file_size / 1024).toFixed(1) }} KB
-            </span>
-          </div>
-          <div class="photo-viewer-buttons d-flex flex-column flex-sm-row gap-2 order-0 order-sm-1">
-            <VBtn variant="elevated" color="primary" size="small" prepend-icon="ri-attachment-2"
-              class="font-weight-medium"
-              @click="() => { isPhotoViewerVisible = false; openAttachDialog(currentPhotoMovement); }">
-              Gestionar Adjuntos
-            </VBtn>
-            <VBtn variant="outlined" prepend-icon="ri-close-line" color="secondary" size="small"
-              class="font-weight-medium px-4" @click="isPhotoViewerVisible = false">
-              Cerrar
-            </VBtn>
-          </div>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <PhotoViewerDialog
+      v-model="isPhotoViewerVisible"
+      v-model:current-index="currentPhotoIndex"
+      :photos="currentPhotoList"
+      :doc-number="currentPhotoMovement ? getMovementDocNumber(currentPhotoMovement) : ''"
+      :is-downloading="isDownloading"
+      :get-url="getAttachmentUrl"
+      :is-image="isCurrentPhotoAnImage"
+      @download="downloadAttachment"
+      @manage="openAttachDialog(currentPhotoMovement)"
+    />
   </div>
 </template>
 <route lang="yaml">

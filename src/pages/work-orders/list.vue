@@ -11,6 +11,9 @@ import WorkOrderAdvanceDialog from '@/components/dialogs/WorkOrderAdvanceDialog.
 import AttachReceiptsDialog from '@/components/common/AttachReceiptsDialog.vue'
 import DateRangePicker from '@/components/common/DateRangePicker.vue'
 import StandardSkeleton from '@/components/common/StandardSkeleton.vue'
+import PdfPreviewDialog from '@/components/common/PdfPreviewDialog.vue'
+import WorkOrderDeleteDialog from '@/components/inventory/work-orders/WorkOrderDeleteDialog.vue'
+import WorkOrderDetailsDialog from '@/components/inventory/work-orders/WorkOrderDetailsDialog.vue'
 import { useLoaderStore } from '@/stores/loader'
 import { usePermissions } from '@/composables/usePermissions'
 
@@ -1226,310 +1229,38 @@ watch(() => route.query.search, newSearch => {
 
     <!-- DIÁLOGOS -->
     <!-- Details Dialog -->
-    <VDialog v-model="showDetailsDialog" scrollable max-width="820" :fullscreen="$vuetify.display.smAndDown" persistent
-      transition="dialog-bottom-transition">
-      <VCard v-if="selectedWorkOrder" class="custom-dialog-card elevation-12">
-        <!-- Header Banner Primary (Estilo unificado del sistema) -->
-        <div class="custom-dialog-header-primary">
-          <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
-            @click="showDetailsDialog = false" />
-          <div class="custom-dialog-avatar">
-            <VIcon icon="ri-file-list-3-line" />
-          </div>
-          <h3 class="custom-dialog-title">
-            Detalles de Orden {{ formatWorkOrderNumber(selectedWorkOrder.number, selectedWorkOrder.id) }}
-          </h3>
-          <p class="custom-dialog-subtitle">
-            Información técnica de servicios, repuestos y montos asignados
-          </p>
-        </div>
-
-        <VCardText class="pa-6">
-          <!-- Tarjetas Resumen de Cliente y Vehículo -->
-          <VRow dense class="mb-4">
-            <VCol cols="12" sm="6">
-              <div class="pa-3 rounded-xl border info-card-flat h-100">
-                <div class="d-flex align-center gap-2 mb-1.5">
-                  <VIcon icon="ri-user-3-line" size="18" color="primary" />
-                  <span class="text-caption font-weight-bold text-uppercase text-medium-emphasis">Cliente</span>
-                </div>
-                <div class="text-body-1 font-weight-bold text-slate-900">
-                  {{ getClientName(selectedWorkOrder.client) }}
-                </div>
-                <div v-if="selectedWorkOrder.client?.n_document"
-                  class="text-caption text-medium-emphasis font-mono mt-0.5">
-                  Doc: {{ selectedWorkOrder.client.n_document }}
-                </div>
-              </div>
-            </VCol>
-            <VCol cols="12" sm="6">
-              <div class="pa-3 rounded-xl border info-card-flat h-100">
-                <div class="d-flex align-center justify-space-between mb-1.5">
-                  <div class="d-flex align-center gap-2">
-                    <VIcon icon="ri-car-line" size="18" color="primary" />
-                    <span class="text-caption font-weight-bold text-uppercase text-medium-emphasis">Vehículo</span>
-                  </div>
-                  <span v-if="selectedWorkOrder.vehicle?.license_plate" class="license-plate-badge">
-                    {{ selectedWorkOrder.vehicle.license_plate.toUpperCase() }}
-                  </span>
-                </div>
-                <div class="text-body-1 font-weight-bold text-slate-900">
-                  {{ getVehicleInfo(selectedWorkOrder.vehicle) }}
-                </div>
-                <div class="d-flex align-center gap-3 text-caption text-medium-emphasis mt-1">
-                  <span>KM: <strong class="font-mono text-high-emphasis">{{ selectedWorkOrder.mileage || 'N/A'
-                      }}</strong></span>
-                  <span>•</span>
-                  <span>Combustible: <strong class="text-high-emphasis">{{ selectedWorkOrder.fuel_level || 'N/A'
-                      }}</strong></span>
-                </div>
-              </div>
-            </VCol>
-          </VRow>
-
-          <!-- Tabla de Items de la Orden -->
-          <div class="d-flex align-center justify-space-between mb-2">
-            <span class="text-subtitle-2 font-weight-bold text-slate-900 d-flex align-center gap-1.5">
-              <VIcon icon="ri-tools-line" size="18" color="primary" />
-              Servicios y Repuestos Asignados
-            </span>
-            <VChip size="small" variant="tonal" color="primary" class="font-weight-bold">
-              {{ (selectedWorkOrder.items || []).length }} ítem(s)
-            </VChip>
-          </div>
-
-          <div class="rounded-xl border overflow-hidden mb-4">
-            <VTable density="comfortable">
-              <thead>
-                <tr class="bg-grey-lighten-5">
-                  <th class="text-left py-3 font-weight-bold text-uppercase text-caption">
-                    Descripción
-                  </th>
-                  <th class="text-center py-3 font-weight-bold text-uppercase text-caption" style="width: 90px;">
-                    Cant.
-                  </th>
-                  <th class="text-right py-3 font-weight-bold text-uppercase text-caption" style="width: 120px;">
-                    P. Unit
-                  </th>
-                  <th class="text-right py-3 font-weight-bold text-uppercase text-caption" style="width: 120px;">
-                    Subtotal
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="(item, idx) in (selectedWorkOrder.items || [])" :key="idx" class="border-b">
-                  <td class="py-2.5 font-weight-medium text-body-2 text-slate-900">
-                    {{ item.description || item.product?.title || '-' }}
-                  </td>
-                  <td class="py-2.5 text-center font-mono text-body-2">
-                    {{ item.quantity || 1 }}
-                  </td>
-                  <td class="py-2.5 text-right font-mono text-body-2 text-medium-emphasis">
-                    ${{ parseFloat(item.unit_price || item.price_unit || item.price || 0).toFixed(2) }}
-                  </td>
-                  <td class="py-2.5 text-right font-mono font-weight-bold text-body-2 text-slate-900">
-                    ${{ parseFloat(item.subtotal || ((item.quantity || 1) * (item.unit_price || 0))).toFixed(2) }}
-                  </td>
-                </tr>
-                <tr v-if="!selectedWorkOrder.items || !selectedWorkOrder.items.length">
-                  <td colspan="4" class="text-center py-6 text-medium-emphasis">
-                    <VIcon icon="ri-inbox-line" size="24" class="d-block mx-auto mb-1 text-disabled" />
-                    No hay ítems registrados en la orden
-                  </td>
-                </tr>
-              </tbody>
-            </VTable>
-          </div>
-
-          <!-- Total de la Orden -->
-          <div class="pa-4 rounded-xl border d-flex justify-space-between align-center bg-surface">
-            <div class="d-flex align-center gap-2.5">
-              <VAvatar size="38" color="primary" variant="tonal" class="rounded-lg">
-                <VIcon icon="ri-money-dollar-circle-line" size="22" color="primary" />
-              </VAvatar>
-              <div>
-                <div class="text-caption font-weight-bold text-uppercase text-medium-emphasis">
-                  Total de la Orden
-                </div>
-                <div class="text-caption text-medium-emphasis">
-                  Monto acumulado de servicios y repuestos
-                </div>
-              </div>
-            </div>
-            <span class="text-h5 font-weight-black font-mono text-primary">
-              ${{ getTotalAmount(selectedWorkOrder).toFixed(2) }}
-            </span>
-          </div>
-        </VCardText>
-
-        <VDivider />
-
-        <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface"
-          style="position: sticky; bottom: 0; z-index: 2;">
-          <VBtn variant="outlined" color="secondary" prepend-icon="ri-close-line"
-            class="rounded-lg px-6 font-weight-medium" height="40" @click="showDetailsDialog = false">
-            Cerrar
-          </VBtn>
-          <VBtn
-            v-if="['ready', 'delivered'].includes(selectedWorkOrder?.status) && !isWorkOrderInvoiced(selectedWorkOrder)"
-            color="success" variant="elevated" prepend-icon="ri-shopping-cart-2-line"
-            class="rounded-lg px-6 font-weight-bold elevation-2" height="40" @click="goToSale(selectedWorkOrder.id)">
-            Facturar / Vender
-          </VBtn>
-          <VBtn color="primary" variant="elevated" prepend-icon="ri-printer-line"
-            class="rounded-lg px-6 font-weight-bold elevation-2" height="40" @click="printPDF(selectedWorkOrder.id)">
-            Imprimir PDF
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <WorkOrderDetailsDialog
+      v-model="showDetailsDialog"
+      :work-order="selectedWorkOrder"
+      :format-number="formatWorkOrderNumber"
+      :get-client-name="getClientName"
+      :get-vehicle-info="getVehicleInfo"
+      :get-total-amount="getTotalAmount"
+      :is-invoiced="selectedWorkOrder ? isWorkOrderInvoiced(selectedWorkOrder) : false"
+      @go-to-sale="goToSale"
+      @print-pdf="printPDF"
+    />
 
     <!-- Modal Confirmar Eliminación Estándar del Sistema -->
-    <VDialog v-model="showDeleteDialog" scrollable max-width="500" persistent transition="dialog-bottom-transition">
-      <VCard v-if="workOrderToDelete" class="custom-dialog-card elevation-12">
-        <!-- Header Banner Primary (Color del sistema) -->
-        <div class="custom-dialog-header-primary">
-          <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn" :disabled="isDeleting"
-            @click="showDeleteDialog = false" />
-          <div class="custom-dialog-avatar">
-            <VIcon icon="ri-delete-bin-line" />
-          </div>
-          <h3 class="custom-dialog-title">
-            Eliminar Orden de Trabajo
-          </h3>
-          <p class="custom-dialog-subtitle">
-            Esta acción removerá permanentemente la orden seleccionada
-          </p>
-        </div>
-
-        <VCardText class="pa-6">
-          <div class="text-center">
-            <!-- Work Order Avatar -->
-            <VAvatar size="72" color="primary" variant="tonal" class="mb-3">
-              <VIcon icon="ri-file-settings-line" size="36" />
-            </VAvatar>
-
-            <!-- Info Summary -->
-            <div class="mb-2">
-              <h4 class="text-h6 font-weight-bold mb-1 text-high-emphasis">
-                ¿Eliminar permanentemente esta orden?
-              </h4>
-              <p class="text-caption text-medium-emphasis mb-3">
-                Orden <strong class="font-mono text-error font-weight-bold">{{
-                  formatWorkOrderNumber(workOrderToDelete.number, workOrderToDelete.id) }}</strong>
-              </p>
-
-              <!-- Detalles en Card Plana -->
-              <div class="pa-3 rounded-xl border d-flex flex-column gap-2 text-start info-card-flat">
-                <div v-if="workOrderToDelete.client" class="d-flex justify-space-between align-center">
-                  <span class="text-caption text-medium-emphasis">Cliente:</span>
-                  <span class="text-caption font-weight-bold text-slate-900 text-truncate" style="max-width: 220px;">
-                    {{ getClientName(workOrderToDelete.client) }}
-                  </span>
-                </div>
-
-                <div v-if="workOrderToDelete.vehicle" class="d-flex justify-space-between align-center">
-                  <span class="text-caption text-medium-emphasis">Vehículo:</span>
-                  <span class="text-caption font-mono font-weight-bold text-primary">
-                    {{ workOrderToDelete.vehicle.license_plate ? workOrderToDelete.vehicle.license_plate.toUpperCase() :
-                      'SIN PLACA' }}
-                  </span>
-                </div>
-
-                <div class="d-flex justify-space-between align-center">
-                  <span class="text-caption text-medium-emphasis">Fecha:</span>
-                  <span class="text-caption font-mono font-weight-medium">
-                    {{ formatDate(workOrderToDelete.date || workOrderToDelete.created_at) }}
-                  </span>
-                </div>
-
-                <div v-if="workOrderToDelete.total" class="d-flex justify-space-between align-center">
-                  <span class="text-caption text-medium-emphasis">Total:</span>
-                  <span class="text-caption font-mono font-weight-bold text-slate-900">
-                    ${{ parseFloat(workOrderToDelete.total || 0).toFixed(2) }}
-                  </span>
-                </div>
-              </div>
-
-              <VAlert v-if="hasSriAuthorizedInvoice(workOrderToDelete)" type="error" variant="tonal"
-                class="mt-4 text-start rounded-lg" border="start">
-                <template #prepend>
-                  <VIcon icon="ri-shield-cross-line" />
-                </template>
-                <div class="text-caption font-weight-medium">
-                  <strong>Factura Autorizada por el SRI:</strong> Esta orden de trabajo ya cuenta con una factura
-                  autorizada
-                  por el SRI. Por regulaciones fiscales y tributarias, no puede ser eliminada.
-                </div>
-              </VAlert>
-
-              <div v-else
-                class="mt-4 d-flex align-center justify-center gap-1 text-error text-caption font-weight-medium text-center">
-                <VIcon icon="ri-error-warning-line" size="16" />
-                <span>Esta acción es irreversible y eliminará todos los registros asociados.</span>
-              </div>
-            </div>
-          </div>
-        </VCardText>
-
-        <VDivider />
-
-        <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface"
-          style="position: sticky; bottom: 0; z-index: 2;">
-          <VBtn variant="outlined" color="secondary" prepend-icon="ri-close-line"
-            class="rounded-lg px-6 font-weight-medium" height="40" :disabled="isDeleting"
-            @click="showDeleteDialog = false">
-            {{ hasSriAuthorizedInvoice(workOrderToDelete) ? 'Cerrar' : 'Cancelar' }}
-          </VBtn>
-          <VBtn v-if="!hasSriAuthorizedInvoice(workOrderToDelete)" color="error" variant="elevated"
-            prepend-icon="ri-delete-bin-line" class="rounded-lg px-6 font-weight-bold elevation-2" height="40"
-            :loading="isDeleting" @click="confirmDeleteWorkOrder">
-            Sí, Eliminar
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <WorkOrderDeleteDialog
+      v-model="showDeleteDialog"
+      :work-order="workOrderToDelete"
+      :loading="isDeleting"
+      :has-authorized-invoice="workOrderToDelete ? hasSriAuthorizedInvoice(workOrderToDelete) : false"
+      :format-number="formatWorkOrderNumber"
+      :get-client-name="getClientName"
+      :format-date="formatDate"
+      @confirm="confirmDeleteWorkOrder"
+    />
 
     <!-- Modal PDF Preview -->
-    <VDialog v-model="isPdfPreviewDialogVisible" max-width="960" scrollable transition="dialog-bottom-transition">
-      <VCard class="custom-dialog-card elevation-12">
-        <div
-          class="custom-dialog-header-primary py-3 px-5 d-flex align-center justify-space-between position-relative">
-          <div class="d-flex align-center gap-3">
-            <VAvatar size="38" color="white" variant="tonal" class="rounded-lg">
-              <VIcon icon="ri-file-pdf-line" size="22" color="white" />
-            </VAvatar>
-            <div class="text-start">
-              <h3 class="text-subtitle-1 font-weight-bold text-white mb-0">
-                {{ pdfPreviewTitle }}
-              </h3>
-              <p class="text-caption text-white opacity-80 mb-0">
-                Vista previa del documento oficial para impresión
-              </p>
-            </div>
-          </div>
-          <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
-            @click="isPdfPreviewDialogVisible = false" />
-        </div>
-        <VCardText class="pa-0 position-relative" style="height: 720px; overflow: hidden;">
-          <div v-if="isPdfLoading"
-            class="pa-6 position-absolute bg-surface"
-            style="inset: 0; z-index: 2;">
-            <StandardSkeleton :rows="10" :columns="2" />
-          </div>
-          <iframe v-if="pdfPreviewUrl" :src="pdfPreviewUrl" width="100%" height="100%" style="border: none;"
-            @load="isPdfLoading = false" />
-        </VCardText>
-        <VDivider />
-        <VCardActions class="pa-3 px-5 d-flex justify-end align-center bg-surface"
-          style="position: sticky; bottom: 0; z-index: 2;">
-          <VBtn variant="outlined" color="secondary" prepend-icon="ri-close-line"
-            class="rounded-lg px-6 font-weight-medium" height="38" @click="isPdfPreviewDialogVisible = false">
-            Cerrar
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <PdfPreviewDialog
+      v-model="isPdfPreviewDialogVisible"
+      :title="pdfPreviewTitle"
+      :url="pdfPreviewUrl"
+      :loading="isPdfLoading"
+      @loaded="isPdfLoading = false"
+    />
 
     <!-- Diálogo Timeline (Secuencia de la Orden de Trabajo) -->
     <WorkOrderTimelineDialog v-model:is-dialog-visible="showTimelineDialog" :work-order="selectedTimelineOrder"

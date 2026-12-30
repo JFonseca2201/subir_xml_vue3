@@ -8,6 +8,7 @@ import NoveltyVoucherDialog from '@/components/employees/attendance/NoveltyVouch
 import ConvertOverdueMedicalDialog from '@/components/employees/attendance/ConvertOverdueMedicalDialog.vue'
 import VacationKardexDialog from '@/components/employees/attendance/VacationKardexDialog.vue'
 import WorkScheduleDialog from '@/components/employees/attendance/WorkScheduleDialog.vue'
+import NoveltyDeleteDialog from '@/components/employees/NoveltyDeleteDialog.vue'
 
 definePage({
   meta: {
@@ -1063,42 +1064,11 @@ onActivated(() => {
       @saved="refreshAll" />
 
     <!-- Confirmación de eliminación -->
-    <VDialog v-model="isDeleteDialogVisible" max-width="460">
-      <VCard class="custom-dialog-card elevation-24">
-        <div class="custom-dialog-header-danger">
-          <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
-            @click="isDeleteDialogVisible = false" />
-          <div class="custom-dialog-avatar">
-            <VIcon icon="ri-delete-bin-line" />
-          </div>
-          <h3 class="custom-dialog-title">Eliminar Novedad</h3>
-          <p class="custom-dialog-subtitle">
-            Confirmación de eliminación del registro
-          </p>
-        </div>
-
-        <VCardText class="pa-5 text-body-2">
-          ¿Seguro que deseas eliminar la novedad de
-          <strong>{{ noveltyToDelete?.employee?.full_name }}</strong>
-          del <strong>{{ noveltyToDelete?.novelty_date }}</strong> ({{ noveltyToDelete?.reason }})?
-          <VAlert v-if="noveltyToDelete?.deducts_vacation && Number(noveltyToDelete?.hours || 0) > 0" type="info"
-            variant="tonal" density="compact" class="mt-3 rounded-lg">
-            Se revertirán automáticamente <strong>+{{ noveltyToDelete.hours }}h</strong> a su bolsa de vacaciones.
-          </VAlert>
-        </VCardText>
-
-        <VDivider />
-        <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface">
-          <VBtn variant="outlined" color="secondary" prepend-icon="ri-close-line"
-            class="rounded-lg px-5 font-weight-medium" height="40" @click="isDeleteDialogVisible = false">
-            Cancelar
-          </VBtn>
-          <VBtn color="error" variant="elevated" :loading="deletingNovelty" prepend-icon="ri-delete-bin-line"
-            class="rounded-lg px-6 font-weight-bold" height="40" @click="executeDeleteNovelty">
-            Eliminar
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <NoveltyDeleteDialog
+      v-model="isDeleteDialogVisible"
+      :novelty="noveltyToDelete"
+      :loading="deletingNovelty"
+      @confirm="executeDeleteNovelty"
+    />
   </div>
 </template>

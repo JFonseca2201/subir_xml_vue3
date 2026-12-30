@@ -7,6 +7,8 @@ import { useGlobalToast } from '@/composables/useGlobalToast'
 import { useLoaderStore } from '@/stores/loader'
 import DateRangePicker from '@/components/common/DateRangePicker.vue'
 import StandardSkeleton from '@/components/common/StandardSkeleton.vue'
+import ReturnDeleteDialog from '@/components/inventory/returns/ReturnDeleteDialog.vue'
+import ReturnDetailDialog from '@/components/inventory/returns/ReturnDetailDialog.vue'
 
 const router = useRouter()
 const { showNotification } = useGlobalToast()
@@ -613,184 +615,21 @@ onActivated(() => {
     </div>
 
     <!-- Dialog de Detalles de Devolución -->
-    <VDialog v-model="isViewDialogVisible" scrollable max-width="700">
-      <VCard class="custom-dialog-card">
-        <!-- Header Banner Primary -->
-        <div class="custom-dialog-header-primary">
-          <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
-            @click="isViewDialogVisible = false" />
-          <div class="custom-dialog-avatar">
-            <VIcon icon="ri-loop-right-line" />
-          </div>
-          <h3 class="custom-dialog-title">
-            Detalle de Devolución #{{ selectedReturn?.return_number }}
-          </h3>
-          <p class="custom-dialog-subtitle">
-            Información de la devolución e ítems reintegrados al inventario
-          </p>
-        </div>
-
-        <VCardText class="pa-4">
-          <div v-if="viewLoading" class="py-2">
-            <StandardSkeleton :rows="4" :columns="3" />
-          </div>
-          <div v-else-if="selectedReturn">
-            <VRow class="mb-4">
-              <VCol cols="12" sm="6">
-                <div class="text-caption text-grey mb-1">
-                  Fecha de Registro
-                </div>
-                <div class="text-body-1 font-weight-medium d-flex align-center">
-                  <VIcon icon="ri-calendar-line" size="16" class="me-1 text-grey" />
-                  {{ formatDate(selectedReturn.created_at) }}
-                </div>
-              </VCol>
-              <VCol cols="12" sm="6">
-                <div class="text-caption text-grey mb-1">
-                  Venta Asociada
-                </div>
-                <div class="text-body-1 font-weight-semibold text-primary">
-                  {{ selectedReturn.sale?.document_number || 'N/A' }}
-                </div>
-              </VCol>
-              <VCol cols="12" sm="6">
-                <div class="text-caption text-grey mb-1">
-                  Tipo de Devolución
-                </div>
-                <div>
-                  <VChip :color="selectedReturn.type === 'total' ? 'primary' : 'warning'" size="small" label
-                    class="font-weight-bold">
-                    {{ selectedReturn.type === 'total' ? 'Total' : 'Parcial' }}
-                  </VChip>
-                </div>
-              </VCol>
-              <VCol cols="12" sm="6">
-                <div class="text-caption text-grey mb-1">
-                  Registrado por
-                </div>
-                <div class="text-body-1 font-weight-medium d-flex align-center">
-                  <VIcon icon="ri-user-line" size="16" class="me-1 text-grey" />
-                  {{ selectedReturn.user?.name || 'N/A' }}
-                </div>
-              </VCol>
-              <VCol cols="12">
-                <div class="text-caption text-grey mb-1">
-                  Motivo de la Devolución
-                </div>
-                <div class="text-body-1 font-weight-medium bg-grey-lighten-4 pa-3 rounded-lg text-uppercase"
-                  style="border: 1px dashed #cbd5e1;">
-                  {{ selectedReturn.reason }}
-                </div>
-              </VCol>
-            </VRow>
-
-            <VDivider class="my-4" />
-
-            <div class="text-subtitle-1 font-weight-bold mb-3 d-flex align-center gap-2">
-              <VIcon icon="ri-list-check" color="primary" />
-              <span>Productos Devueltos</span>
-            </div>
-
-            <div v-if="selectedReturn.details && selectedReturn.details.length > 0" class="return-items-table-wrap">
-              <VTable class="return-items-table">
-                <thead>
-                  <tr>
-                    <th class="text-uppercase text-caption font-weight-bold">
-                      Descripción
-                    </th>
-                    <th class="text-center text-uppercase text-caption font-weight-bold" style="width: 100px;">
-                      Cant.
-                    </th>
-                    <th class="text-right text-uppercase text-caption font-weight-bold" style="width: 120px;">
-                      Precio Unit.
-                    </th>
-                    <th class="text-right text-uppercase text-caption font-weight-bold" style="width: 120px;">
-                      Total
-                    </th>
-                  </tr>
-                </thead>
-                <tbody style="text-transform: uppercase;">
-                  <tr v-for="item in selectedReturn.details" :key="item.id">
-                    <td>{{ item.description }}</td>
-                    <td class="text-center font-weight-semibold">
-                      {{ item.quantity }}
-                    </td>
-                    <td class="text-right">
-                      {{ formatCurrency(item.price) }}
-                    </td>
-                    <td class="text-right font-weight-bold">
-                      {{ formatCurrency(item.total) }}
-                    </td>
-                  </tr>
-                </tbody>
-                <tfoot>
-                  <tr>
-                    <td colspan="3" class="text-right font-weight-bold text-subtitle-1">
-                      Monto de Reembolso:
-                    </td>
-                    <td class="text-right font-weight-bold text-subtitle-1 text-error">
-                      {{ formatCurrency(selectedReturn.refund_amount) }}
-                    </td>
-                  </tr>
-                </tfoot>
-              </VTable>
-            </div>
-            <p v-else class="text-body-2 text-grey text-center py-4">
-              No hay ítems registrados en esta devolución.
-            </p>
-          </div>
-        </VCardText>
-        <VDivider />
-        <VCardActions class="pa-4 d-flex justify-end align-center gap-3"
-          style="position: sticky; bottom: 0; z-index: 2;">
-          <VBtn color="secondary" variant="outlined" prepend-icon="ri-close-line"
-            class="rounded-lg px-6 font-weight-medium" height="40" @click="isViewDialogVisible = false">
-            Cerrar
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <ReturnDetailDialog
+      v-model="isViewDialogVisible"
+      :return-item="selectedReturn"
+      :loading="viewLoading"
+      :format-date="formatDate"
+      :format-currency="formatCurrency"
+    />
 
     <!-- Dialog de Confirmación de Eliminación -->
-    <VDialog v-model="showDeleteDialog" scrollable max-width="500">
-      <VCard class="custom-dialog-card">
-        <!-- Header Banner Primary -->
-        <div class="custom-dialog-header-primary">
-          <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
-            :disabled="deleteLoading" @click="showDeleteDialog = false" />
-          <div class="custom-dialog-avatar">
-            <VIcon icon="ri-delete-bin-line" />
-          </div>
-          <h3 class="custom-dialog-title">
-            Confirmar Eliminación
-          </h3>
-          <p class="custom-dialog-subtitle">
-            Esta acción revertirá los cambios de stock en el inventario
-          </p>
-        </div>
-        <VCardText class="pa-4">
-          <p class="text-body-1">
-            ¿Estás seguro de eliminar la devolución <strong>#{{ returnToDelete?.return_number }}</strong>?
-          </p>
-          <p class="text-body-2 text-error font-weight-medium mt-2 mb-0">
-            Esta acción no se puede deshacer y revertirá los cambios de stock en el inventario.
-          </p>
-        </VCardText>
-        <VDivider />
-        <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface"
-          style="position: sticky; bottom: 0; z-index: 2;">
-          <VBtn color="secondary" variant="outlined" prepend-icon="ri-close-line"
-            class="rounded-lg px-6 font-weight-medium" height="40" :disabled="deleteLoading"
-            @click="showDeleteDialog = false">
-            Cancelar
-          </VBtn>
-          <VBtn color="error" variant="elevated" prepend-icon="ri-delete-bin-line"
-            class="rounded-lg px-6 font-weight-bold" height="40" :loading="deleteLoading" @click="confirmDeleteReturn">
-            Eliminar
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <ReturnDeleteDialog
+      v-model="showDeleteDialog"
+      :return-item="returnToDelete"
+      :loading="deleteLoading"
+      @confirm="confirmDeleteReturn"
+    />
   </div>
 </template>
 

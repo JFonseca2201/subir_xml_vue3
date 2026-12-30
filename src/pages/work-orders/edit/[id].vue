@@ -11,6 +11,8 @@ import ClientCompanyAddDialog from '@/components/inventory/clients/ClientCompany
 import VehicleAddDialog from '@/components/inventory/vehicles/VehicleAddDialog.vue'
 import AddServiceDialog from '@/components/inventory/product/AddServiceDialog.vue'
 import ProductStockDialog from '@/components/inventory/product/ProductStockDialog.vue'
+import NoVehicleConfirmDialog from '@/components/inventory/work-orders/NoVehicleConfirmDialog.vue'
+import VehicleSuggestionDialog from '@/components/inventory/sales/VehicleSuggestionDialog.vue'
 import VSearch from '@/components/common/VSearch.vue'
 
 const router = useRouter()
@@ -1566,147 +1568,19 @@ onMounted(() => {
       :product="selectedStockProduct" :required-quantity="stockDialogRequiredQty" @updated="handleQuickStockUpdated" />
 
     <!-- Confirmación cuando se guarda una orden de trabajo sin vehículo asignado -->
-    <VDialog v-model="showNoVehicleConfirmDialog" max-width="460" persistent>
-      <VCard class="custom-dialog-card elevation-24">
-        <div class="custom-dialog-header-warning">
-          <VBtn icon="ri-close-line" variant="text" size="small" class="custom-dialog-close-btn"
-            @click="showNoVehicleConfirmDialog = false" />
-          <div class="custom-dialog-avatar">
-            <VIcon icon="ri-car-line" />
-          </div>
-          <h3 class="custom-dialog-title">
-            Orden sin Vehículo
-          </h3>
-          <p class="custom-dialog-subtitle">
-            Confirmación antes de continuar
-          </p>
-        </div>
-
-        <VCardText class="pa-5 text-center">
-          <p class="text-body-1 font-weight-semibold text-high-emphasis mb-2">
-            ¿Está seguro que desea generar la orden sin un vehículo?
-          </p>
-          <p class="text-caption text-medium-emphasis mb-0">
-            No se ha seleccionado ningún vehículo para esta orden de trabajo. Si deseas vincular uno, presiona Cancelar
-            para
-            seleccionarlo o registrarlo.
-          </p>
-          <VAlert v-if="hasServices" type="warning" variant="tonal" density="compact"
-            class="mt-3 text-left text-caption">
-            Esta orden incluye servicios. Puedes continuar sin vehículo si lo deseas, o cancelar para asociar el
-            vehículo
-            atendido.
-          </VAlert>
-        </VCardText>
-
-        <VDivider />
-        <VCardActions class="pa-4 d-flex justify-end align-center gap-3 bg-surface">
-          <VBtn variant="outlined" color="secondary" prepend-icon="ri-close-line"
-            class="rounded-lg px-5 font-weight-medium" height="40" @click="showNoVehicleConfirmDialog = false">
-            Cancelar
-          </VBtn>
-          <VBtn color="primary" variant="elevated" prepend-icon="ri-check-line" class="rounded-lg px-6 font-weight-bold"
-            height="40" @click="confirmProceedWithoutVehicle">
-            Sí, continuar sin vehículo
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <NoVehicleConfirmDialog
+      v-model="showNoVehicleConfirmDialog"
+      :has-services="hasServices"
+      @confirm="confirmProceedWithoutVehicle"
+    />
 
     <!-- Diálogo para escoger vehículo cuando el cliente tiene múltiples vehículos -->
-    <VDialog v-model="showVehicleSuggestionDialog" max-width="580" scrollable>
-      <VCard class="custom-dialog-card elevation-12">
-        <div class="custom-dialog-header-primary">
-          <VBtn
-            icon="ri-close-line"
-            variant="text"
-            size="small"
-            class="custom-dialog-close-btn"
-            @click="showVehicleSuggestionDialog = false"
-          />
-          <div class="custom-dialog-avatar">
-            <VIcon icon="ri-car-line" />
-          </div>
-          <h3 class="custom-dialog-title">
-            Vehículos Registrados del Cliente
-          </h3>
-          <p class="custom-dialog-subtitle">
-            Selecciona el vehículo que ingresa al taller
-          </p>
-        </div>
-
-        <VCardText class="pa-5 bg-surface" style="max-height: 440px;">
-          <!-- Resumen del Cliente -->
-          <div v-if="selectedClient" class="mb-4 pa-3 rounded-lg border d-flex align-center justify-space-between gap-3"
-            style="background-color: #f8fafc; border-color: #e2e8f0 !important;">
-            <div class="d-flex align-center gap-2 min-w-0">
-              <VIcon icon="ri-user-line" size="17" color="primary" class="flex-shrink-0" />
-              <div class="text-caption text-high-emphasis text-truncate">
-                <span class="text-medium-emphasis">Cliente:</span>
-                <strong class="ms-1">{{ selectedClient.full_name || selectedClient.name }}</strong>
-              </div>
-            </div>
-            <VChip size="x-small" color="primary" variant="tonal" class="font-weight-semibold flex-shrink-0">
-              {{ clientVehicles.length }} {{ clientVehicles.length === 1 ? 'vehículo' : 'vehículos' }}
-            </VChip>
-          </div>
-
-          <!-- Listado simétrico de vehículos -->
-          <div class="d-flex flex-column gap-3">
-            <div v-for="veh in clientVehicles" :key="veh.id"
-              class="wo-vehicle-option-row d-flex align-center justify-space-between gap-3 pa-3 rounded-lg border bg-white cursor-pointer"
-              @click="selectSuggestedVehicle(veh)">
-              <div class="d-flex align-center gap-3 min-w-0 flex-grow-1">
-                <VAvatar size="40" color="primary" variant="tonal" rounded="lg" class="flex-shrink-0">
-                  <VIcon icon="ri-car-fill" size="20" />
-                </VAvatar>
-                <div class="d-flex flex-column min-w-0 flex-grow-1">
-                  <div class="d-flex align-center gap-2 flex-wrap">
-                    <span class="font-mono font-weight-bold text-high-emphasis text-body-2">
-                      {{ veh.formatted_plate || veh.license_plate }}
-                    </span>
-                    <VChip size="x-small" color="primary" variant="tonal" class="font-weight-semibold">
-                      {{ getBrandNameById(veh.brand?.name || veh.brand || veh.brand_id) }}
-                    </VChip>
-                  </div>
-                  <div class="text-caption text-high-emphasis font-weight-medium text-truncate mt-0.5"
-                    :title="veh.model || 'Sin modelo especificado'">
-                    {{ veh.model || 'Sin modelo especificado' }}
-                  </div>
-                  <div v-if="veh.year || veh.color"
-                    class="d-flex align-center gap-1.5 mt-0.5 text-caption text-medium-emphasis"
-                    style="font-size: 11px;">
-                    <span v-if="veh.year">Año: {{ veh.year }}</span>
-                    <span v-if="veh.year && veh.color">•</span>
-                    <span v-if="veh.color">Color: {{ String(veh.color).toUpperCase() }}</span>
-                  </div>
-                </div>
-              </div>
-
-              <VBtn size="small" variant="tonal" color="primary" append-icon="ri-check-line"
-                class="rounded-lg font-weight-semibold text-none px-3 flex-shrink-0"
-                @click.stop="selectSuggestedVehicle(veh)">
-                Elegir
-              </VBtn>
-            </div>
-          </div>
-        </VCardText>
-
-        <VDivider />
-
-        <VCardActions class="pa-4 bg-surface d-flex align-center justify-space-between flex-wrap gap-2">
-          <VBtn variant="elevated" color="primary" prepend-icon="ri-add-line"
-            class="rounded-lg font-weight-bold px-5" height="40"
-            @click="showVehicleSuggestionDialog = false; showVehicleDialog = true">
-            Registrar Nuevo Vehículo
-          </VBtn>
-          <VBtn variant="outlined" color="secondary" prepend-icon="ri-close-line"
-            class="rounded-lg font-weight-medium px-5" height="40"
-            @click="showVehicleSuggestionDialog = false">
-            Continuar sin vehículo
-          </VBtn>
-        </VCardActions>
-      </VCard>
-    </VDialog>
+    <VehicleSuggestionDialog
+      v-model="showVehicleSuggestionDialog"
+      :client="selectedClient"
+      :vehicles="clientVehicles"
+      @select="selectSuggestedVehicle"
+      @register-new="showVehicleDialog = true"
+    />
   </div>
 </template>
