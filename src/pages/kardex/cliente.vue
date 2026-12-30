@@ -3,14 +3,12 @@ import { ref, watch, computed, onMounted } from 'vue'
 import Swal from 'sweetalert2'
 import { useDebounceFn } from '@vueuse/core'
 import { useGlobalToast } from '@/composables/useGlobalToast'
-import { useLoaderStore } from '@/stores/loader'
 import { $api, getApiBaseUrl } from '@/utils/api'
 import { getBrandNameById } from '@/data/vehicleBrands.js'
 
 definePage({ meta: { permission: 'kardex' } })
 
 const { showNotification } = useGlobalToast()
-const loader = useLoaderStore()
 
 // Filtros
 const selectedClient = ref(null)
@@ -229,7 +227,6 @@ const debouncedFetchVehicles = useDebounceFn(query => {
 // Cargar Kardex Principal
 const loadKardex = async () => {
   isLoading.value = true
-  loader.start()
 
   try {
     const { start, end } = computeDateRange()
@@ -274,7 +271,6 @@ const loadKardex = async () => {
     showNotification('Error al cargar datos del Kardex', 'error')
   } finally {
     isLoading.value = false
-    loader.stop()
   }
 }
 
@@ -539,13 +535,35 @@ onMounted(() => {
           <span class="font-weight-bold text-subtitle-1">Criterios de Búsqueda & Filtrado</span>
         </div>
 
-        <!-- Botones Expandir / Contraer Detalles -->
-        <div class="d-flex align-center gap-2">
-          <VBtn size="x-small" variant="tonal" color="primary" prepend-icon="ri-arrow-down-s-line" @click="expandAll">
-            Expandir Todos
+        <!-- Control compacto Expandir / Contraer Detalles -->
+        <div
+          class="d-inline-flex align-center rounded-lg border pa-0.5"
+          style="background: rgba(var(--v-theme-on-surface), 0.03);"
+        >
+          <VBtn
+            size="small"
+            variant="text"
+            color="primary"
+            prepend-icon="ri-expand-vertical-line"
+            class="text-none font-weight-semibold px-3"
+            @click="expandAll"
+          >
+            Expandir todos
           </VBtn>
-          <VBtn size="x-small" variant="tonal" color="secondary" prepend-icon="ri-arrow-up-s-line" @click="collapseAll">
-            Contraer Todos
+          <VDivider
+            vertical
+            inset
+            class="mx-0.5 my-1"
+          />
+          <VBtn
+            size="small"
+            variant="text"
+            color="secondary"
+            prepend-icon="ri-collapse-vertical-line"
+            class="text-none font-weight-semibold px-3"
+            @click="collapseAll"
+          >
+            Contraer todos
           </VBtn>
         </div>
       </div>
@@ -674,14 +692,33 @@ onMounted(() => {
     </VCard>
 
     <!-- Fichas Perfil (Si hay Vehículo o Cliente Seleccionado) -->
-    <VRow v-if="vehicleProfile || clientProfile" class="mb-6">
+    <VRow
+      v-if="vehicleProfile || clientProfile"
+      class="mb-6"
+    >
       <!-- Ficha de Vehículo Seleccionado -->
-      <VCol v-if="vehicleProfile" cols="12" :md="clientProfile ? 6 : 12">
-        <div class="kardex-profile-card h-100">
-          <div class="profile-header-banner d-flex align-center justify-space-between flex-wrap gap-3">
+      <VCol
+        v-if="vehicleProfile"
+        cols="12"
+        :md="clientProfile ? 6 : 12"
+      >
+        <VCard class="rounded-xl border elevation-0 overflow-hidden h-100 bg-surface">
+          <div
+            class="pa-4 border-b d-flex align-center justify-space-between flex-wrap gap-3"
+            style="background: rgba(var(--v-theme-primary), 0.04);"
+          >
             <div class="d-flex align-center gap-3">
-              <VAvatar size="42" color="primary" variant="tonal" class="rounded-lg">
-                <VIcon icon="ri-car-fill" size="24" color="primary" />
+              <VAvatar
+                size="44"
+                color="primary"
+                variant="tonal"
+                class="rounded-xl"
+              >
+                <VIcon
+                  icon="ri-car-fill"
+                  size="24"
+                  color="primary"
+                />
               </VAvatar>
               <div>
                 <h3 class="text-subtitle-1 font-weight-bold text-high-emphasis mb-0">
@@ -692,41 +729,115 @@ onMounted(() => {
                 </span>
               </div>
             </div>
-            <div class="d-flex align-center gap-3">
+            <div class="d-flex align-center gap-2 flex-wrap">
               <span class="kardex-plate-badge kardex-plate-badge--lg">
                 {{ vehicleProfile.license_plate }}
               </span>
-              <VChip size="small" color="primary" variant="tonal" class="font-weight-bold">
-                <VIcon start icon="ri-speed-up-line" size="14" />
+              <VChip
+                size="small"
+                color="primary"
+                variant="tonal"
+                class="font-weight-bold"
+              >
+                <VIcon
+                  start
+                  icon="ri-speed-up-line"
+                  size="14"
+                />
                 {{ vehicleProfile.last_mileage ? `${vehicleProfile.last_mileage.toLocaleString()} km` : 'Km s/n' }}
               </VChip>
             </div>
           </div>
 
-          <div class="pa-4 d-flex flex-wrap gap-4 align-center justify-space-between bg-surface">
-            <div>
-              <span class="text-caption text-medium-emphasis d-block">Propietario / Dueño:</span>
-              <span class="font-weight-bold text-body-2 text-high-emphasis">
-                {{ vehicleProfile.client?.full_name || 'Consumidor Final' }}
-              </span>
-            </div>
-            <div v-if="vehicleProfile.client?.phone">
-              <span class="text-caption text-medium-emphasis d-block">Teléfono de Contacto:</span>
-              <span class="font-weight-medium text-body-2 font-mono">
-                <VIcon icon="ri-phone-line" size="14" class="me-1" />
+          <div class="pa-4 d-flex flex-column gap-4">
+            <div class="d-flex flex-wrap gap-4 align-center justify-space-between">
+              <div>
+                <span class="text-caption text-medium-emphasis d-block">Propietario</span>
+                <span class="font-weight-bold text-body-2 text-high-emphasis">
+                  {{ vehicleProfile.client?.full_name || 'Consumidor Final' }}
+                </span>
+              </div>
+              <VChip
+                v-if="vehicleProfile.client?.phone"
+                size="small"
+                color="primary"
+                variant="tonal"
+                class="font-mono font-weight-medium"
+              >
+                <VIcon
+                  start
+                  icon="ri-phone-line"
+                  size="14"
+                />
                 {{ vehicleProfile.client.phone }}
-              </span>
+              </VChip>
+            </div>
+
+            <!-- 2 KPIs integrados del vehículo -->
+            <div class="d-flex flex-wrap gap-3">
+              <div
+                class="flex-grow-1 rounded-lg border pa-3"
+                style="min-width: 170px; background: rgba(var(--v-theme-primary), 0.03);"
+              >
+                <span class="text-caption text-medium-emphasis font-weight-bold text-uppercase d-block mb-1">
+                  Total generado
+                </span>
+                <div class="d-flex align-baseline justify-space-between gap-2">
+                  <span class="text-h6 font-weight-black text-primary font-mono text-no-wrap">
+                    {{ formatCurrency(metrics.total_facturado) }}
+                  </span>
+                  <span class="text-caption text-medium-emphasis text-no-wrap">
+                    {{ metrics.total_transacciones || 0 }} doc.
+                  </span>
+                </div>
+              </div>
+
+              <div
+                class="flex-grow-1 rounded-lg border pa-3"
+                style="min-width: 170px;"
+                :style="(metrics.saldo_pendiente || 0) > 0 ? 'background: rgba(var(--v-theme-warning), 0.06);' : 'background: rgba(var(--v-theme-success), 0.05);'"
+              >
+                <span
+                  class="text-caption font-weight-bold text-uppercase d-block mb-1"
+                  :class="(metrics.saldo_pendiente || 0) > 0 ? 'text-warning' : 'text-success'"
+                >
+                  {{ (metrics.saldo_pendiente || 0) > 0 ? 'Saldo pendiente' : 'Total cobrado' }}
+                </span>
+                <div class="d-flex align-baseline justify-space-between gap-2">
+                  <span
+                    class="text-h6 font-weight-black font-mono text-no-wrap"
+                    :class="(metrics.saldo_pendiente || 0) > 0 ? 'text-warning' : 'text-success'"
+                  >
+                    {{ formatCurrency((metrics.saldo_pendiente || 0) > 0 ? metrics.saldo_pendiente : metrics.total_pagado) }}
+                  </span>
+                  <span class="text-caption text-medium-emphasis text-no-wrap">
+                    {{ (metrics.saldo_pendiente || 0) > 0 ? 'Por cobrar' : 'Al día' }}
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
+        </VCard>
       </VCol>
 
       <!-- Ficha de Cliente Seleccionado -->
-      <VCol v-if="clientProfile" cols="12" :md="vehicleProfile ? 6 : 12">
-        <div class="kardex-profile-card h-100">
-          <div class="profile-header-banner d-flex align-center justify-space-between flex-wrap gap-2">
+      <VCol
+        v-if="clientProfile"
+        cols="12"
+        :md="vehicleProfile ? 6 : 12"
+      >
+        <VCard class="rounded-xl border elevation-0 overflow-hidden h-100 bg-surface">
+          <div
+            class="pa-4 border-b d-flex align-center justify-space-between flex-wrap gap-3"
+            style="background: rgba(var(--v-theme-primary), 0.04);"
+          >
             <div class="d-flex align-center gap-3">
-              <VAvatar size="44" color="primary" variant="elevated" class="font-weight-black text-white">
+              <VAvatar
+                size="44"
+                color="primary"
+                variant="elevated"
+                class="font-weight-black text-white rounded-xl"
+              >
                 {{ clientProfile.full_name?.charAt(0) || 'C' }}
               </VAvatar>
               <div>
@@ -738,107 +849,113 @@ onMounted(() => {
                 </span>
               </div>
             </div>
-            <VChip v-if="clientProfile.phone" size="small" color="primary" variant="tonal"
-              class="font-mono font-weight-medium">
-              <VIcon start icon="ri-phone-line" size="14" />
+            <VChip
+              v-if="clientProfile.phone"
+              size="small"
+              color="primary"
+              variant="tonal"
+              class="font-mono font-weight-medium"
+            >
+              <VIcon
+                start
+                icon="ri-phone-line"
+                size="14"
+              />
               {{ clientProfile.phone }}
             </VChip>
           </div>
 
-          <!-- Vehículos del Cliente como Chips Filtrables -->
-          <div class="pa-4 bg-surface">
-            <span class="text-caption text-medium-emphasis font-weight-bold text-uppercase d-block mb-2">
-              Vehículos Registrados:
-            </span>
-            <div v-if="clientProfile.vehicles && clientProfile.vehicles.length" class="d-flex flex-wrap gap-2">
-              <VChip v-for="veh in clientProfile.vehicles" :key="veh.id" size="small"
-                :color="selectedVehicle?.id === veh.id ? 'primary' : 'secondary'" variant="tonal"
-                class="cursor-pointer font-weight-bold" @click="selectClientVehicle(veh)">
-                <VIcon start icon="ri-car-line" size="14" />
-                {{ veh.license_plate }} ({{ getBrandNameById(veh.brand) }} {{ veh.model }})
-              </VChip>
+          <div class="pa-4 d-flex flex-column gap-4">
+            <!-- 2 KPIs integrados del cliente -->
+            <div class="d-flex flex-wrap gap-3">
+              <div
+                class="flex-grow-1 rounded-lg border pa-3"
+                style="min-width: 170px; background: rgba(var(--v-theme-primary), 0.03);"
+              >
+                <span class="text-caption text-medium-emphasis font-weight-bold text-uppercase d-block mb-1">
+                  Total dejado por el cliente
+                </span>
+                <div class="d-flex align-baseline justify-space-between gap-2">
+                  <span class="text-h6 font-weight-black text-primary font-mono text-no-wrap">
+                    {{ formatCurrency(metrics.total_facturado) }}
+                  </span>
+                  <span class="text-caption text-medium-emphasis text-no-wrap">
+                    {{ metrics.total_transacciones || 0 }} {{ (metrics.total_transacciones || 0) === 1 ? 'comp.' : 'comps.' }}
+                  </span>
+                </div>
+              </div>
+
+              <div
+                class="flex-grow-1 rounded-lg border pa-3"
+                style="min-width: 170px;"
+                :style="(metrics.saldo_pendiente || 0) > 0 ? 'background: rgba(var(--v-theme-warning), 0.06);' : 'background: rgba(var(--v-theme-success), 0.05);'"
+              >
+                <span
+                  class="text-caption font-weight-bold text-uppercase d-block mb-1"
+                  :class="(metrics.saldo_pendiente || 0) > 0 ? 'text-warning' : 'text-success'"
+                >
+                  {{ (metrics.saldo_pendiente || 0) > 0 ? 'Saldo pendiente' : 'Total cobrado' }}
+                </span>
+                <div class="d-flex align-baseline justify-space-between gap-2">
+                  <span
+                    class="text-h6 font-weight-black font-mono text-no-wrap"
+                    :class="(metrics.saldo_pendiente || 0) > 0 ? 'text-warning' : 'text-success'"
+                  >
+                    {{ formatCurrency((metrics.saldo_pendiente || 0) > 0 ? metrics.saldo_pendiente : metrics.total_pagado) }}
+                  </span>
+                  <span class="text-caption text-medium-emphasis text-no-wrap">
+                    {{ (metrics.saldo_pendiente || 0) > 0 ? 'Por cobrar' : 'Al día' }}
+                  </span>
+                </div>
+              </div>
             </div>
-            <span v-else class="text-caption text-disabled">
-              Sin vehículos registrados directamente
-            </span>
-          </div>
-        </div>
-      </VCol>
-    </VRow>
 
-    <!-- Métricas & KPIs de Kardex -->
-    <VRow class="mb-6">
-      <!-- Total Facturado -->
-      <VCol cols="12" sm="6" lg="3">
-        <VCard class="kardex-stat-widget pa-5 h-100 elevation-0">
-          <div class="d-flex align-center justify-space-between mb-2">
-            <span class="text-caption font-weight-bold text-uppercase text-medium-emphasis">Total Facturado</span>
-            <VAvatar size="38" color="primary" variant="tonal" class="rounded-lg">
-              <VIcon icon="ri-file-list-3-line" size="20" />
-            </VAvatar>
-          </div>
-          <div class="text-h5 font-weight-black text-high-emphasis mb-1 text-no-wrap">
-            {{ formatCurrency(metrics.total_facturado) }}
-          </div>
-          <span class="text-caption text-medium-emphasis">
-            En {{ metrics.total_transacciones }} {{ metrics.total_transacciones === 1 ? 'comprobante' : 'comprobantes'
-            }}
-          </span>
-        </VCard>
-      </VCol>
-
-      <!-- Total Pagado -->
-      <VCol cols="12" sm="6" lg="3">
-        <VCard class="kardex-stat-widget pa-5 h-100 elevation-0">
-          <div class="d-flex align-center justify-space-between mb-2">
-            <span class="text-caption font-weight-bold text-uppercase text-success">Total Cobrado</span>
-            <VAvatar size="38" color="success" variant="tonal" class="rounded-lg">
-              <VIcon icon="ri-checkbox-circle-line" size="20" />
-            </VAvatar>
-          </div>
-          <div class="text-h5 font-weight-black text-success mb-1 text-no-wrap">
-            {{ formatCurrency(metrics.total_pagado) }}
-          </div>
-          <span class="text-caption text-medium-emphasis">
-            Liquidado y verificado
-          </span>
-        </VCard>
-      </VCol>
-
-      <!-- Saldo Pendiente -->
-      <VCol cols="12" sm="6" lg="3">
-        <VCard class="kardex-stat-widget pa-5 h-100 elevation-0">
-          <div class="d-flex align-center justify-space-between mb-2">
-            <span class="text-caption font-weight-bold text-uppercase text-warning">Saldo Pendiente</span>
-            <VAvatar size="38" color="warning" variant="tonal" class="rounded-lg">
-              <VIcon icon="ri-time-line" size="20" />
-            </VAvatar>
-          </div>
-          <div class="text-h5 font-weight-black text-warning mb-1 text-no-wrap">
-            {{ formatCurrency(metrics.saldo_pendiente) }}
-          </div>
-          <span class="text-caption text-medium-emphasis">
-            Por cobrar / crédito
-          </span>
-        </VCard>
-      </VCol>
-
-      <!-- Desglose Repuestos vs Servicios -->
-      <VCol cols="12" sm="6" lg="3">
-        <VCard class="kardex-stat-widget pa-5 h-100 elevation-0">
-          <div class="d-flex align-center justify-space-between mb-2">
-            <span class="text-caption font-weight-bold text-uppercase text-info">Repuestos & Servicios</span>
-            <VAvatar size="38" color="info" variant="tonal" class="rounded-lg">
-              <VIcon icon="ri-tools-line" size="20" />
-            </VAvatar>
-          </div>
-          <div class="d-flex justify-space-between align-baseline gap-2 mb-1">
-            <span class="text-body-2 font-weight-bold text-medium-emphasis">Repuestos:</span>
-            <span class="font-weight-bold text-high-emphasis text-no-wrap">{{ formatCurrency(metrics.total_repuestos) }}</span>
-          </div>
-          <div class="d-flex justify-space-between align-baseline gap-2">
-            <span class="text-body-2 font-weight-bold text-medium-emphasis">Mano de Obra:</span>
-            <span class="font-weight-bold text-primary text-no-wrap">{{ formatCurrency(metrics.total_servicios) }}</span>
+            <!-- Vehículos del Cliente como botones filtrables -->
+            <div>
+              <div class="d-flex align-center justify-space-between mb-2">
+                <span class="text-caption text-medium-emphasis font-weight-bold text-uppercase">
+                  Vehículos registrados ({{ clientProfile.vehicles?.length || 0 }})
+                </span>
+                <span
+                  v-if="clientProfile.vehicles?.length"
+                  class="text-caption text-medium-emphasis"
+                >
+                  Clic para filtrar por placa
+                </span>
+              </div>
+              <div
+                v-if="clientProfile.vehicles && clientProfile.vehicles.length"
+                class="d-flex flex-wrap gap-2"
+              >
+                <button
+                  v-for="veh in clientProfile.vehicles"
+                  :key="veh.id"
+                  type="button"
+                  class="d-inline-flex align-center gap-2 rounded-lg border px-2.5 py-1.5 text-caption cursor-pointer transition-all"
+                  :style="selectedVehicle?.id === veh.id
+                    ? 'border-color: rgb(var(--v-theme-primary)) !important; background: rgba(var(--v-theme-primary), 0.1); color: rgb(var(--v-theme-primary));'
+                    : 'background: rgb(var(--v-theme-surface)); color: rgba(var(--v-theme-on-surface), 0.85);'"
+                  :title="`${veh.license_plate} — ${getBrandNameById(veh.brand)} ${veh.model || ''}`.trim()"
+                  @click="selectClientVehicle(veh)"
+                >
+                  <span class="kardex-plate-badge kardex-plate-badge--sm">
+                    {{ veh.license_plate }}
+                  </span>
+                  <span
+                    class="font-weight-semibold text-truncate"
+                    style="max-width: 190px;"
+                  >
+                    {{ getBrandNameById(veh.brand) }} {{ veh.model }}
+                  </span>
+                </button>
+              </div>
+              <span
+                v-else
+                class="text-caption text-disabled"
+              >
+                Sin vehículos registrados directamente
+              </span>
+            </div>
           </div>
         </VCard>
       </VCol>

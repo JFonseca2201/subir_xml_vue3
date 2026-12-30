@@ -18,6 +18,7 @@ const selectedRange = ref('mes_actual')
 const startDate = ref('')
 const endDate = ref('')
 const perPage = ref(15)
+const currentPage = ref(1)
 
 // Datos
 const kardexData = ref({
@@ -125,6 +126,7 @@ const onRangeChange = val => {
   if (start && end) {
     startDate.value = start
     endDate.value = end
+    currentPage.value = 1
     loadKardex('filter')
   }
 }
@@ -142,6 +144,7 @@ const loadKardex = async (action = 'refresh') => {
       movimiento_tipo: movimientoTipo.value,
       start_date: startDate.value,
       end_date: endDate.value,
+      page: currentPage.value,
       per_page: perPage.value,
     }
 
@@ -163,6 +166,7 @@ const loadKardex = async (action = 'refresh') => {
 
 // Aplicar filtros
 const applyFilters = () => {
+  currentPage.value = 1
   loadKardex('filter')
 }
 
@@ -171,6 +175,7 @@ const clearFilters = () => {
   search.value = ''
   movimientoTipo.value = null
   selectedRange.value = 'mes_actual'
+  currentPage.value = 1
 
   const today = new Date()
   const firstDay = new Date(today.getFullYear(), today.getMonth(), 1)
@@ -179,6 +184,14 @@ const clearFilters = () => {
   startDate.value = formatDateYMD(firstDay)
   endDate.value = formatDateYMD(lastDay)
   loadKardex('clear')
+}
+
+const totalPages = computed(() => kardexData.value.pagination?.total_pages || 1)
+const totalItems = computed(() => kardexData.value.pagination?.total || 0)
+
+const onPageChange = page => {
+  currentPage.value = page
+  loadKardex('filter')
 }
 
 // Formatear fecha para mostrar
@@ -999,5 +1012,30 @@ definePage({ meta: { permission: 'kardex' } })
         </VCard>
       </div>
     </div>
+
+    <!-- Paginación -->
+    <VCard
+      v-if="!isTableLoading && totalItems > 0"
+      class="mt-4 rounded-lg border-light border elevation-0 pa-4 bg-surface"
+    >
+      <div class="d-flex flex-column flex-sm-row align-center justify-space-between gap-3 w-100 text-center text-sm-start">
+        <div class="text-body-2 text-medium-emphasis">
+          Mostrando <strong class="text-high-emphasis">{{ (kardexData.movimientos || []).length }}</strong> de
+          <strong class="text-high-emphasis">{{ totalItems }}</strong> movimientos
+        </div>
+        <VPagination
+          :model-value="currentPage"
+          :length="totalPages"
+          :disabled="isTableLoading"
+          rounded="circle"
+          active-color="primary"
+          density="comfortable"
+          :total-visible="$vuetify.display.xs ? 4 : 7"
+          :size="$vuetify.display.xs ? 'small' : 'default'"
+          class="my-0"
+          @update:model-value="onPageChange"
+        />
+      </div>
+    </VCard>
   </div>
 </template>

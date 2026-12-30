@@ -77,7 +77,8 @@ const accounts = ref([])
 const editingMovement = ref(null)
 const showDeleteDialog = ref(false)
 const movementToDelete = ref(null)
-const loading = ref(false)
+const loading = ref(true)
+const accountsLoading = ref(false)
 
 // Paginación
 const currentPage = ref(1)
@@ -771,8 +772,10 @@ const monthsOptions = computed(() => {
   return options
 })
 
-const loadMovements = async (showOverlay = true) => {
-  loading.value = true
+const loadMovements = async (showOverlay = true, manageLoading = true) => {
+  if (manageLoading) {
+    loading.value = true
+  }
   try {
     const params = {}
     if (searchWorkOrder.value) {
@@ -792,9 +795,17 @@ const loadMovements = async (showOverlay = true) => {
       params.month = filterMonth.value
     }
 
-    const response = await $api('financial-movements', {
-      params,
-    })
+    const requests = [
+      $api('financial-movements', {
+        params,
+      }),
+    ]
+
+    if (manageLoading && accounts.value.length === 0) {
+      requests.push(loadAccounts())
+    }
+
+    const [response] = await Promise.all(requests)
 
     movements.value = response?.movements || []
     if (response?.totals) {
@@ -804,7 +815,9 @@ const loadMovements = async (showOverlay = true) => {
     console.error('Error al cargar movimientos:', error)
     movements.value = []
   } finally {
-    loading.value = false
+    if (manageLoading) {
+      loading.value = false
+    }
   }
 }
 
@@ -833,12 +846,30 @@ const loadTransfers = async () => {
 }
 
 const loadAccounts = async () => {
+  accountsLoading.value = true
   try {
     const response = await $api('accounts')
 
-    accounts.value = response || []
+    accounts.value = Array.isArray(response) ? response : (response?.data || [])
   } catch (error) {
     console.error('Error al cargar cuentas:', error)
+  } finally {
+    accountsLoading.value = false
+  }
+}
+
+const loadAllMovementsData = async (showSkeleton = true) => {
+  if (showSkeleton || accounts.value.length === 0 || movements.value.length === 0) {
+    loading.value = true
+  }
+  try {
+    await Promise.all([
+      loadAccounts(),
+      loadMovements(showSkeleton, false),
+      loadTransfers(),
+    ])
+  } finally {
+    loading.value = false
   }
 }
 
@@ -867,22 +898,43 @@ const getAccountName = movement => {
   }
 
   let accountId = movement.account_id
+  let inlineAccount = movement.account || null
   if (movement.payment_distributions && movement.payment_distributions.length === 1) {
-    accountId = movement.payment_distributions[0].account_id || movement.payment_distributions[0].account || accountId
-  }
+    const dist = movement.payment_distributions[0]
 
-  if (accountId) {
-    const account = accounts.value.find(acc => String(acc.id) === String(accountId))
-    if (account) {
-      const name = account.bank_name || account.name || account.account_name || account.description || `Cuenta ${accountId}`
-
-      return cleanAccountName(name)
+    if (typeof dist.account === 'object' && dist.account !== null) {
+      inlineAccount = dist.account
+      accountId = dist.account_id || dist.account.id || accountId
+    } else {
+      accountId = dist.account_id || dist.account || accountId
     }
   }
 
-  const fallbackName = movement.account_label || movement.account_name || (accountId ? `Cuenta ${accountId}` : 'Desconocida')
+  if (accountId && accounts.value.length > 0) {
+    const account = accounts.value.find(acc => String(acc.id) === String(accountId))
+    if (account) {
+      const name = account.bank_name || account.name || account.account_name || account.description
+      if (name) return cleanAccountName(name)
+    }
+  }
 
-  return cleanAccountName(fallbackName)
+  if (inlineAccount && typeof inlineAccount === 'object') {
+    const inlineName = inlineAccount.bank_name || inlineAccount.name || inlineAccount.account_name || inlineAccount.description
+    if (inlineName) return cleanAccountName(inlineName)
+  }
+
+  const labelCandidate = movement.account_label || movement.account_name
+  if (labelCandidate && !/^cuenta\s+\d+$/i.test(String(labelCandidate).trim())) {
+    return cleanAccountName(labelCandidate)
+  }
+
+  if (accountsLoading.value) {
+    return 'Cargando...'
+  }
+
+  const method = getPaymentMethod(movement, accounts.value)
+
+  return method === 'EFECTIVO' ? 'Caja (Efectivo)' : 'Banco / Transferencia'
 }
 
 const getMovementWorkOrderNumber = movement => {
@@ -1215,15 +1267,11 @@ const formatMixedBreakdownSummary = movement => {
 }
 
 onMounted(() => {
-  loadAccounts()
-  loadMovements()
-  loadTransfers()
+  loadAllMovementsData(true)
 })
 
 onActivated(() => {
-  loadAccounts()
-  loadMovements(false)
-  loadTransfers()
+  loadAllMovementsData(accounts.value.length === 0 || movements.value.length === 0)
 })
 </script>
 
@@ -1551,7 +1599,15 @@ onActivated(() => {
                     </div>
                   </div>
                   <div v-else class="d-flex align-center gap-1.5 flex-wrap mt-1">
-                    <span class="text-caption font-weight-medium text-slate-700">
+                    <span
+                      v-if="accountsLoading"
+                      class="shimmer-line"
+                      style="width: 90px; height: 12px; display: inline-block;"
+                    />
+                    <span
+                      v-else
+                      class="text-caption font-weight-medium text-slate-700"
+                    >
                       {{ getAccountName(movement) }}
                     </span>
                     <span class="text-caption text-medium-emphasis">·</span>
@@ -1801,7 +1857,15 @@ onActivated(() => {
                       :icon="getPaymentMethod(movement, accounts) === 'EFECTIVO' ? 'ri-money-dollar-circle-line' : 'ri-bank-line'" />
                   </VAvatar>
                   <div class="d-flex flex-column text-left">
-                    <span class="text-body-2 font-weight-bold text-high-emphasis">
+                    <span
+                      v-if="accountsLoading"
+                      class="shimmer-line mb-1"
+                      style="width: 110px; height: 14px;"
+                    />
+                    <span
+                      v-else
+                      class="text-body-2 font-weight-bold text-high-emphasis"
+                    >
                       {{ cleanAccountName(getAccountName(movement)) }}
                     </span>
                     <span class="text-medium-emphasis font-weight-semibold text-uppercase"

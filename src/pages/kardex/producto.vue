@@ -3,6 +3,7 @@ import { ref, onMounted, computed } from 'vue'
 import { $api } from '@/utils/api'
 import { useGlobalToast } from '@/composables/useGlobalToast'
 import DateRangePicker from '@/components/common/DateRangePicker.vue'
+import StandardSkeleton from '@/components/common/StandardSkeleton.vue'
 
 const { showNotification } = useGlobalToast()
 
@@ -15,6 +16,8 @@ const search = ref('')
 const selectedRange = ref('anio_actual')
 const startDate = ref('')
 const endDate = ref('')
+const currentPage = ref(1)
+const perPage = ref(20)
 
 // Datos
 const kardexData = ref({
@@ -82,6 +85,7 @@ const onRangeChange = val => {
   if (start && end) {
     startDate.value = start
     endDate.value = end
+    currentPage.value = 1
     loadKardex('filter')
   }
 }
@@ -122,6 +126,7 @@ const loadKardex = async (action = 'refresh') => {
 
 // Aplicar filtros
 const applyFilters = () => {
+  currentPage.value = 1
   loadKardex('filter')
 }
 
@@ -129,6 +134,7 @@ const applyFilters = () => {
 const clearFilters = () => {
   search.value = ''
   selectedRange.value = 'anio_actual'
+  currentPage.value = 1
 
   const today = new Date()
   const firstDay = new Date(today.getFullYear(), 0, 1)
@@ -172,6 +178,38 @@ const orderedMonths = computed(() => {
     return bKey.localeCompare(aKey)
   })
 })
+
+const flattenedProductRows = computed(() => {
+  const rows = []
+
+  orderedMonths.value.forEach(monthName => {
+    const items = kardexData.value.itemsGrouped[monthName] || []
+
+    items.forEach(item => {
+      rows.push({ monthName, item })
+    })
+  })
+
+  return rows
+})
+
+const totalItems = computed(() => flattenedProductRows.value.length)
+const totalPages = computed(() => Math.max(1, Math.ceil(totalItems.value / perPage.value)))
+
+const paginatedItemsGrouped = computed(() => {
+  const start = (currentPage.value - 1) * perPage.value
+  const slice = flattenedProductRows.value.slice(start, start + perPage.value)
+  const grouped = {}
+
+  slice.forEach(({ monthName, item }) => {
+    if (!grouped[monthName]) grouped[monthName] = []
+    grouped[monthName].push(item)
+  })
+
+  return grouped
+})
+
+const paginatedMonths = computed(() => Object.keys(paginatedItemsGrouped.value))
 
 onMounted(() => {
   const today = new Date()
@@ -315,19 +353,11 @@ definePage({ meta: { permission: 'kardex' } })
     </VCard>
 
     <!-- Tabla agrupada por mes -->
-    <div
+    <StandardSkeleton
       v-if="isTableLoading"
-      class="text-center pa-8"
-    >
-      <VProgressCircular
-        indeterminate
-        color="primary"
-        size="48"
-      />
-      <div class="mt-3 text-body-2 text-medium-emphasis">
-        Procesando información de productos...
-      </div>
-    </div>
+      :rows="6"
+      :columns="7"
+    />
 
     <div
       v-else-if="orderedMonths.length === 0"
@@ -353,7 +383,7 @@ definePage({ meta: { permission: 'kardex' } })
       class="kardex-container"
     >
       <div
-        v-for="monthName in orderedMonths"
+        v-for="monthName in paginatedMonths"
         :key="monthName"
         class="mb-6"
       >
@@ -524,7 +554,7 @@ definePage({ meta: { permission: 'kardex' } })
               </thead>
               <tbody>
                 <tr
-                  v-for="item in kardexData.itemsGrouped[monthName]"
+                  v-for="item in paginatedItemsGrouped[monthName]"
                   :key="item.month_key + '_' + item.sku + '_' + item.description"
                   class="kardex-row"
                 >
@@ -603,5 +633,29 @@ definePage({ meta: { permission: 'kardex' } })
         </VCard>
       </div>
     </div>
+
+    <!-- Paginación -->
+    <VCard
+      v-if="!isTableLoading && totalItems > 0"
+      class="mt-4 rounded-lg border-light border elevation-0 pa-4 bg-surface"
+    >
+      <div class="d-flex flex-column flex-sm-row align-center justify-space-between gap-3 w-100 text-center text-sm-start">
+        <div class="text-body-2 text-medium-emphasis">
+          Mostrando <strong class="text-high-emphasis">{{ Math.min(currentPage * perPage, totalItems) - (currentPage - 1) * perPage }}</strong> de
+          <strong class="text-high-emphasis">{{ totalItems }}</strong> registros
+        </div>
+        <VPagination
+          v-model="currentPage"
+          :length="totalPages"
+          :disabled="isTableLoading"
+          rounded="circle"
+          active-color="primary"
+          density="comfortable"
+          :total-visible="$vuetify.display.xs ? 4 : 7"
+          :size="$vuetify.display.xs ? 'small' : 'default'"
+          class="my-0"
+        />
+      </div>
+    </VCard>
   </div>
 </template>

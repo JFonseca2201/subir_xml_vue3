@@ -6,6 +6,7 @@ import { formatShortSequenceNumber } from '@/utils/documentFormatters'
 import { useGlobalToast } from '@/composables/useGlobalToast'
 import { useLoaderStore } from '@/stores/loader'
 import DateRangePicker from '@/components/common/DateRangePicker.vue'
+import StandardSkeleton from '@/components/common/StandardSkeleton.vue'
 import Swal from 'sweetalert2'
 
 const router = useRouter()
@@ -1222,11 +1223,8 @@ onActivated(() => {
             </div>
           </div>
 
-          <!-- Loader de carga -->
-          <div v-if="loadingRepuestos" class="d-flex flex-column align-center justify-center py-12">
-            <VProgressCircular indeterminate color="primary" size="64" width="6" class="mb-4" />
-            <span class="text-subtitle-1 text-medium-emphasis">Cargando historial de repuestos...</span>
-          </div>
+          <!-- Loader de carga (Skeleton) -->
+          <StandardSkeleton v-if="loadingRepuestos" :rows="6" :columns="6" />
 
           <!-- Tabla de Resultados Desktop -->
           <div v-else-if="filteredRepuestos.length > 0"

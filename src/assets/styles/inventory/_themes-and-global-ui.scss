@@ -1,0 +1,2262 @@
+// ====================================================================
+// SOPORTE PARA TEMA TALLER (taller)
+// "Dialogos con fondo blanco, cabeceras rojo vino, iconos visibles"
+// ====================================================================
+html[data-theme="taller"] {
+
+  // Quitar cualquier fondo al overlay contenedor completo para evitar recuadros opacos
+  .v-overlay--active.v-dialog,
+  .v-overlay--active.v-dialog>.v-overlay__content {
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
+
+  // VDialogs - Fondo blanco con bordes visibles en la tarjeta interna
+  :is(.v-dialog .v-card, .custom-dialog-card, .v-overlay--active .v-card.modal-glass) {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #0f172a !important;
+
+    .v-card-title,
+    .v-card-text,
+    .v-card-item {
+      background: transparent !important;
+      background-color: transparent !important;
+      border-color: #e2e8f0 !important;
+      box-shadow: none !important;
+      color: #0f172a !important;
+    }
+
+    .v-card-actions,
+    .sticky-dialog-footer {
+      background: #ffffff !important;
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+    }
+  }
+
+  // Cabeceras de dialogos con bg-primary o genéricas en tema taller: Rojo vino unificado
+  .v-dialog .v-card-title.bg-primary,
+  .v-dialog .v-card-item.bg-primary,
+  .custom-dialog-card .v-card-title.bg-primary,
+  .custom-dialog-card .v-card-item.bg-primary,
+  .v-dialog .v-card>.bg-primary:first-child,
+  .custom-dialog-card>.bg-primary:first-child,
+  .v-dialog .v-card>div:first-child[class*="custom-dialog-header"],
+  .v-dialog .v-card>div:first-child[class*="dialog-header"],
+  .v-dialog .v-card>div:first-child[class*="header"],
+  .v-dialog .v-card>div:first-child[class*="banner"],
+  .v-dialog [class*="dialog-header"],
+  .v-dialog [class*="header-primary"],
+  .custom-dialog-header-primary,
+  .custom-dialog-header,
+  .custom-dialog-header-info,
+  .custom-dialog-header-secondary,
+  .dialog-header-banner,
+  .sale-dialog-header-banner,
+  .product-quick-header,
+  .profile-header-banner {
+    background: linear-gradient(135deg, #8A1538 0%, #600A1F 100%) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.20) !important;
+    color: #ffffff !important;
+
+    .v-card-title,
+    .v-card-item,
+    .title-text,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      color: #ffffff !important;
+    }
+
+    .v-icon,
+    i,
+    svg {
+      color: #ffffff !important;
+      fill: #ffffff !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
+
+    .custom-dialog-close-btn,
+    .v-dialog-close-btn {
+      position: absolute !important;
+      top: 14px !important;
+      right: 14px !important;
+      width: 34px !important;
+      height: 34px !important;
+      min-width: 34px !important;
+      border-radius: 8px !important;
+      background: rgba(0, 0, 0, 0.25) !important;
+      border: 1px solid rgba(255, 255, 255, 0.3) !important;
+      color: #ffffff !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      cursor: pointer !important;
+      z-index: 10 !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+
+      .v-btn__overlay,
+      .v-btn__underlay {
+        display: none !important;
+      }
+
+      .v-btn__content {
+        color: #ffffff !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+
+      .v-icon,
+      i,
+      svg {
+        color: #ffffff !important;
+        fill: #ffffff !important;
+        font-size: 1.25rem !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+      }
+
+      &:hover {
+        background: rgba(0, 0, 0, 0.45) !important;
+        border-color: rgba(255, 255, 255, 0.6) !important;
+        color: #ffffff !important;
+        transform: rotate(90deg) scale(1.05) !important;
+      }
+    }
+  }
+
+  // Botón de cerrar (X) en modales sobre fondo blanco (DialogCloseBtn o modales sin banner)
+  .v-dialog .v-card>.v-dialog-close-btn,
+  .v-dialog .v-card>.custom-dialog-close-btn,
+  .v-dialog .v-card>div:not([class*="header"]):not([class*="banner"]) .v-dialog-close-btn,
+  .v-dialog .v-card>div:not([class*="header"]):not([class*="banner"]) .custom-dialog-close-btn,
+  .v-dialog-close-btn:not([class*="header"] *):not([class*="banner"] *),
+  .custom-dialog-close-btn:not([class*="header"] *):not([class*="banner"] *) {
+    position: absolute !important;
+    top: 14px !important;
+    right: 14px !important;
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    background: #f1f5f9 !important;
+    background-color: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    color: #1e293b !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    z-index: 10 !important;
+    padding: 0 !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
+
+    .v-btn__overlay,
+    .v-btn__underlay {
+      display: none !important;
+    }
+
+    .v-btn__content {
+      color: #1e293b !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+
+    *,
+    .v-icon,
+    i,
+    svg {
+      color: #1e293b !important;
+      fill: #1e293b !important;
+      font-size: 1.25rem !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
+
+    &:hover {
+      background: #e2e8f0 !important;
+      background-color: #e2e8f0 !important;
+      border-color: #94a3b8 !important;
+      color: #0f172a !important;
+      transform: rotate(90deg) scale(1.05) !important;
+
+      *,
+      .v-icon,
+      i,
+      svg {
+        color: #0f172a !important;
+        fill: #0f172a !important;
+      }
+    }
+  }
+
+  // Iconos en dialogos y componentes: Nítidos y respetando colores semánticos
+  .v-dialog .v-card,
+  .custom-dialog-card {
+
+    .v-icon,
+    i,
+    svg {
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
+
+    .text-primary,
+    .v-icon.text-primary,
+    .v-icon--color-primary {
+      color: #8A1538 !important;
+      fill: #8A1538 !important;
+    }
+
+    .text-info,
+    .v-icon.text-info,
+    .v-icon--color-info {
+      color: #0EA5E9 !important;
+      fill: #0EA5E9 !important;
+    }
+
+    .text-success,
+    .v-icon.text-success,
+    .v-icon--color-success {
+      color: #10B981 !important;
+      fill: #10B981 !important;
+    }
+
+    .text-warning,
+    .v-icon.text-warning,
+    .v-icon--color-warning {
+      color: #F59E0B !important;
+      fill: #F59E0B !important;
+    }
+
+    .text-error,
+    .text-danger,
+    .v-icon.text-error,
+    .v-icon--color-error {
+      color: #EF4444 !important;
+      fill: #EF4444 !important;
+    }
+
+    // Iconos en cabeceras con bg-primary deben ser blancos
+    .bg-primary .v-icon,
+    .bg-primary i,
+    .bg-primary svg,
+    .custom-dialog-header-primary .v-icon,
+    .custom-dialog-header .v-icon,
+    .dialog-header-banner .v-icon {
+      color: #ffffff !important;
+      fill: #ffffff !important;
+      opacity: 1 !important;
+    }
+  }
+
+  // Scrim - Suave y translúcido para que los componentes detrás de la página sean claramente visibles
+  .v-overlay--active>.v-overlay__scrim,
+  .v-overlay--active.v-dialog>.v-overlay__scrim {
+    background: rgba(15, 23, 42, 0.25) !important;
+    background-color: rgba(15, 23, 42, 0.25) !important;
+    backdrop-filter: blur(1.5px) !important;
+    -webkit-backdrop-filter: blur(1.5px) !important;
+    opacity: 1 !important;
+  }
+
+  .v-overlay:not(.v-overlay--active) .v-overlay__scrim {
+    display: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  // Menús y dropdowns - Fondo blanco
+  .v-menu>.v-overlay__content>.v-list,
+  .v-select__content,
+  .v-autocomplete__content {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #0f172a !important;
+
+    .v-list-item {
+      color: #0f172a !important;
+
+      .v-icon,
+      i,
+      svg {
+        color: #0f172a !important;
+        fill: #0f172a !important;
+        opacity: 1 !important;
+      }
+
+      &:hover {
+        background: rgba(138, 21, 56, 0.08) !important;
+      }
+
+      &.v-list-item--active {
+        background: rgba(138, 21, 56, 0.12) !important;
+        color: #7A102B !important;
+        border: 1px solid rgba(138, 21, 56, 0.25) !important;
+
+        * {
+          color: #7A102B !important;
+        }
+
+        .v-icon,
+        i,
+        svg {
+          color: #7A102B !important;
+          fill: #7A102B !important;
+        }
+      }
+    }
+  }
+}
+
+// ====================================================================
+// SOPORTE PARA TEMA TRANSPARENTE CLARO (light-glass)
+// "no se ven iconos, las letras e iconos en este tema deben ser de color negro"
+// ====================================================================
+.v-theme--light-glass,
+[data-theme="light-glass"] {
+
+  // Letras y Textos en color negro
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p,
+  span,
+  label,
+  .text-h1,
+  .text-h2,
+  .text-h3,
+  .text-h4,
+  .text-h5,
+  .text-h6,
+  .text-body-1,
+  .text-body-2,
+  .text-caption,
+  .text-medium-emphasis,
+  .text-high-emphasis,
+  .text-slate-900,
+  .text-slate-800,
+  .text-slate-700,
+  .text-grey-darken-1,
+  .text-grey-darken-2,
+  .text-grey-darken-3 {
+    color: #000000 !important;
+  }
+
+  // Iconos en color negro y 100% visibles
+  .v-icon:not(.v-btn[style*="linear-gradient"] .v-icon):not(.v-btn.bg-primary .v-icon):not(.v-btn.bg-error .v-icon):not(.v-btn.bg-success .v-icon):not(.v-chip[class*="bg-"] .v-icon) {
+    color: #000000 !important;
+    fill: #000000 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  // Tarjetas KPI de Dashboard
+  .pepa-kpi-card {
+    background: rgba(255, 255, 255, 0.78) !important;
+    color: #000000 !important;
+    border: 1px solid rgba(0, 0, 0, 0.12) !important;
+
+    // Desactivar overlays oscuros de Vuetify en tarjetas interactivas con click
+    .v-card__overlay,
+    .v-card__underlay {
+      display: none !important;
+      opacity: 0 !important;
+      background: transparent !important;
+    }
+
+    .text-white,
+    [class*="text-white"],
+    .text-caption,
+    .text-h4,
+    p,
+    div:not(.v-card__overlay):not(.v-card__underlay),
+    span:not(.v-card__overlay):not(.v-card__underlay) {
+      color: #000000 !important;
+    }
+
+    .kpi-icon-bubble {
+      background: rgba(0, 0, 0, 0.06) !important;
+      border: 1px solid rgba(0, 0, 0, 0.12) !important;
+
+      .v-icon,
+      i,
+      svg {
+        color: #000000 !important;
+        fill: #000000 !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+      }
+    }
+
+    .kpi-badge-pill {
+      background: rgba(0, 0, 0, 0.06) !important;
+      border: 1px solid rgba(0, 0, 0, 0.12) !important;
+      color: #000000 !important;
+
+      .v-icon,
+      i,
+      svg,
+      * {
+        color: #000000 !important;
+        fill: #000000 !important;
+      }
+    }
+
+    .border-t {
+      border-color: rgba(0, 0, 0, 0.1) !important;
+    }
+  }
+
+  // Tarjetas de Gráficos y Avatares de Cabecera
+  .mock-card {
+    background: rgba(255, 255, 255, 0.78) !important;
+    border: 1px solid rgba(0, 0, 0, 0.1) !important;
+    color: #000000 !important;
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    p,
+    span,
+    div {
+      color: #000000 !important;
+    }
+
+    .v-avatar {
+      background-color: rgba(0, 0, 0, 0.06) !important;
+      border: 1px solid rgba(0, 0, 0, 0.1) !important;
+
+      .v-icon,
+      i,
+      svg {
+        color: #000000 !important;
+        fill: #000000 !important;
+        opacity: 1 !important;
+      }
+    }
+  }
+
+  // Pestañas / Luxury Tabs Nav
+  .luxury-tabs-nav {
+    background-color: rgba(255, 255, 255, 0.8) !important;
+    border: 1px solid rgba(0, 0, 0, 0.1) !important;
+
+    .luxury-tab-btn {
+      color: #000000 !important;
+
+      .tab-title {
+        color: #000000 !important;
+        font-weight: 700 !important;
+      }
+
+      .tab-icon-wrap .v-icon {
+        color: #000000 !important;
+        fill: #000000 !important;
+        opacity: 1 !important;
+      }
+
+      &.active,
+      &.active-tab {
+        color: #ffffff !important;
+
+        .tab-title {
+          color: #ffffff !important;
+        }
+
+        .tab-icon-wrap .v-icon {
+          color: #ffffff !important;
+          fill: #ffffff !important;
+        }
+      }
+    }
+
+  }
+
+  // Cajas de Iconos en Operaciones, Taller y Finanzas
+  .section-icon-box,
+  .ot-widget-icon,
+  .account-widget-icon,
+  .kpi-icon-badge {
+    background-color: rgba(0, 0, 0, 0.06) !important;
+    border: 1px solid rgba(0, 0, 0, 0.12) !important;
+
+    .v-icon,
+    i,
+    svg {
+      color: #000000 !important;
+      fill: #000000 !important;
+    }
+  }
+
+  .badge-count {
+    background-color: rgba(0, 0, 0, 0.06) !important;
+    color: #000000 !important;
+    border: 1px solid rgba(0, 0, 0, 0.14) !important;
+  }
+}
+
+// ==========================================================================
+// SISTEMA GLOBAL DE ESPACIADO VERTICAL UNIFICADO (PAGES, HEADERS & CRUDs)
+// Estandariza la distancia entre el Navbar superior, encabezados y contenido
+// ==========================================================================
+
+:root {
+  // 1. Laptops y Monitores Grandes (14" a 17" / 1366px - 1920px+):
+  // Padding top uniforme de 20px (+4px) para inicio visual estandarizado
+  --app-content-padding-top: 20px;
+  --app-header-margin-bottom: 1.25rem;
+  --app-header-action-gap: 0.5rem;
+
+  // Escala Tipográfica de Títulos de Página (Rango 24px - 26px):
+  --app-page-title-font-size: 1.5625rem; // 25px
+  --app-page-title-line-height: 1.25;
+  --app-page-title-avatar-size: 40px;
+  --app-page-title-icon-size: 24px;
+}
+
+// 2. Tablets y laptops medianas (601px a 1279px)
+@media (min-width: 601px) and (max-width: 1279px) {
+  :root {
+    --app-content-padding-top: 18px;
+    --app-header-margin-bottom: 1rem;
+    --app-header-action-gap: 0.5rem;
+
+    // Escala Tipográfica en Tablets/Laptops Medianas (Rango 20px - 22px):
+    --app-page-title-font-size: 1.3125rem; // 21px
+    --app-page-title-line-height: 1.25;
+    --app-page-title-avatar-size: 36px;
+    --app-page-title-icon-size: 22px;
+  }
+}
+
+// 3. Teléfonos Móviles y Tablets Compactas ($vuetify.display.smAndDown <= 960px):
+@media (max-width: 960px) {
+  :root {
+    --app-content-padding-top: 16px;
+    --app-header-margin-bottom: 0.75rem;
+    --app-header-action-gap: 0.45rem;
+
+    // Escala Tipográfica Móvil: 18px (1.125rem) para que cualquier título ("Gestión de Vehículos", etc.) quepa completo
+    --app-page-title-font-size: 1.15rem; // ~18.4px
+    --app-page-title-line-height: 1.25;
+    --app-page-title-avatar-size: 34px; // size="28" a max-width: 36px
+    --app-page-title-icon-size: 20px;
+  }
+}
+
+// 4. Pantallas Ultra Pequeñas (iPhone SE / 320px a 375px):
+@media (max-width: 375px) {
+  :root {
+    --app-content-padding-top: 12px;
+    --app-header-margin-bottom: 0.5rem;
+    --app-header-action-gap: 0.35rem;
+
+    --app-page-title-font-size: 1.05rem; // ~16.8px
+    --app-page-title-line-height: 1.25;
+    --app-page-title-avatar-size: 30px;
+    --app-page-title-icon-size: 18px;
+  }
+}
+
+// Aplicación Global sobre Contenedores de Layout Base (<v-main>, .v-container, .app-layout-content, layout-page-content)
+.layout-wrapper.layout-nav-type-vertical,
+.layout-wrapper.layout-nav-type-horizontal,
+.layout-wrapper {
+
+  // Desactiva el padding top estático del wrapper y layout-page-content para evitar espacios dobles con el navbar sticky
+  .layout-content-wrapper {
+    padding-top: 0 !important;
+    padding-block-start: 0 !important;
+  }
+
+  .layout-page-content {
+    padding-top: 0 !important;
+    padding-block-start: 0 !important;
+    margin-top: 0 !important;
+    margin-block-start: 0 !important;
+    padding-bottom: 1.5rem !important;
+    padding-block-end: 1.5rem !important;
+  }
+
+  .page-content-container {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+
+    // Sobrescribe pa-4 / pa-sm-6 / pa-3 / pa-6 superior en el contenedor raíz de CADA página del sistema
+    >*,
+    >.pa-4,
+    >.pa-sm-6,
+    >.pa-3,
+    >.pa-6,
+    >[class*="-page"],
+    >[class*="-container"] {
+      padding-top: var(--app-content-padding-top) !important;
+      margin-top: 0 !important;
+    }
+  }
+
+  // Contenedores Vuetify globales si se utilizan
+  .v-main,
+  .v-container,
+  .app-layout-content {
+    padding-top: var(--app-content-padding-top) !important;
+  }
+}
+
+// ==========================================================================
+// 1. JERARQUÍA TIPOGRÁFICA GLOBAL UNIFICADA PARA TÍTULOS DE VISTA/LISTADO
+// Aplica a TODOS los módulos: Clientes, Vehículos, Repuestos, Ventas, Órdenes, etc.
+// ==========================================================================
+.page-content-container,
+.layout-content-wrapper,
+.layout-page-content {
+
+  // Elimina paddings y margins superiores en cabeceras de página
+  >*>.d-flex.justify-space-between,
+  >*>.d-flex.align-center,
+  >*>div>.d-flex.justify-space-between,
+  >div>.d-flex.justify-space-between,
+  .page-header-wrapper,
+  .crud-header-wrapper {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+  }
+
+  // Títulos H1 y títulos de vistas estandarizados con la escala tipográfica
+  h1,
+  .page-title,
+  .view-title,
+  .page-header-title,
+  .operations-page-title,
+  .crud-page-title,
+  .text-h3,
+  .text-h4,
+  .text-h5,
+  .text-h6 {
+
+    &.font-weight-bold,
+    &.font-weight-black,
+    &.operations-page-title,
+    &.page-title {
+      font-size: var(--app-page-title-font-size) !important;
+      line-height: var(--app-page-title-line-height) !important;
+      font-weight: 800 !important;
+      letter-spacing: -0.015em !important;
+      margin-top: 0 !important;
+      margin-bottom: 0 !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      max-width: 100% !important;
+
+      // Icono / Avatar integrado dentro del H1 al lado izquierdo
+      .v-avatar {
+        width: var(--app-page-title-avatar-size) !important;
+        height: var(--app-page-title-avatar-size) !important;
+        min-width: var(--app-page-title-avatar-size) !important;
+        min-height: var(--app-page-title-avatar-size) !important;
+        max-width: 36px !important;
+        border-radius: 8px !important;
+        margin-right: 8px !important;
+        flex-shrink: 0 !important;
+
+        .v-icon {
+          font-size: var(--app-page-title-icon-size) !important;
+        }
+      }
+    }
+  }
+
+  // Avatares e iconos que acompañan al título como hermanos
+  .page-header-avatar,
+  .page-title-avatar,
+  >*>.d-flex>div>.v-avatar,
+  >*>.d-flex>.v-avatar,
+  >*>div>.d-flex>.v-avatar {
+    width: var(--app-page-title-avatar-size) !important;
+    height: var(--app-page-title-avatar-size) !important;
+    min-width: var(--app-page-title-avatar-size) !important;
+    min-height: var(--app-page-title-avatar-size) !important;
+    max-width: 36px !important;
+    border-radius: 8px !important;
+    margin-right: 8px !important;
+    flex-shrink: 0 !important;
+
+    .v-icon {
+      font-size: var(--app-page-title-icon-size) !important;
+    }
+  }
+}
+
+// Soporte específico para Dashboard
+.dashboard-container {
+  padding-top: var(--app-content-padding-top) !important;
+}
+
+// ==========================================================================
+// 2. DIAGRAMACIÓN ESTÁNDAR DE CABECERA (TÍTULO ARRIBA 100% / BOTONES ABAJO 100%)
+// ==========================================================================
+
+// REGLA DE ESCRITORIO (md/lg/xl > 960px):
+// Mantén los estilos de escritorio tal como estaban antes (distribución condicional de Vuetify)
+@media (min-width: 961px) {
+  .page-content-container {
+
+    >*>.d-flex.justify-space-between,
+    >*>div>.d-flex.justify-space-between,
+    >div>.d-flex.justify-space-between,
+    .page-header-wrapper,
+    .crud-header-wrapper {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      flex-wrap: wrap !important;
+      gap: 0.75rem 1rem !important;
+
+      >div:first-child,
+      >.page-title-block,
+      >.page-header-title-wrapper {
+        width: auto !important;
+        flex: 0 1 auto !important;
+      }
+
+      .crud-header-actions,
+      .crud-actions-wrapper {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        width: auto !important;
+        gap: 0.5rem !important;
+        flex-wrap: wrap !important;
+
+        >.v-btn,
+        .v-btn {
+          width: auto !important;
+          min-width: unset !important;
+        }
+      }
+    }
+  }
+}
+
+// ESTANDARIZACIÓN GLOBAL DE FILTROS RÁPIDOS (Socios, Transferencias, Nómina)
+.finance-filter-container {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 0.5rem !important;
+  width: auto !important;
+  flex-wrap: nowrap !important;
+}
+
+.finance-filter-label {
+  white-space: nowrap !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity, 0.7)) !important;
+  margin-right: 0.25rem !important;
+  flex-shrink: 0 !important;
+}
+
+.finance-filter-btn-group,
+.employee-filter-btn-group {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.45rem !important;
+  width: auto !important;
+  flex-shrink: 0 !important;
+
+  >.v-btn,
+  .v-btn {
+    width: auto !important;
+    min-width: unset !important;
+    white-space: nowrap !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+  }
+}
+
+@media (min-width: 961px) {
+  .finance-filter-container {
+    justify-content: flex-end !important;
+    width: auto !important;
+    margin-left: auto !important;
+  }
+
+  .finance-filter-btn-group,
+  .employee-filter-btn-group {
+    width: auto !important;
+    display: inline-flex !important;
+    justify-content: flex-end !important;
+  }
+}
+
+// REGLA DE MÓVIL ($vuetify.display.smAndDown <= 960px):
+// 1. FILA SUPERIOR: Ícono + Título a Ancho Completo (100% / flex-grow-1, sin cortarse)
+// 2. FILA INFERIOR: Botón de Acción Principal y secundarios a Ancho Completo (block / w-100)
+@media (max-width: 960px) {
+  .page-content-container {
+
+    // Contenedor principal de la cabecera
+    >*>.d-flex.justify-space-between,
+    >*>div>.d-flex.justify-space-between,
+    >div>.d-flex.justify-space-between,
+    .page-header-wrapper,
+    .crud-header-wrapper {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      width: 100% !important;
+      margin-bottom: var(--app-header-margin-bottom) !important;
+      gap: 0.55rem !important;
+
+      // 1. FILA SUPERIOR (Ícono + Título a Ancho Completo)
+      >div:first-child,
+      >.page-title-block,
+      >.page-header-title-wrapper {
+        width: 100% !important;
+        flex: 1 1 100% !important;
+        flex-grow: 1 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        gap: 8px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+
+        h1,
+        .page-title,
+        .operations-page-title {
+          width: 100% !important;
+          max-width: 100% !important;
+          flex: 1 1 auto !important;
+          display: flex !important;
+          align-items: center !important;
+          font-size: var(--app-page-title-font-size) !important;
+          line-height: var(--app-page-title-line-height) !important;
+          white-space: normal !important;
+          word-break: normal !important;
+          overflow: visible !important;
+          text-overflow: clip !important;
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+
+        // Subtítulos ocultos en móvil para mantener la fila superior limpia
+        p {
+          display: none !important;
+        }
+
+        // Insignias o pills pequeñas permitidas al lado del título
+        .status-pill-clean,
+        .status-transfer,
+        .v-badge {
+          font-size: 0.72rem !important;
+          padding: 2px 6px !important;
+          margin-left: 6px !important;
+          flex-shrink: 0 !important;
+          white-space: nowrap !important;
+        }
+      }
+
+      // 2. FILA INFERIOR (Botón de Acción Principal y Controles a Ancho Completo)
+      .crud-header-actions,
+      .crud-actions-wrapper {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        width: 100% !important;
+        flex: 1 1 100% !important;
+        gap: 0.45rem !important;
+        margin-top: 0.15rem !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+
+        // Botón principal y secundarios a 100% de ancho (block / w-100)
+        >.v-btn,
+        .v-btn {
+          width: 100% !important;
+          min-width: 100% !important;
+          max-width: 100% !important;
+          display: flex !important;
+          justify-content: center !important;
+          align-items: center !important;
+          min-height: 42px !important;
+          height: 42px !important;
+          font-size: 0.85rem !important;
+          font-weight: 700 !important;
+          border-radius: 8px !important;
+          padding-left: 12px !important;
+          padding-right: 12px !important;
+          margin: 0 !important;
+          box-shadow: 0 2px 8px rgba(var(--v-theme-primary), 0.25) !important;
+
+          .v-btn__content {
+            width: 100% !important;
+            justify-content: center !important;
+            white-space: nowrap !important;
+            overflow: visible !important;
+            text-overflow: clip !important;
+          }
+
+          .v-icon,
+          .v-btn__prepend {
+            font-size: 18px !important;
+            margin-inline-end: 6px !important;
+          }
+        }
+
+        .custom-date-input-wrap,
+        .custom-date-container {
+          width: 100% !important;
+          justify-content: center !important;
+          min-height: 42px !important;
+        }
+      }
+    }
+  }
+
+  // Grupos de botones de filtro en móvil
+  .finance-filter-container {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.4rem !important;
+  }
+
+  .finance-filter-label {
+    display: none !important;
+  }
+
+  .employee-filter-btn-group,
+  .finance-filter-btn-group {
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 0.4rem !important;
+
+    >.v-btn,
+    .v-btn {
+      width: 100% !important;
+      min-width: 0 !important;
+      padding: 0 4px !important;
+      font-size: 0.76rem !important;
+      letter-spacing: -0.01em !important;
+      justify-content: center !important;
+
+      .v-icon,
+      .v-btn__prepend {
+        display: none !important;
+      }
+    }
+  }
+}
+
+// C. PANTALLAS ULTRA PEQUEÑAS (<= 375px / iPhone SE)
+@media (max-width: 375px) {
+  .page-content-container {
+
+    >*>.d-flex.justify-space-between,
+    >*>div>.d-flex.justify-space-between,
+    >div>.d-flex.justify-space-between,
+    .dashboard-container>.d-flex.justify-space-between {
+      margin-bottom: var(--app-header-margin-bottom) !important;
+      gap: 0.35rem !important;
+
+      .crud-header-actions,
+      .crud-actions-wrapper {
+        gap: 0.35rem !important;
+
+        >.v-btn,
+        .v-btn {
+          min-height: 40px !important;
+          height: 40px !important;
+          font-size: 0.8rem !important;
+        }
+      }
+    }
+  }
+}
+
+// 1.1 STANDARDIZED LISTING ITEM ACTIONS (Mobile Cards in Finanzas & CRUDs)
+.listing-item-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  flex-wrap: nowrap !important;
+  flex-shrink: 0 !important;
+
+  .v-btn {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+    max-width: 34px !important;
+    max-height: 34px !important;
+    flex: 0 0 34px !important;
+    padding: 0 !important;
+    border-radius: 8px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease !important;
+
+    .v-icon {
+      font-size: 18px !important;
+      display: inline-flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+    }
+
+    &:active {
+      transform: scale(0.9) !important;
+    }
+  }
+}
+
+// Extra bottom clearance for mobile lists to avoid floating scroll-to-top button overlap
+@media (max-width: 960px) {
+  .mobile-card-list-container {
+    padding-bottom: 4.5rem !important;
+  }
+}
+
+// ==========================================================================
+// ESTANDARIZACIÓN GLOBAL DE BOTONES DE ACCIÓN EN FORMULARIOS Y DIÁLOGOS
+// ==========================================================================
+
+// 1. Reset Global del margen de Vuetify para que NINGÚN botón quede descuadrado (sin offset de 8px)
+.v-card-actions,
+.custom-dialog-card .v-card-actions,
+.dialog-actions-responsive,
+.form-actions-responsive {
+
+  .v-btn~.v-btn,
+  >.v-btn+.v-btn {
+    margin-inline-start: 0 !important;
+    margin-left: 0 !important;
+  }
+}
+
+// 2. PANTALLAS GRANDES Y ESCRITORIO (> 640px)
+// Botones alineados a la derecha, con misma altura, espaciado uniforme y SIN quebrar líneas
+@media (min-width: 641px) {
+
+  .v-dialog:not(.v-dialog--no-fullscreen) .v-card>.v-card-actions,
+  .v-dialog:not(.v-dialog--no-fullscreen) .v-card-actions,
+  .custom-dialog-card .v-card-actions,
+  .dialog-actions-responsive,
+  .form-actions-responsive {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 0.75rem !important;
+    flex-wrap: nowrap !important;
+    padding: 0.85rem 1.25rem !important;
+
+    >.v-btn:not(.v-pagination *),
+    .v-btn:not(.v-pagination *) {
+      min-height: 40px !important;
+      height: 40px !important;
+      width: auto !important;
+      min-width: 105px !important;
+      padding: 0 1.25rem !important;
+      font-weight: 700 !important;
+      font-size: 0.875rem !important;
+      border-radius: 8px !important;
+      margin: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      flex-shrink: 0 !important;
+    }
+
+    >.v-spacer,
+    .v-spacer {
+      flex-grow: 1 !important;
+    }
+  }
+}
+
+// 3. DIÁLOGOS & MODALES: Sticky Bottom Footer en Móvil/Tablet (<= 960px)
+@media (max-width: 960px) {
+
+  .v-dialog:not(.v-dialog--no-fullscreen) .v-card>.v-card-actions,
+  .v-dialog:not(.v-dialog--no-fullscreen) .v-card-actions,
+  .custom-dialog-card .v-card-actions {
+    position: sticky !important;
+    bottom: 0 !important;
+    z-index: 50 !important;
+    background: var(--bg-surface, rgb(var(--v-theme-surface))) !important;
+    border-top: 1px solid var(--border-glass, rgba(var(--v-border-color), 0.12)) !important;
+    box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.12) !important;
+    border-bottom-left-radius: 20px !important;
+    border-bottom-right-radius: 20px !important;
+  }
+
+  .custom-dialog-header-primary,
+  .product-quick-header,
+  .sale-dialog-header-banner {
+    border-top-left-radius: 20px !important;
+    border-top-right-radius: 20px !important;
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+    padding: 1.25rem 1rem !important;
+  }
+}
+
+// 4. MÓVIL Y DISPOSITIVOS TOUCH (<= 640px)
+// Par de botones perfectamente simétricos (50% / 50% cada uno), misma altura, mismo radio y totalmente alineados.
+@media (max-width: 640px) {
+
+  .v-dialog .v-card>.v-card-actions,
+  .v-dialog .v-card-actions,
+  .custom-dialog-card .v-card-actions,
+  .dialog-actions-responsive,
+  .form-actions-responsive {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    gap: 0.5rem !important;
+    padding: 0.75rem 1rem !important;
+    box-sizing: border-box !important;
+
+    // Par de botones ocupan exactamente 50% cada uno sin descuadre
+    >.v-btn:not(.v-pagination *),
+    .v-btn:not(.v-pagination *) {
+      flex: 1 1 0 !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      min-height: 42px !important;
+      height: 42px !important;
+      margin: 0 !important;
+      padding: 0 0.5rem !important;
+      justify-content: center !important;
+      align-items: center !important;
+      font-weight: 700 !important;
+      font-size: 0.84rem !important;
+      border-radius: 8px !important;
+      box-sizing: border-box !important;
+
+      .v-btn__content {
+        max-width: 100% !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+        justify-content: center !important;
+      }
+
+      .v-icon {
+        font-size: 16px !important;
+        margin-inline-end: 4px !important;
+      }
+    }
+
+    // Si solo hay 1 botón (ej: Cerrar / Entendido), toma el 100%
+    >.v-btn:only-child,
+    .v-btn:only-child {
+      flex: 1 1 100% !important;
+      max-width: 100% !important;
+    }
+
+    // Si hay 3 o más botones, se apilan verticalmente al 100% de ancho
+    &:has(> .v-btn:nth-child(3)),
+    &.has-many-buttons {
+      flex-direction: column !important;
+      gap: 0.5rem !important;
+
+      >.v-btn,
+      .v-btn {
+        width: 100% !important;
+        flex: 1 1 auto !important;
+      }
+    }
+
+    >.v-spacer,
+    .v-spacer {
+      display: none !important;
+    }
+  }
+
+  .custom-dialog-card {
+    .v-card-text {
+      padding: 1rem !important;
+    }
+  }
+}
+
+// 3. TABLAS RESPONSIVAS CON SCROLL SUAVE
+@media (max-width: 960px) {
+
+  .v-table__wrapper,
+  .responsive-table-wrapper,
+  .products-modern-table,
+  .v-table {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: thin;
+  }
+}
+
+// ==========================================================================
+// BOTONES DE ACCIÓN DE ARQUEO DE CAJA RESPONSIVOS
+// ==========================================================================
+.arqueo-action-buttons {
+  width: 100% !important;
+
+  .v-btn~.v-btn,
+  >.v-btn+.v-btn {
+    margin-inline-start: 0 !important;
+    margin-left: 0 !important;
+  }
+
+  >.v-btn,
+  .v-btn,
+  .arqueo-btn {
+    width: 100% !important;
+    min-height: 44px !important;
+    height: 44px !important;
+    font-size: 0.95rem !important;
+    font-weight: 700 !important;
+    border-radius: 8px !important;
+    margin: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 960px) {
+  .arqueo-action-buttons {
+    flex-direction: row !important;
+    gap: 0.75rem !important;
+
+    >.v-btn,
+    .v-btn,
+    .arqueo-btn {
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      max-width: 50% !important;
+      width: 100% !important;
+    }
+  }
+}
+
+// ==========================================================================
+// ESTANDARIZACIÓN GLOBAL DE PAGINACIÓN (.v-pagination)
+// ==========================================================================
+.v-pagination {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  user-select: none !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+
+  .v-pagination__list {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    list-style: none !important;
+    border: none !important;
+    background: transparent !important;
+  }
+
+  // Elementos contenedores (li): CERO bordes, CERO recuadros, CERO sombras
+  .v-pagination__item,
+  .v-pagination__first,
+  .v-pagination__prev,
+  .v-pagination__next,
+  .v-pagination__last {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+
+    &.v-pagination__item--is-active {
+      border: none !important;
+      outline: none !important;
+      background: transparent !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+    }
+  }
+
+  // Todos los botones de paginación: perfectamente circulares y sin bordes/recuadros
+  .v-btn {
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    border-radius: 50% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 0.875rem !important;
+    font-weight: 600 !important;
+    flex: 0 0 36px !important;
+    box-shadow: none !important;
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    color: var(--text-primary, #334155) !important;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+
+    .v-btn__content {
+      font-size: 0.875rem !important;
+      line-height: 1 !important;
+      color: inherit !important;
+    }
+
+    .v-btn__overlay,
+    .v-btn__underlay {
+      opacity: 0 !important;
+      display: none !important;
+    }
+
+    &:hover:not(:disabled) {
+      background: rgba(102, 108, 255, 0.1) !important;
+      color: var(--text-active, #5C61E6) !important;
+      transform: translateY(-1px);
+    }
+
+    &:disabled {
+      opacity: 0.35 !important;
+      cursor: not-allowed !important;
+    }
+  }
+
+  // Ítem ACTIVO (Seleccionado): Círculo coloreado según el tema con número blanco
+  .v-pagination__item--is-active .v-btn,
+  .v-pagination__item .v-btn[aria-current="page"],
+  .v-pagination__item .v-btn[aria-label*="Current page"],
+  .v-pagination__item .v-btn[aria-label*="Página actual"],
+  .v-pagination__item .v-btn.v-btn--active,
+  .v-btn.v-pagination__item--is-active {
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    border-radius: 50% !important;
+    border: none !important;
+    outline: none !important;
+    background: rgb(var(--v-theme-primary, 102, 108, 255)) !important;
+    background-color: rgb(var(--v-theme-primary, 102, 108, 255)) !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 10px rgba(var(--v-theme-primary, 102, 108, 255), 0.35) !important;
+    transform: none !important;
+
+    .v-btn__content {
+      color: #ffffff !important;
+      -webkit-text-fill-color: #ffffff !important;
+      font-weight: 700 !important;
+      font-size: 0.875rem !important;
+    }
+
+    * {
+      color: #ffffff !important;
+      -webkit-text-fill-color: #ffffff !important;
+    }
+  }
+}
+
+// Adaptación por temas de la paginación:
+// En tema oscuro predeterminado y transparentes oscuros: números blancos y sin bordes
+[data-theme="dark"] .v-pagination,
+.v-theme--dark .v-pagination,
+[data-theme="dark-glass"] .v-pagination,
+[data-theme="semi-dark-glass"] .v-pagination,
+[data-theme="ocean-glass"] .v-pagination,
+[data-theme="emerald-glass"] .v-pagination,
+[data-theme="purple-glass"] .v-pagination {
+
+  .v-pagination__item,
+  .v-pagination__first,
+  .v-pagination__prev,
+  .v-pagination__next,
+  .v-pagination__last {
+    border: none !important;
+    background: transparent !important;
+  }
+
+  .v-btn {
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
+    color: rgba(255, 255, 255, 0.85) !important;
+
+    .v-btn__content {
+      color: rgba(255, 255, 255, 0.85) !important;
+    }
+
+    .v-icon,
+    i,
+    svg {
+      color: rgba(255, 255, 255, 0.85) !important;
+      fill: rgba(255, 255, 255, 0.85) !important;
+    }
+
+    &:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.12) !important;
+      color: #ffffff !important;
+
+      .v-btn__content,
+      .v-icon,
+      i,
+      svg {
+        color: #ffffff !important;
+        fill: #ffffff !important;
+      }
+    }
+  }
+
+  .v-pagination__item--is-active .v-btn,
+  .v-pagination__item .v-btn[aria-current="page"],
+  .v-pagination__item .v-btn[aria-label*="Current page"],
+  .v-pagination__item .v-btn[aria-label*="Página actual"],
+  .v-pagination__item .v-btn.v-btn--active,
+  .v-btn.v-pagination__item--is-active {
+    background: rgb(var(--v-theme-primary, 102, 108, 255)) !important;
+    background-color: rgb(var(--v-theme-primary, 102, 108, 255)) !important;
+    color: #ffffff !important;
+    border: none !important;
+    outline: none !important;
+    border-radius: 50% !important;
+
+    .v-btn__content {
+      color: #ffffff !important;
+      -webkit-text-fill-color: #ffffff !important;
+      font-weight: 700 !important;
+    }
+
+    * {
+      color: #ffffff !important;
+      -webkit-text-fill-color: #ffffff !important;
+    }
+  }
+}
+
+// Tema Claro Transparente
+[data-theme="light-glass"] .v-pagination {
+
+  .v-pagination__item,
+  .v-pagination__first,
+  .v-pagination__prev,
+  .v-pagination__next,
+  .v-pagination__last {
+    border: none !important;
+    background: transparent !important;
+  }
+
+  .v-btn {
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
+    color: #1e293b !important;
+
+    &:hover:not(:disabled) {
+      background: rgba(0, 0, 0, 0.06) !important;
+      color: #0f172a !important;
+    }
+  }
+
+  .v-pagination__item--is-active .v-btn,
+  .v-pagination__item .v-btn[aria-current="page"],
+  .v-pagination__item .v-btn[aria-label*="Current page"],
+  .v-pagination__item .v-btn[aria-label*="Página actual"],
+  .v-pagination__item .v-btn.v-btn--active,
+  .v-btn.v-pagination__item--is-active {
+    background: rgb(var(--v-theme-primary, 102, 108, 255)) !important;
+    color: #ffffff !important;
+    border: none !important;
+    outline: none !important;
+    border-radius: 50% !important;
+
+    .v-btn__content {
+      color: #ffffff !important;
+      -webkit-text-fill-color: #ffffff !important;
+      font-weight: 700 !important;
+    }
+
+    * {
+      color: #ffffff !important;
+      -webkit-text-fill-color: #ffffff !important;
+    }
+  }
+}
+
+// Tema Taller (taller): Circular con fondo vino y número blanco
+[data-theme="taller"] .v-pagination,
+.v-theme--taller .v-pagination {
+
+  .v-pagination__item,
+  .v-pagination__first,
+  .v-pagination__prev,
+  .v-pagination__next,
+  .v-pagination__last {
+    border: none !important;
+    background: transparent !important;
+  }
+
+  .v-btn {
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
+    color: #1e293b !important;
+
+    &:hover:not(:disabled) {
+      background: rgba(138, 21, 56, 0.08) !important;
+      color: #8A1538 !important;
+    }
+  }
+
+  .v-pagination__item--is-active .v-btn,
+  .v-pagination__item .v-btn[aria-current="page"],
+  .v-pagination__item .v-btn[aria-label*="Current page"],
+  .v-pagination__item .v-btn[aria-label*="Página actual"],
+  .v-pagination__item .v-btn.v-btn--active,
+  .v-btn.v-pagination__item--is-active {
+    background: linear-gradient(135deg, #8A1538 0%, #600A1F 100%) !important;
+    background-color: #8A1538 !important;
+    border: none !important;
+    outline: none !important;
+    border-radius: 50% !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 10px rgba(138, 21, 56, 0.35) !important;
+
+    .v-btn__content {
+      color: #ffffff !important;
+      -webkit-text-fill-color: #ffffff !important;
+      font-weight: 700 !important;
+    }
+
+    * {
+      color: #ffffff !important;
+      -webkit-text-fill-color: #ffffff !important;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .v-pagination {
+    .v-pagination__list {
+      gap: 3px !important;
+    }
+
+    .v-btn {
+      width: 30px !important;
+      min-width: 30px !important;
+      max-width: 30px !important;
+      height: 30px !important;
+      min-height: 30px !important;
+      max-height: 30px !important;
+      font-size: 0.75rem !important;
+      flex: 0 0 30px !important;
+
+      .v-btn__content {
+        font-size: 0.75rem !important;
+      }
+    }
+  }
+}
+
+// ==========================================================================
+// ESTANDARIZACIÓN VISUAL VIBRANTE: KPIS, ENCABEZADOS E ICONOS EN LISTADOS
+// ==========================================================================
+
+// 1. Núcleo de V-Avatar y V-Icon (Reactivación de color en variantes tonales)
+.v-avatar {
+  .v-icon {
+    color: currentColor !important;
+    fill: currentColor !important;
+    opacity: 1 !important;
+  }
+
+  &.v-avatar--variant-tonal {
+    .v-avatar__underlay {
+      background-color: currentColor !important;
+      opacity: 0.14 !important;
+    }
+  }
+
+  &.text-primary,
+  &.bg-primary {
+    background: rgba(102, 108, 255, 0.12) !important;
+    color: #666CFF !important;
+    border: 1px solid rgba(102, 108, 255, 0.24) !important;
+
+    .v-icon {
+      color: #666CFF !important;
+      fill: #666CFF !important;
+    }
+  }
+
+  &.text-success,
+  &.bg-success {
+    background: rgba(16, 185, 129, 0.12) !important;
+    color: #10B981 !important;
+    border: 1px solid rgba(16, 185, 129, 0.24) !important;
+
+    .v-icon {
+      color: #10B981 !important;
+      fill: #10B981 !important;
+    }
+  }
+
+  &.text-warning,
+  &.bg-warning {
+    background: rgba(245, 158, 11, 0.14) !important;
+    color: #F59E0B !important;
+    border: 1px solid rgba(245, 158, 11, 0.28) !important;
+
+    .v-icon {
+      color: #F59E0B !important;
+      fill: #F59E0B !important;
+    }
+  }
+
+  &.text-info,
+  &.bg-info {
+    background: rgba(14, 165, 233, 0.12) !important;
+    color: #0EA5E9 !important;
+    border: 1px solid rgba(14, 165, 233, 0.24) !important;
+
+    .v-icon {
+      color: #0EA5E9 !important;
+      fill: #0EA5E9 !important;
+    }
+  }
+
+  &.text-error,
+  &.bg-error {
+    background: rgba(239, 68, 68, 0.12) !important;
+    color: #EF4444 !important;
+    border: 1px solid rgba(239, 68, 68, 0.24) !important;
+
+    .v-icon {
+      color: #EF4444 !important;
+      fill: #EF4444 !important;
+    }
+  }
+
+  &.text-secondary,
+  &.bg-secondary {
+    background: rgba(100, 116, 139, 0.10) !important;
+    color: #64748B !important;
+    border: 1px solid rgba(100, 116, 139, 0.20) !important;
+
+    .v-icon {
+      color: #64748B !important;
+      fill: #64748B !important;
+    }
+  }
+}
+
+// 2. Tarjetas de Métricas Rápidas (KPIs) en Listados
+.kpi-stat-card {
+  transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  background-color: var(--bg-surface, #ffffff) !important;
+  border: 1px solid rgba(var(--v-border-color), 0.12) !important;
+  border-radius: 14px !important;
+  position: relative !important;
+  overflow: hidden !important;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08) !important;
+    border-color: rgba(var(--v-theme-primary), 0.35) !important;
+
+    .v-avatar {
+      transform: scale(1.05);
+    }
+  }
+
+  // Encabezado / Título de la tarjeta KPI
+  .text-caption {
+    font-size: 0.76rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.04em !important;
+    text-transform: uppercase !important;
+    color: var(--text-secondary, #64748b) !important;
+    margin-bottom: 2px !important;
+    line-height: 1.2 !important;
+  }
+
+  // Cifras numéricas vivas y con contraste
+  .text-h6 {
+    font-size: 1.45rem !important;
+    font-weight: 800 !important;
+    line-height: 1.25 !important;
+    letter-spacing: -0.02em !important;
+
+    &.text-high-emphasis,
+    &:not([class*="text-"]) {
+      color: var(--text-primary, #1e293b) !important;
+    }
+
+    &.text-success {
+      color: #10B981 !important;
+    }
+
+    &.text-warning {
+      color: #F59E0B !important;
+    }
+
+    &.text-info {
+      color: #0EA5E9 !important;
+    }
+
+    &.text-primary {
+      color: #666CFF !important;
+    }
+
+    &.text-error {
+      color: #EF4444 !important;
+    }
+
+    span.text-caption,
+    span.text-disabled {
+      font-size: 0.74rem !important;
+      font-weight: 500 !important;
+      letter-spacing: normal !important;
+      color: var(--text-muted, #94a3b8) !important;
+    }
+  }
+
+  .v-avatar {
+    border-radius: 12px !important;
+    transition: transform 0.2s ease !important;
+  }
+}
+
+// 3. Encabezados de página y avatar de título en listados
+.page-header-avatar,
+.page-title-avatar,
+h1 .v-avatar {
+  background: rgba(102, 108, 255, 0.12) !important;
+  color: #666CFF !important;
+  border: 1px solid rgba(102, 108, 255, 0.24) !important;
+
+  .v-icon {
+    color: #666CFF !important;
+    fill: #666CFF !important;
+    opacity: 1 !important;
+  }
+}
+
+// 4. Iconos en Sección de Filtros y Búsqueda
+.v-card {
+  .v-card-text {
+
+    .ri-filter-3-line,
+    .ri-filter-line,
+    .ri-filter-2-line {
+      color: #666CFF !important;
+      opacity: 1 !important;
+    }
+  }
+}
+
+// 5. Botones de acción en tablas de listados (Ver, Editar, WhatsApp, Eliminar, Más) - ESTILO TONAL ELEGANTE
+.v-table td .v-btn,
+td .d-flex .v-btn,
+.listing-item-actions .v-btn,
+.table-actions .v-btn,
+.action-btn {
+  border-radius: 8px !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  box-shadow: none !important;
+
+  // Botón INFO (Ver Ficha / Detalle)
+  &.bg-info,
+  &.text-info,
+  &[color="info"],
+  &.v-btn--color-info {
+    background-color: rgba(14, 165, 233, 0.12) !important;
+    color: #0284c7 !important;
+    border: 1px solid rgba(14, 165, 233, 0.28) !important;
+
+    .v-icon,
+    i,
+    svg {
+      color: #0284c7 !important;
+      fill: #0284c7 !important;
+      opacity: 1 !important;
+    }
+
+    &:hover {
+      background-color: rgba(14, 165, 233, 0.22) !important;
+      border-color: rgba(14, 165, 233, 0.50) !important;
+      transform: translateY(-1.5px) !important;
+      box-shadow: 0 3px 8px rgba(14, 165, 233, 0.18) !important;
+    }
+  }
+
+  // Botón WARNING (Editar Registro)
+  &.bg-warning,
+  &.text-warning,
+  &[color="warning"],
+  &.v-btn--color-warning {
+    background-color: rgba(245, 158, 11, 0.14) !important;
+    color: #d97706 !important;
+    border: 1px solid rgba(245, 158, 11, 0.32) !important;
+
+    .v-icon,
+    i,
+    svg {
+      color: #d97706 !important;
+      fill: #d97706 !important;
+      opacity: 1 !important;
+    }
+
+    &:hover {
+      background-color: rgba(245, 158, 11, 0.25) !important;
+      border-color: rgba(245, 158, 11, 0.55) !important;
+      transform: translateY(-1.5px) !important;
+      box-shadow: 0 3px 8px rgba(245, 158, 11, 0.20) !important;
+    }
+  }
+
+  // Botón ERROR (Eliminar)
+  &.bg-error,
+  &.text-error,
+  &[color="error"],
+  &.v-btn--color-error {
+    background-color: rgba(239, 68, 68, 0.12) !important;
+    color: #dc2626 !important;
+    border: 1px solid rgba(239, 68, 68, 0.28) !important;
+
+    .v-icon,
+    i,
+    svg {
+      color: #dc2626 !important;
+      fill: #dc2626 !important;
+      opacity: 1 !important;
+    }
+
+    &:hover {
+      background-color: rgba(239, 68, 68, 0.22) !important;
+      border-color: rgba(239, 68, 68, 0.50) !important;
+      transform: translateY(-1.5px) !important;
+      box-shadow: 0 3px 8px rgba(239, 68, 68, 0.18) !important;
+    }
+  }
+
+  // Botón SUCCESS (WhatsApp / Cobros / Completar)
+  &.bg-success,
+  &.text-success,
+  &[color="success"],
+  &.v-btn--color-success {
+    background-color: rgba(16, 185, 129, 0.12) !important;
+    color: #059669 !important;
+    border: 1px solid rgba(16, 185, 129, 0.28) !important;
+
+    .v-icon,
+    i,
+    svg {
+      color: #059669 !important;
+      fill: #059669 !important;
+      opacity: 1 !important;
+    }
+
+    &:hover {
+      background-color: rgba(16, 185, 129, 0.22) !important;
+      border-color: rgba(16, 185, 129, 0.50) !important;
+      transform: translateY(-1.5px) !important;
+      box-shadow: 0 3px 8px rgba(16, 185, 129, 0.18) !important;
+    }
+  }
+
+  // Botón PRIMARY (Historial / Acciones principales)
+  &.bg-primary,
+  &.text-primary,
+  &[color="primary"],
+  &.v-btn--color-primary {
+    background-color: rgba(102, 108, 255, 0.12) !important;
+    color: #5C61E6 !important;
+    border: 1px solid rgba(102, 108, 255, 0.28) !important;
+
+    .v-icon,
+    i,
+    svg {
+      color: #5C61E6 !important;
+      fill: #5C61E6 !important;
+      opacity: 1 !important;
+    }
+
+    &:hover {
+      background-color: rgba(102, 108, 255, 0.22) !important;
+      border-color: rgba(102, 108, 255, 0.50) !important;
+      transform: translateY(-1.5px) !important;
+      box-shadow: 0 3px 8px rgba(102, 108, 255, 0.18) !important;
+    }
+  }
+
+  // Botón SECONDARY (Más Opciones)
+  &.bg-secondary,
+  &.text-secondary,
+  &[color="secondary"],
+  &.v-btn--color-secondary {
+    background-color: rgba(100, 116, 139, 0.10) !important;
+    color: #475569 !important;
+    border: 1px solid rgba(100, 116, 139, 0.22) !important;
+
+    .v-icon,
+    i,
+    svg {
+      color: #475569 !important;
+      fill: #475569 !important;
+      opacity: 1 !important;
+    }
+
+    &:hover {
+      background-color: rgba(100, 116, 139, 0.18) !important;
+      border-color: rgba(100, 116, 139, 0.40) !important;
+      transform: translateY(-1.5px) !important;
+      box-shadow: 0 3px 8px rgba(100, 116, 139, 0.12) !important;
+    }
+  }
+
+  // Desactivar opacidad excesiva del overlay de vuetify para preservar el tonal limpio
+  .v-btn__overlay {
+    opacity: 0 !important;
+  }
+}
+
+// 6. Iconos en celdas de las tablas de listados
+.v-table {
+
+  // Iniciales de clientes y personas en tablas
+  .v-avatar {
+    font-weight: 700 !important;
+    font-size: 0.82rem !important;
+
+    &.text-primary,
+    &.bg-primary {
+      background: rgba(102, 108, 255, 0.12) !important;
+      color: #5C61E6 !important;
+      border: 1px solid rgba(102, 108, 255, 0.22) !important;
+    }
+  }
+
+  // Iconos informativos en celdas
+  .ri-mail-line,
+  .ri-mail-fill {
+    color: #0284c7 !important;
+    opacity: 0.9 !important;
+  }
+
+  .ri-phone-line,
+  .ri-phone-fill {
+    color: #059669 !important;
+    opacity: 0.9 !important;
+  }
+
+  .ri-map-pin-line,
+  .ri-map-pin-fill {
+    color: #d97706 !important;
+    opacity: 0.9 !important;
+  }
+
+  .ri-calendar-line,
+  .ri-time-line {
+    color: #7c3aed !important;
+    opacity: 0.9 !important;
+  }
+
+  .ri-roadster-line,
+  .ri-car-line {
+    color: #666CFF !important;
+    opacity: 0.9 !important;
+  }
+
+  .ri-user-line,
+  .ri-user-smile-line,
+  .ri-team-line {
+    color: #666CFF !important;
+    opacity: 0.9 !important;
+  }
+
+  .ri-price-tag-3-line,
+  .ri-money-dollar-circle-line {
+    color: #059669 !important;
+    opacity: 0.9 !important;
+  }
+}
+
+// 7. Adaptaciones específicas para el tema del taller
+[data-theme="taller"],
+.v-application.v-theme--taller {
+
+  .page-header-avatar,
+  .page-title-avatar,
+  h1 .v-avatar {
+    background: rgba(138, 21, 56, 0.12) !important;
+    color: #8A1538 !important;
+    border: 1px solid rgba(138, 21, 56, 0.24) !important;
+
+    .v-icon {
+      color: #8A1538 !important;
+      fill: #8A1538 !important;
+    }
+  }
+
+  .kpi-stat-card {
+
+    .v-avatar.text-primary,
+    .v-avatar.bg-primary {
+      background: rgba(138, 21, 56, 0.12) !important;
+      color: #8A1538 !important;
+      border: 1px solid rgba(138, 21, 56, 0.24) !important;
+
+      .v-icon {
+        color: #8A1538 !important;
+        fill: #8A1538 !important;
+      }
+    }
+
+    .text-h6.text-primary {
+      color: #8A1538 !important;
+    }
+  }
+
+  .v-card .v-card-text {
+
+    .ri-filter-3-line,
+    .ri-filter-line,
+    .ri-filter-2-line {
+      color: #8A1538 !important;
+    }
+  }
+
+  .v-table .v-avatar.text-primary {
+    background: rgba(138, 21, 56, 0.12) !important;
+    color: #8A1538 !important;
+    border: 1px solid rgba(138, 21, 56, 0.22) !important;
+  }
+}
+
+// 8. Adaptaciones para temas oscuros
+[data-theme="dark"],
+[data-theme="dark-glass"],
+[data-theme="semi-dark-glass"],
+.v-application.v-theme--dark,
+.v-application.v-theme--dark-glass,
+.v-application.v-theme--semi-dark-glass {
+  .kpi-stat-card {
+    background-color: var(--bg-surface, #2F3349) !important;
+    border-color: rgba(255, 255, 255, 0.10) !important;
+
+    .text-caption {
+      color: rgba(234, 234, 255, 0.75) !important;
+    }
+
+    .text-h6.text-high-emphasis,
+    .text-h6:not([class*="text-"]) {
+      color: #ffffff !important;
+    }
+
+    .text-h6.text-success {
+      color: #34d399 !important;
+    }
+
+    .text-h6.text-warning {
+      color: #fbbf24 !important;
+    }
+
+    .text-h6.text-info {
+      color: #38bdf8 !important;
+    }
+
+    .text-h6.text-primary {
+      color: #a78bfa !important;
+    }
+
+    .text-h6.text-error {
+      color: #f87171 !important;
+    }
+
+    .v-avatar.text-primary {
+      background: rgba(115, 103, 240, 0.20) !important;
+      color: #a78bfa !important;
+      border-color: rgba(115, 103, 240, 0.35) !important;
+
+      .v-icon {
+        color: #a78bfa !important;
+        fill: #a78bfa !important;
+      }
+    }
+
+    .v-avatar.text-success {
+      background: rgba(34, 197, 94, 0.20) !important;
+      color: #4ade80 !important;
+      border-color: rgba(34, 197, 94, 0.35) !important;
+
+      .v-icon {
+        color: #4ade80 !important;
+        fill: #4ade80 !important;
+      }
+    }
+
+    .v-avatar.text-warning {
+      background: rgba(245, 158, 11, 0.22) !important;
+      color: #fbbf24 !important;
+      border-color: rgba(245, 158, 11, 0.38) !important;
+
+      .v-icon {
+        color: #fbbf24 !important;
+        fill: #fbbf24 !important;
+      }
+    }
+
+    .v-avatar.text-info {
+      background: rgba(14, 165, 233, 0.20) !important;
+      color: #38bdf8 !important;
+      border-color: rgba(14, 165, 233, 0.35) !important;
+
+      .v-icon {
+        color: #38bdf8 !important;
+        fill: #38bdf8 !important;
+      }
+    }
+  }
+
+  .v-table {
+    .v-avatar.text-primary {
+      background: rgba(115, 103, 240, 0.20) !important;
+      color: #a78bfa !important;
+      border-color: rgba(115, 103, 240, 0.35) !important;
+    }
+  }
+
+  // Botones de acción en modo oscuro
+  .v-table td .v-btn,
+  td .d-flex .v-btn,
+  .listing-item-actions .v-btn,
+  .table-actions .v-btn,
+  .action-btn {
+
+    &.bg-info,
+    &.text-info,
+    &[color="info"] {
+      background-color: rgba(56, 189, 248, 0.16) !important;
+      color: #38bdf8 !important;
+      border-color: rgba(56, 189, 248, 0.35) !important;
+
+      .v-icon {
+        color: #38bdf8 !important;
+        fill: #38bdf8 !important;
+      }
+    }
+
+    &.bg-warning,
+    &.text-warning,
+    &[color="warning"] {
+      background-color: rgba(251, 191, 36, 0.16) !important;
+      color: #fbbf24 !important;
+      border-color: rgba(251, 191, 36, 0.35) !important;
+
+      .v-icon {
+        color: #fbbf24 !important;
+        fill: #fbbf24 !important;
+      }
+    }
+
+    &.bg-error,
+    &.text-error,
+    &[color="error"] {
+      background-color: rgba(248, 113, 113, 0.16) !important;
+      color: #f87171 !important;
+      border-color: rgba(248, 113, 113, 0.35) !important;
+
+      .v-icon {
+        color: #f87171 !important;
+        fill: #f87171 !important;
+      }
+    }
+
+    &.bg-success,
+    &.text-success,
+    &[color="success"] {
+      background-color: rgba(74, 222, 128, 0.16) !important;
+      color: #4ade80 !important;
+      border-color: rgba(74, 222, 128, 0.35) !important;
+
+      .v-icon {
+        color: #4ade80 !important;
+        fill: #4ade80 !important;
+      }
+    }
+
+    &.bg-primary,
+    &.text-primary,
+    &[color="primary"] {
+      background-color: rgba(167, 139, 250, 0.18) !important;
+      color: #a78bfa !important;
+      border-color: rgba(167, 139, 250, 0.35) !important;
+
+      .v-icon {
+        color: #a78bfa !important;
+        fill: #a78bfa !important;
+      }
+    }
+
+    &.bg-secondary,
+    &.text-secondary,
+    &[color="secondary"] {
+      background-color: rgba(148, 163, 184, 0.14) !important;
+      color: #cbd5e1 !important;
+      border-color: rgba(148, 163, 184, 0.28) !important;
+
+      .v-icon {
+        color: #cbd5e1 !important;
+        fill: #cbd5e1 !important;
+      }
+    }
+  }
+}
+

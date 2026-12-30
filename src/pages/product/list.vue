@@ -408,19 +408,22 @@ const buildQueryParams = () => {
   return query_params
 }
 
+const getAuthTokenQuery = () => {
+  const token = localStorage.getItem('token') || localStorage.getItem('accessToken') || ''
+
+  return token ? `&token=${encodeURIComponent(token)}` : ''
+}
+
 const downloadExcelCategory = () => {
-  console.log('Descargar Excel por Categoría')
-  window.open(getApiBaseUrl() + "products-excel?format=category&z=1" + buildQueryParams(), '_blank')
+  window.open(getApiBaseUrl() + "products-excel?format=category&z=1" + buildQueryParams() + getAuthTokenQuery(), '_blank')
 }
 
 const downloadExcelStandard = () => {
-  console.log('Descargar Excel Formato Estándar')
-  window.open(getApiBaseUrl() + "products-excel?format=standard&z=1" + buildQueryParams(), '_blank')
+  window.open(getApiBaseUrl() + "products-excel?format=standard&z=1" + buildQueryParams() + getAuthTokenQuery(), '_blank')
 }
 
 const downloadPdf = () => {
-  console.log('Descargar PDF por Categoría')
-  window.open(getApiBaseUrl() + "products-pdf?z=1" + buildQueryParams(), '_blank')
+  window.open(getApiBaseUrl() + "products-pdf?z=1" + buildQueryParams() + getAuthTokenQuery(), '_blank')
 }
 
 

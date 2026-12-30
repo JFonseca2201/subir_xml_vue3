@@ -78,14 +78,8 @@ const loadAccounts = async () => {
 
     // Calcular saldo total
     totalBalance.value = accounts.value.reduce((sum, account) => {
-      const balance = parseFloat(account.saldo_actual || 0)
-
-      console.log(`💰 Cuenta ${account.id}: saldo_actual=${account.saldo_actual}, parsed=${balance}`)
-
-      return sum + balance
+      return sum + parseFloat(account.saldo_actual || 0)
     }, 0)
-
-    console.log('💰 Saldo total calculado:', totalBalance.value)
   } catch (error) {
     console.error('❌ Error al cargar cuentas:', error)
     console.error('❌ Detalles del error:', error.response?.data)

@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, watch, onMounted, onActivated } from 'vue'
 import { $api } from '@/utils/api'
+import StandardSkeleton from '@/components/common/StandardSkeleton.vue'
 import { useGlobalToast } from '@/composables/useGlobalToast'
 import NoveltyFormDialog from '@/components/employees/attendance/NoveltyFormDialog.vue'
 import NoveltyVoucherDialog from '@/components/employees/attendance/NoveltyVoucherDialog.vue'
@@ -692,8 +693,8 @@ onActivated(() => {
     <VCard class="rounded-xl border overflow-hidden elevation-0 bg-surface">
       <!-- TABLA 1: BOLSA DE VACACIONES -->
       <template v-if="activeTab === 'balances'">
-        <div v-if="loadingSummary && summary.employees.length === 0" class="text-center py-10">
-          <VProgressCircular indeterminate color="primary" />
+        <div v-if="loadingSummary && summary.employees.length === 0" class="pa-4">
+          <StandardSkeleton :rows="6" :columns="6" />
         </div>
 
         <VTable v-else hover class="employees-modern-table overflow-x-auto">
@@ -833,8 +834,8 @@ onActivated(() => {
 
       <!-- TABLA 2: NOVEDADES Y PERMISOS -->
       <template v-else-if="activeTab === 'novelties'">
-        <div v-if="loadingNovelties" class="text-center py-10">
-          <VProgressCircular indeterminate color="primary" />
+        <div v-if="loadingNovelties" class="pa-4">
+          <StandardSkeleton :rows="6" :columns="5" />
         </div>
 
         <VTable v-else hover class="employees-modern-table overflow-x-auto">
@@ -959,8 +960,8 @@ onActivated(() => {
 
       <!-- TABLA 3: KARDEX DE VACACIONES -->
       <template v-else>
-        <div v-if="loadingMovements" class="text-center py-10">
-          <VProgressCircular indeterminate color="primary" />
+        <div v-if="loadingMovements" class="pa-4">
+          <StandardSkeleton :rows="6" :columns="5" />
         </div>
 
         <VTable v-else hover class="employees-modern-table overflow-x-auto">

@@ -1,0 +1,1876 @@
+// ==========================================================================
+// 8. SALES & INVOICE DOCUMENT TYPE CARDS & ITEMS TABLE SYSTEM
+// ==========================================================================
+
+// Document Type Selector Cards Grid (Factura, Nota de Venta, Cotización)
+.doc-type-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+.doc-type-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background-color: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 14px;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+
+  &:hover {
+    border-color: #cbd5e1;
+    background-color: #f8fafc;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  }
+
+  &.active-invoice {
+    background: linear-gradient(135deg, #ffffff 0%, #f5f7ff 100%);
+    border-color: #6366f1;
+    box-shadow: 0 4px 16px -2px rgba(99, 102, 241, 0.2), 0 2px 4px rgba(99, 102, 241, 0.08);
+
+    .invoice-icon {
+      background-color: #6366f1;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);
+    }
+
+    .doc-type-title {
+      color: #4338ca;
+    }
+
+    .radio-active-invoice {
+      color: #6366f1;
+    }
+
+    .doc-type-badge.badge-sri {
+      background-color: #e0e7ff;
+      color: #4338ca;
+    }
+  }
+
+  &.active-sale-note {
+    background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+    border-color: #10b981;
+    box-shadow: 0 4px 16px -2px rgba(16, 185, 129, 0.2), 0 2px 4px rgba(16, 185, 129, 0.08);
+
+    .note-icon {
+      background-color: #10b981;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+    }
+
+    .doc-type-title {
+      color: #047857;
+    }
+
+    .radio-active-note {
+      color: #10b981;
+    }
+
+    .doc-type-badge.badge-internal {
+      background-color: #d1fae5;
+      color: #065f46;
+    }
+  }
+
+  &.active-quote {
+    background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+    border-color: #0284c7;
+    box-shadow: 0 4px 16px -2px rgba(2, 132, 199, 0.2), 0 2px 4px rgba(2, 132, 199, 0.08);
+
+    .quote-icon {
+      background-color: #0284c7;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
+    }
+
+    .doc-type-title {
+      color: #0369a1;
+    }
+
+    .radio-active-quote {
+      color: #0284c7;
+    }
+
+    .doc-type-badge.badge-internal {
+      background-color: #e0f2fe;
+      color: #0369a1;
+    }
+  }
+}
+
+.doc-type-icon-wrapper {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f1f5f9;
+  color: #64748b;
+  transition: all 0.22s ease;
+  flex-shrink: 0;
+}
+
+.doc-type-title {
+  font-size: 0.925rem;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.25;
+  transition: color 0.2s ease;
+}
+
+.doc-type-desc {
+  font-size: 0.75rem;
+  color: #64748b;
+  margin-top: 2px;
+  line-height: 1.2;
+}
+
+.doc-type-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 20px;
+  letter-spacing: 0.2px;
+
+  &.badge-sri {
+    background-color: #e0e7ff;
+    color: #4338ca;
+  }
+
+  &.badge-internal {
+    background-color: #e2e8f0;
+    color: #475569;
+  }
+}
+
+.doc-type-radio {
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+// Compact Sales Items Table
+.custom-sales-items-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background-color: #ffffff;
+
+  thead tr th {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #475569;
+    letter-spacing: 0.4px;
+    padding: 9px 4px;
+    border-bottom: 1px solid #e2e8f0;
+    text-transform: uppercase;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .th-desc {
+    width: auto;
+    padding-left: 12px;
+  }
+
+  .th-qty {
+    width: 68px;
+  }
+
+  .th-price {
+    width: 74px;
+  }
+
+  .th-discount {
+    width: 72px;
+  }
+
+  .th-subtotal {
+    width: 76px;
+    padding-right: 6px;
+  }
+
+  .th-actions {
+    width: 48px;
+    padding-right: 12px;
+    text-align: center;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid #f1f5f9;
+    transition: background-color 0.15s ease;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &:hover {
+      background-color: #f8fafc;
+    }
+
+    td {
+      padding: 6px 4px;
+      vertical-align: middle;
+    }
+
+    .td-desc {
+      padding-left: 12px;
+    }
+
+    .td-subtotal {
+      padding-right: 6px;
+    }
+
+    .td-actions {
+      padding-right: 12px;
+      text-align: center;
+    }
+  }
+}
+
+.desc-content-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.item-title-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0f172a;
+  padding: 1px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  &:focus {
+    background-color: #f1f5f9;
+    border-radius: 4px;
+    padding: 1px 6px;
+  }
+}
+
+.item-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+
+  .meta-tag {
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+
+    &.tag-service {
+      color: #6366f1;
+    }
+
+    &.tag-product {
+      color: #0284c7;
+    }
+  }
+
+  .meta-stock {
+    font-size: 0.62rem;
+    color: #64748b;
+    background-color: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 4px;
+
+    &.stock-low {
+      color: #dc2626;
+      background-color: #fef2f2;
+    }
+  }
+
+  .meta-sku {
+    font-size: 0.62rem;
+    color: #94a3b8;
+  }
+}
+
+.qty-stepper-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f1f5f9;
+  border-radius: 6px;
+  padding: 1px;
+  gap: 1px;
+}
+
+.qty-mini-btn {
+  width: 18px;
+  height: 18px;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  cursor: pointer;
+  color: #4f46e5;
+  transition: all 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background-color: #ffffff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  }
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+}
+
+.qty-mini-val {
+  min-width: 14px;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.cell-input-wrapper {
+  display: inline-flex;
+  align-items: center;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 2px 4px;
+  transition: all 0.15s ease;
+  width: 100%;
+  max-width: 68px;
+
+  &:focus-within {
+    border-color: #6366f1;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15);
+  }
+
+  .cell-prefix {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #94a3b8;
+    margin-right: 2px;
+    user-select: none;
+  }
+
+  .cell-number-input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 0.78rem;
+    padding: 0;
+    min-width: 0;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    -moz-appearance: textfield;
+  }
+}
+
+.delete-item-btn {
+  opacity: 0.7;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+
+  &:hover {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+// ==========================================================================
+// 9. MODERN TABLES & PROVIDERS STYLES
+// ==========================================================================
+.providers-modern-table,
+.products-modern-table {
+  overflow-x: auto;
+}
+
+.provider-table-row {
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background-color: rgba(var(--v-theme-primary), 0.02) !important;
+  }
+}
+
+.kpi-stat-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border-color: rgba(var(--v-border-color), 0.1) !important;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(var(--v-theme-on-surface), 0.06);
+  }
+}
+
+.font-mono {
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace !important;
+}
+
+/* Pastillas de Estado (Status Pills) */
+.status-pill-clean {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 4px 10px !important;
+  border-radius: 9999px !important;
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  line-height: 1 !important;
+  letter-spacing: 0.03em !important;
+  text-transform: uppercase !important;
+
+  .status-dot {
+    width: 6px !important;
+    height: 6px !important;
+    border-radius: 50% !important;
+    flex-shrink: 0 !important;
+  }
+}
+
+.status-paid,
+.status-available {
+  background-color: #ecfdf5 !important;
+  color: #065f46 !important;
+  border: 1px solid #a7f3d0 !important;
+
+  .status-dot {
+    background-color: #10b981 !important;
+  }
+}
+
+.status-pending,
+.status-canceled {
+  background-color: #fef2f2 !important;
+  color: #991b1b !important;
+  border: 1px solid #fecaca !important;
+
+  .status-dot {
+    background-color: #ef4444 !important;
+  }
+}
+
+.status-partially_used {
+  background-color: #fffbeb !important;
+  color: #92400e !important;
+  border: 1px solid #fde68a !important;
+
+  .status-dot {
+    background-color: #f59e0b !important;
+  }
+}
+
+.status-fully_used,
+.status-liquidated {
+  background-color: #f1f5f9 !important;
+  color: #475569 !important;
+  border: 1px solid #cbd5e1 !important;
+
+  .status-dot {
+    background-color: #64748b !important;
+  }
+}
+
+.status-refunded {
+  background-color: #eff6ff !important;
+  color: #1e40af !important;
+  border: 1px solid #bfdbfe !important;
+
+  .status-dot {
+    background-color: #3b82f6 !important;
+  }
+}
+
+.supplier-credits-container {
+
+  .credits-table,
+  .usages-table {
+    border-collapse: separate;
+    border-spacing: 0;
+
+    th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+  }
+}
+
+.status-partial {
+  background-color: #fffbeb !important;
+  color: #92400e !important;
+  border: 1px solid #fde68a !important;
+
+  .status-dot {
+    background-color: #f59e0b !important;
+  }
+}
+
+.status-info {
+  background-color: #eff6ff !important;
+  color: #1e40af !important;
+  border: 1px solid #bfdbfe !important;
+
+  .status-dot {
+    background-color: #3b82f6 !important;
+  }
+}
+
+.status-secondary {
+  background-color: #f8fafc !important;
+  color: #475569 !important;
+  border: 1px solid #e2e8f0 !important;
+
+  .status-dot {
+    background-color: #94a3b8 !important;
+  }
+}
+
+.status-primary {
+  background-color: #eef2ff !important;
+  color: #4338ca !important;
+  border: 1px solid #c7d2fe !important;
+
+  .status-dot {
+    background-color: #6366f1 !important;
+  }
+}
+
+.status-quote {
+  background-color: #f0f9ff !important;
+  color: #0369a1 !important;
+  border: 1px solid #bae6fd !important;
+
+  .status-dot {
+    background-color: #0ea5e9 !important;
+  }
+}
+
+.status-transfer {
+  background-color: #eff6ff !important;
+  color: #1e40af !important;
+  border: 1px solid #bfdbfe !important;
+
+  .status-dot {
+    background-color: #3b82f6 !important;
+  }
+}
+
+.status-other {
+  background-color: #f8fafc !important;
+  color: #475569 !important;
+  border: 1px solid #e2e8f0 !important;
+
+  .status-dot {
+    background-color: #64748b !important;
+  }
+}
+
+// Document Type Badges
+.doc-type-badge-mini {
+  display: inline-flex !important;
+  align-items: center !important;
+  font-size: 0.68rem !important;
+  font-weight: 700 !important;
+  padding: 3px 8px !important;
+  border-radius: 6px !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  line-height: 1.2 !important;
+
+  &.doc-factura {
+    background-color: #eff6ff !important;
+    color: #1d4ed8 !important;
+    border: 1px solid #bfdbfe !important;
+  }
+
+  &.doc-nota_venta {
+    background-color: #faf5ff !important;
+    color: #7e22ce !important;
+    border: 1px solid #e9d5ff !important;
+  }
+
+  &.doc-cotizacion {
+    background-color: #fff7ed !important;
+    color: #c2410c !important;
+    border: 1px solid #fed7aa !important;
+  }
+}
+
+.kardex-product-page,
+.kardex-page {
+  .day-header {
+    background-color: rgba(var(--v-theme-primary), 0.03);
+  }
+
+  .bg-success-header {
+    background-color: rgba(16, 185, 129, 0.08) !important;
+    color: #065f46 !important;
+  }
+
+  .bg-success-light {
+    background-color: rgba(16, 185, 129, 0.03) !important;
+  }
+
+  .bg-error-header {
+    background-color: rgba(239, 68, 68, 0.08) !important;
+    color: #991b1b !important;
+  }
+
+  .bg-error-light {
+    background-color: rgba(239, 68, 68, 0.03) !important;
+  }
+}
+
+.warehouse-table-row,
+.category-table-row,
+.unit-table-row,
+.conversion-table-row,
+.role-table-row,
+.kardex-row {
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background-color: rgba(var(--v-theme-primary), 0.02) !important;
+  }
+}
+
+// ==========================================================================
+// 10. PRODUCT QUICK EDIT DIALOG & MOBILE INVENTORY STYLES
+// ==========================================================================
+
+.product-quick-dialog-card {
+  border-radius: 20px !important;
+  overflow: hidden !important;
+  background-color: rgb(var(--v-theme-surface)) !important;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.22) !important;
+
+  .product-quick-header {
+    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 50%, #7c3aed 100%) !important;
+    position: relative;
+    padding: 1.25rem 1.5rem;
+    color: #ffffff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: -30px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 220px;
+      height: 80px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.25) 0%, transparent 70%);
+      pointer-events: none;
+      filter: blur(14px);
+    }
+
+    .custom-dialog-close-btn {
+      position: absolute !important;
+      top: 14px !important;
+      right: 14px !important;
+      color: #ffffff !important;
+      background: rgba(255, 255, 255, 0.18) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 1px solid rgba(255, 255, 255, 0.25) !important;
+      border-radius: 10px !important;
+      width: 34px !important;
+      height: 34px !important;
+      min-width: 34px !important;
+      padding: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+      z-index: 5 !important;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.32) !important;
+        border-color: rgba(255, 255, 255, 0.55) !important;
+        transform: scale(1.08) !important;
+      }
+    }
+  }
+
+  .product-mini-badge {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 8px;
+    padding: 2px 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  // Selector Segmentado de Auditoría / Inventariado en Cabecera
+  .header-inventory-segment {
+    display: flex !important;
+    align-items: stretch !important;
+    height: 38px !important;
+    background: rgba(0, 0, 0, 0.25) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.20) !important;
+    border-radius: 10px !important;
+    padding: 3px !important;
+    gap: 4px !important;
+    user-select: none !important;
+
+    .inv-segment-option {
+      flex: 1 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      height: 100% !important;
+      padding: 0 12px !important;
+      border-radius: 7px !important;
+      font-size: 0.8rem !important;
+      font-weight: 700 !important;
+      cursor: pointer !important;
+      white-space: nowrap !important;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+      border: 1px solid transparent !important;
+      opacity: 0.65;
+      background: transparent !important;
+
+      color: #ffffff !important;
+      -webkit-text-fill-color: #ffffff !important;
+
+      .v-icon {
+        color: #ffffff !important;
+      }
+
+      span {
+        color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
+      }
+
+      &:hover:not(.active) {
+        opacity: 0.95;
+        background: rgba(255, 255, 255, 0.12) !important;
+      }
+
+      &:active {
+        transform: scale(0.98);
+      }
+
+      &.active {
+        opacity: 1 !important;
+        font-weight: 800 !important;
+      }
+
+      &.option-pending.active {
+        background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%) !important;
+        border-color: rgba(56, 189, 248, 0.85) !important;
+        box-shadow: 0 2px 8px rgba(14, 165, 233, 0.4) !important;
+      }
+
+      &.option-verified.active {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+        border-color: rgba(110, 231, 183, 0.7) !important;
+        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4) !important;
+      }
+    }
+  }
+}
+
+// Dialog Segmented Nav Pills
+.quick-edit-nav-pills {
+  display: flex;
+  gap: 6px;
+  background-color: #f1f5f9;
+  padding: 4px;
+  border-radius: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-pill-item {
+    flex: 1;
+    min-width: fit-content;
+    text-align: center;
+    padding: 6px 12px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    border-radius: 9px;
+    cursor: pointer;
+    color: #64748b;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    user-select: none;
+
+    &:hover {
+      color: #1e293b;
+      background-color: rgba(255, 255, 255, 0.6);
+    }
+
+    &.active {
+      background-color: #ffffff;
+      color: rgb(var(--v-theme-primary));
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+  }
+}
+
+// Touch Stepper Controls for Mobile Stock Editing
+.quick-stock-stepper-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 1rem;
+  transition: border-color 0.2s ease;
+
+  &:hover {
+    border-color: #cbd5e1;
+  }
+
+  .stock-current-display {
+    text-align: center;
+    padding: 0.5rem 0;
+
+    .stock-big-number {
+      font-size: 2rem;
+      font-weight: 900;
+      line-height: 1.1;
+      font-family: 'Consolas', 'Monaco', monospace;
+    }
+  }
+
+  .quick-stepper-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .quick-stepper-btn {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 1rem;
+    padding: 0 !important;
+    transition: transform 0.1s ease, box-shadow 0.15s ease;
+
+    &:active {
+      transform: scale(0.92);
+    }
+  }
+
+  .stock-input-compact {
+    max-width: 84px !important;
+
+    .v-field {
+      border-radius: 10px !important;
+      background: #ffffff !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+    }
+
+    .v-field__input {
+      min-height: 38px !important;
+      height: 38px !important;
+      padding: 0 6px !important;
+    }
+
+    input {
+      text-align: center !important;
+      font-size: 1.05rem !important;
+      font-weight: 800 !important;
+    }
+
+    // Ocultar flechas nativas en campos numéricos para mantener el diseño limpio
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type='number'] {
+      -moz-appearance: textfield;
+    }
+  }
+}
+
+// Quick Preset Adjustment Pills
+.quick-adjustment-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+
+  .adj-chip {
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Consolas', 'Monaco', monospace;
+    transition: all 0.15s ease;
+    user-select: none;
+    border: 1px solid transparent;
+
+    &.adj-plus {
+      background-color: #ecfdf5;
+      color: #065f46;
+      border-color: #a7f3d0;
+
+      &:hover {
+        background-color: #d1fae5;
+        transform: translateY(-1px);
+      }
+
+      &:active {
+        transform: scale(0.95);
+      }
+    }
+
+    &.adj-minus {
+      background-color: #fef2f2;
+      color: #991b1b;
+      border-color: #fecaca;
+
+      &:hover {
+        background-color: #fee2e2;
+        transform: translateY(-1px);
+      }
+
+      &:active {
+        transform: scale(0.95);
+      }
+    }
+  }
+}
+
+// Real-time Price Calculation Summary Box
+.price-calc-summary-box {
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 1rem 1.25rem;
+
+  .calc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    font-size: 0.84rem;
+    color: #64748b;
+
+    &.calc-highlight {
+      border-top: 1px dashed #cbd5e1;
+      padding-top: 8px;
+      margin-top: 4px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #1e293b;
+
+      .calc-final-price {
+        color: #16a34a;
+        font-family: 'Consolas', 'Monaco', monospace;
+        font-size: 1.15rem;
+      }
+    }
+  }
+}
+
+// Quick Dialog Card Sections
+.quick-edit-section {
+  padding: 1.15rem;
+  background-color: var(--bg-surface, #ffffff);
+  border: 1px solid var(--border-glass, #e2e8f0);
+  border-radius: 14px;
+  margin-bottom: 1rem;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 0.85rem;
+
+    .section-icon-wrap {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .section-title-text {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary, #1e293b);
+    }
+  }
+}
+
+// Dark & Glass Themes Support for Quick Edit Dialog
+:is(html[data-theme="dark"], html[data-theme="dark-glass"], html[data-theme="semi-dark-glass"]) {
+
+  & .product-quick-dialog-card,
+  &.product-quick-dialog-card {
+    background-color: #2b2c40 !important;
+    background: #2b2c40 !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5) !important;
+
+    .quick-edit-nav-pills {
+      background-color: rgba(255, 255, 255, 0.06) !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+
+      .nav-pill-item {
+        color: rgba(255, 255, 255, 0.7) !important;
+
+        &:hover {
+          color: #ffffff !important;
+          background-color: rgba(255, 255, 255, 0.12) !important;
+        }
+
+        &.active {
+          background-color: rgba(115, 103, 240, 0.25) !important;
+          color: #a5b4fc !important;
+          border: 1px solid rgba(115, 103, 240, 0.45) !important;
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35) !important;
+        }
+      }
+    }
+
+    .quick-edit-section {
+      background-color: rgba(255, 255, 255, 0.04) !important;
+      background: rgba(255, 255, 255, 0.04) !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+
+      &:hover {
+        border-color: rgba(115, 103, 240, 0.45) !important;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+      }
+
+      .section-header {
+        .section-title-text {
+          color: rgba(255, 255, 255, 0.95) !important;
+        }
+      }
+    }
+
+    .quick-stock-stepper-box {
+      background: rgba(255, 255, 255, 0.03) !important;
+      background-color: rgba(255, 255, 255, 0.03) !important;
+      border: 1px solid rgba(255, 255, 255, 0.09) !important;
+
+      &:hover {
+        border-color: rgba(255, 255, 255, 0.18) !important;
+      }
+
+      .stock-current-display {
+        .text-caption {
+          color: rgba(255, 255, 255, 0.7) !important;
+        }
+      }
+    }
+
+    .quick-adjustment-chips {
+      .adj-chip {
+        &.adj-plus {
+          background-color: rgba(34, 197, 94, 0.18) !important;
+          color: #4ade80 !important;
+          border-color: rgba(34, 197, 94, 0.35) !important;
+
+          &:hover {
+            background-color: rgba(34, 197, 94, 0.28) !important;
+          }
+        }
+
+        &.adj-minus {
+          background-color: rgba(239, 68, 68, 0.18) !important;
+          color: #f87171 !important;
+          border-color: rgba(239, 68, 68, 0.35) !important;
+
+          &:hover {
+            background-color: rgba(239, 68, 68, 0.28) !important;
+          }
+        }
+      }
+    }
+
+    .price-calc-summary-box {
+      background: rgba(255, 255, 255, 0.03) !important;
+      background-color: rgba(255, 255, 255, 0.03) !important;
+      border: 1px solid rgba(255, 255, 255, 0.09) !important;
+
+      .calc-row {
+        color: rgba(255, 255, 255, 0.7) !important;
+
+        &.calc-highlight {
+          border-top: 1px dashed rgba(255, 255, 255, 0.18) !important;
+          color: #ffffff !important;
+
+          .calc-final-price {
+            color: #4ade80 !important;
+          }
+        }
+      }
+    }
+
+    .section-icon-wrap {
+      &.bg-primary-lighten-5 {
+        background-color: rgba(115, 103, 240, 0.18) !important;
+        color: #818cf8 !important;
+      }
+
+      &.bg-success-lighten-5 {
+        background-color: rgba(34, 197, 94, 0.18) !important;
+        color: #4ade80 !important;
+      }
+
+      &.bg-warning-lighten-5 {
+        background-color: rgba(245, 158, 11, 0.18) !important;
+        color: #fbbf24 !important;
+      }
+    }
+  }
+}
+
+
+// Mobile Product Cards in list.vue (for screens < 960px or < 768px)
+.mobile-product-card {
+  background-color: var(--bg-surface, rgb(var(--v-theme-surface))) !important;
+  background: var(--bg-surface, rgb(var(--v-theme-surface))) !important;
+  backdrop-filter: var(--blur-glass, blur(12px)) !important;
+  -webkit-backdrop-filter: var(--blur-glass, blur(12px)) !important;
+  border: 1px solid var(--border-glass, rgba(var(--v-border-color), 0.12)) !important;
+  border-radius: 16px !important;
+  padding: 1rem;
+  margin-bottom: 0.85rem;
+  box-shadow: var(--shadow-glass, 0 2px 8px rgba(0, 0, 0, 0.05)) !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+
+  &:hover,
+  &:active {
+    border-color: rgba(var(--v-theme-primary), 0.35) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.07);
+  }
+
+  .mobile-card-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .mobile-card-thumb {
+    width: 54px;
+    height: 54px;
+    min-width: 54px;
+    border-radius: 12px;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 1px solid var(--border-glass, rgba(var(--v-border-color), 0.15));
+    background-color: rgba(var(--v-theme-primary), 0.08);
+
+    .mobile-card-thumb-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(var(--v-theme-primary), 0.08) !important;
+    }
+  }
+
+  .mobile-card-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-primary, rgb(var(--v-theme-on-surface))) !important;
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+
+  .mobile-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    color: var(--text-secondary, rgba(var(--v-theme-on-surface), 0.7));
+  }
+
+  .mobile-card-stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 0.85rem 0;
+    padding: 0.65rem 0.85rem;
+    background: var(--bg-hover-item, rgba(var(--v-theme-on-surface), 0.04)) !important;
+    background-color: var(--bg-hover-item, rgba(var(--v-theme-on-surface), 0.04)) !important;
+    border-radius: 10px;
+    border: 1px solid var(--border-glass, rgba(var(--v-border-color), 0.1)) !important;
+
+    .stat-col {
+      display: flex;
+      flex-direction: column;
+
+      .stat-label {
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--text-muted, rgba(var(--v-theme-on-surface), 0.65)) !important;
+        letter-spacing: 0.03em;
+        margin-bottom: 2px;
+      }
+
+      .stat-val {
+        font-family: 'Consolas', 'Monaco', monospace;
+        font-size: 0.95rem;
+        font-weight: 800;
+        color: var(--text-primary, rgb(var(--v-theme-on-surface))) !important;
+
+        &.text-success {
+          color: rgb(var(--v-theme-success)) !important;
+        }
+
+        &.text-primary {
+          color: rgb(var(--v-theme-primary)) !important;
+        }
+
+        &.text-error {
+          color: rgb(var(--v-theme-error)) !important;
+        }
+      }
+    }
+  }
+
+  .mobile-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 0.4rem;
+
+    .btn-quick-edit {
+      flex: 1;
+      font-weight: 700;
+      border-radius: 10px;
+      letter-spacing: 0.01em;
+      text-transform: none;
+      height: 38px;
+    }
+  }
+}
+
+// =======================================================
+// MOBILE RECORD CARDS (Touch-Friendly Responsive UI)
+// =======================================================
+.mobile-sale-card,
+.mobile-wo-card,
+.mobile-quote-card,
+.mobile-client-card,
+.mobile-vehicle-card,
+.mobile-invoice-card,
+.mobile-pedido-card,
+.mobile-return-card,
+.mobile-employee-card,
+.mobile-partner-card,
+.mobile-provider-card,
+.mobile-user-card,
+.mobile-role-card,
+.mobile-credit-card,
+.mobile-warehouse-card,
+.mobile-category-card,
+.mobile-unit-card,
+.mobile-conversion-card,
+.mobile-kardex-product-card,
+.mobile-kardex-card,
+.mobile-account-card,
+.mobile-movement-card,
+.mobile-expense-card,
+.mobile-transfer-card,
+.mobile-catalog-card,
+.mobile-aporte-card {
+  background-color: rgb(var(--v-theme-surface));
+  border: 1px solid rgba(var(--v-border-color), 0.12);
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+
+  &:hover,
+  &:active {
+    border-color: rgba(var(--v-theme-primary), 0.3);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  }
+
+  &.border-error-light {
+    border-color: #fecaca;
+    background-color: #fffbfb;
+  }
+
+  .border-b {
+    border-bottom: 1px solid rgba(var(--v-border-color), 0.08);
+  }
+
+  .border-t {
+    border-top: 1px solid rgba(var(--v-border-color), 0.08);
+  }
+}
+
+// Responsive Dialog Behavior for Mobile Devices
+@media (max-width: 600px) {
+  .product-quick-dialog-card {
+    border-radius: 18px !important;
+
+    .v-card-text {
+      padding: 1rem !important;
+    }
+
+    .v-card-actions {
+      padding: 0.85rem 1rem !important;
+    }
+  }
+
+  .quick-stock-stepper-box {
+    padding: 0.75rem;
+
+    .quick-stepper-btn {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+    }
+  }
+}
+
+// ============================================================================
+// 11. STATUS PILLS & DIALOG VCHIPS (ESTILO SOCIOS CON PUNTO / PASTEL)
+// ============================================================================
+.status-pill-clean {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 4px 10px !important;
+  border-radius: 9999px !important;
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  line-height: 1 !important;
+  letter-spacing: 0.03em !important;
+  text-transform: uppercase !important;
+  transition: all 0.2s ease-in-out !important;
+
+  .status-dot {
+    width: 6px !important;
+    height: 6px !important;
+    min-width: 6px !important;
+    min-height: 6px !important;
+    border-radius: 50% !important;
+    flex-shrink: 0 !important;
+    display: inline-block !important;
+  }
+}
+
+// Variantes de estado estilo socios
+.status-paid,
+.status-active,
+.status-success {
+  background-color: #ecfdf5 !important;
+  color: #065f46 !important;
+  border: 1px solid #a7f3d0 !important;
+
+  .status-dot {
+    background-color: #10b981 !important;
+  }
+}
+
+.status-pending,
+.status-inactive,
+.status-error {
+  background-color: #fef2f2 !important;
+  color: #991b1b !important;
+  border: 1px solid #fecaca !important;
+
+  .status-dot {
+    background-color: #ef4444 !important;
+  }
+}
+
+.status-partial,
+.status-warning {
+  background-color: #fffbeb !important;
+  color: #92400e !important;
+  border: 1px solid #fde68a !important;
+
+  .status-dot {
+    background-color: #f59e0b !important;
+  }
+}
+
+.status-canceled {
+  background-color: #f1f5f9 !important;
+  color: #475569 !important;
+  border: 1px solid #cbd5e1 !important;
+
+  .status-dot {
+    background-color: #94a3b8 !important;
+  }
+}
+
+.status-info,
+.status-transfer {
+  background-color: #eff6ff !important;
+  color: #1e40af !important;
+  border: 1px solid #bfdbfe !important;
+
+  .status-dot {
+    background-color: #3b82f6 !important;
+  }
+}
+
+.status-primary,
+.status-quote {
+  background-color: #f5f3ff !important;
+  color: #6d28d9 !important;
+  border: 1px solid #ddd6fe !important;
+
+  .status-dot {
+    background-color: #8b5cf6 !important;
+  }
+}
+
+.status-other {
+  background-color: #f8fafc !important;
+  color: #475569 !important;
+  border: 1px solid #e2e8f0 !important;
+
+  .status-dot {
+    background-color: #64748b !important;
+  }
+}
+
+// Adaptación para VChip en VDialogs adoptando la estética de socios
+.v-dialog,
+.custom-dialog-card {
+  .v-chip {
+    .v-chip__content {
+      overflow: visible !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 5px !important;
+    }
+
+    .v-icon--start,
+    .v-chip__prepend .v-icon--start {
+      margin-inline-start: 0 !important;
+      margin-inline-end: 5px !important;
+    }
+
+    .v-icon--end,
+    .v-chip__append .v-icon--end {
+      margin-inline-start: 5px !important;
+      margin-inline-end: 0 !important;
+    }
+
+    &.font-weight-bold {
+      font-weight: 700 !important;
+    }
+
+    // Cuando el VChip lleva la clase status-pill-clean
+    &.status-pill-clean {
+      height: 26px !important;
+      min-height: 26px !important;
+      padding: 0 10px !important;
+
+      .v-chip__underlay {
+        display: none !important;
+      }
+
+      &.v-chip--size-x-small {
+        height: 22px !important;
+        min-height: 22px !important;
+        padding: 0 8px !important;
+        font-size: 0.68rem !important;
+
+        .status-dot {
+          width: 5px !important;
+          height: 5px !important;
+          min-width: 5px !important;
+          min-height: 5px !important;
+        }
+      }
+    }
+
+    // Para chips tonales en diálogos: aplicar estética pastel y borde de socios
+    &.v-chip--variant-tonal:not(.status-pill-clean) {
+      border-radius: 9999px !important;
+      font-weight: 700 !important;
+
+      &.text-success,
+      &[class*="success"] {
+        background-color: #ecfdf5 !important;
+        color: #065f46 !important;
+        border: 1px solid #a7f3d0 !important;
+
+        .v-icon {
+          color: #10b981 !important;
+        }
+      }
+
+      &.text-error,
+      &[class*="error"] {
+        background-color: #fef2f2 !important;
+        color: #991b1b !important;
+        border: 1px solid #fecaca !important;
+
+        .v-icon {
+          color: #ef4444 !important;
+        }
+      }
+
+      &.text-warning,
+      &[class*="warning"] {
+        background-color: #fffbeb !important;
+        color: #92400e !important;
+        border: 1px solid #fde68a !important;
+
+        .v-icon {
+          color: #f59e0b !important;
+        }
+      }
+
+      &.text-info,
+      &[class*="info"] {
+        background-color: #eff6ff !important;
+        color: #1e40af !important;
+        border: 1px solid #bfdbfe !important;
+
+        .v-icon {
+          color: #3b82f6 !important;
+        }
+      }
+
+      &.text-primary,
+      &[class*="primary"] {
+        background-color: #f5f3ff !important;
+        color: #6d28d9 !important;
+        border: 1px solid #ddd6fe !important;
+
+        .v-icon {
+          color: #8b5cf6 !important;
+        }
+      }
+
+      &.text-secondary,
+      &[class*="secondary"] {
+        background-color: #f1f5f9 !important;
+        color: #475569 !important;
+        border: 1px solid #cbd5e1 !important;
+
+        .v-icon {
+          color: #94a3b8 !important;
+        }
+      }
+    }
+  }
+}
+
+// ============================================================================
+// 12. ENCABEZADO Y PESTAÑAS DE OPERACIONES (OPERATIONS UNIFIED HEADER & TABS)
+// Centralización completa de estilos para OperationsHeaderNav.vue
+// ============================================================================
+
+// 12.1 Contenedor del Encabezado, Avatar y Decoraciones
+.operations-unified-header {
+  background: #ffffff !important;
+  border-color: rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.02) !important;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.header-gradient-accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #4f46e5 0%, #3b82f6 50%, #06b6d4 100%);
+  z-index: 1;
+}
+
+.header-icon-wrapper {
+  position: relative;
+  display: inline-flex;
+}
+
+.header-main-avatar {
+  background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%) !important;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3) !important;
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: scale(1.04);
+  }
+}
+
+.header-pulse-beacon {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  background-color: #10b981;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+}
+
+.live-date-pill {
+  padding: 3px 10px;
+  background-color: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 9999px;
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+// 12.2 Sistema de Navegación por Pestañas Estilo Navegador (Browser Tabs)
+.operations-browser-tabs,
+.operations-tabbed-container,
+.operations-continuous-menu,
+.operations-header-nav-menu,
+.operations-segmented-container {
+  display: inline-flex !important;
+  align-items: flex-end !important;
+  flex-wrap: nowrap !important;
+  background-color: #eef2f7 !important; // Fondo suave azul-grisáceo de la barra de pestañas
+  border: 1px solid #d5dee9 !important; // Borde perimetral continuo
+  border-radius: 12px !important;
+  padding: 4px 6px 0 6px !important;
+  height: 44px !important;
+  box-sizing: border-box !important; // Fija la altura total en 44px para evitar separación en la base
+  position: relative !important;
+  overflow: visible !important;
+  max-width: 100% !important;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  user-select: none !important;
+
+  // Divisor vertical sutil entre pestañas inactivas (estilo Chrome / Edge)
+  .operations-tab-divider,
+  .operations-tab-separator,
+  .operations-menu-separator {
+    width: 1px !important;
+    height: 16px !important;
+    background-color: #cbd5e1 !important;
+    margin: 0 3px !important;
+    align-self: center !important;
+    flex-shrink: 0 !important;
+    user-select: none !important;
+    pointer-events: none !important;
+    opacity: 0.8 !important;
+  }
+
+  // Pestañas individuales (Tabs)
+  .operations-browser-tab,
+  .operations-tab-item,
+  .operations-menu-item,
+  .operations-header-nav-item,
+  .segmented-tab-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    padding: 0 16px !important;
+    height: 33px !important;
+    border: none !important;
+    border-radius: 8px 8px 0 0 !important; // Esquinas superiores redondeadas estilo navegador
+    background: transparent !important;
+    background-color: transparent !important;
+    color: #475569 !important;
+    font-size: 0.86rem !important;
+    font-weight: 500 !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+    position: relative !important;
+    outline: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+    transition: background-color 0.15s ease, color 0.15s ease !important;
+
+    &:focus-visible {
+      outline: 2px solid rgba(79, 70, 229, 0.35) !important;
+      outline-offset: -2px !important;
+    }
+
+    .operations-tab-icon,
+    .operations-menu-icon,
+    .tab-icon {
+      color: #64748b !important;
+      font-size: 1.05rem !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      transition: color 0.15s ease !important;
+    }
+
+    .operations-tab-label,
+    .operations-menu-label,
+    .tab-label {
+      letter-spacing: -0.01em !important;
+      line-height: 1.25 !important;
+    }
+
+    // Hover sobre pestaña inactiva: sombreado suave redondeado
+    &:hover:not(.is-active) {
+      color: #0f172a !important;
+      background-color: rgba(255, 255, 255, 0.65) !important;
+
+      .operations-tab-icon,
+      .operations-menu-icon,
+      .tab-icon {
+        color: #334155 !important;
+      }
+    }
+
+    // Pestaña activa: fondo del color de fondo de la página, esquinas superiores redondeadas, sin línea inferior
+    &.is-active {
+      background-color: #f7f7f9 !important;
+      background-color: rgb(var(--v-theme-background)) !important; // Mismo color de fondo de la aplicación
+      color: #0f172a !important;
+      font-weight: 600 !important;
+      height: 42px !important; // Conecta directamente con la base del riel
+      margin-bottom: -1px !important; // Desciende para cubrir exactamente la línea/borde inferior del contenedor
+      padding: 0 18px !important;
+      border-radius: 10px 10px 0 0 !important;
+      border-top: 1px solid rgba(213, 222, 233, 0.9) !important;
+      border-left: 1px solid rgba(213, 222, 233, 0.9) !important;
+      border-right: 1px solid rgba(213, 222, 233, 0.9) !important;
+      border-bottom: none !important;
+      box-shadow: 0 -2px 6px rgba(15, 23, 42, 0.04) !important;
+      z-index: 10 !important;
+      position: relative !important;
+
+      // Parche inferior con el color de fondo exacto que borra al 100% la línea del riel debajo de la pestaña activa
+      &::after {
+        content: '' !important;
+        position: absolute !important;
+        bottom: -2px !important;
+        left: 0 !important;
+        right: 0 !important;
+        height: 4px !important;
+        background-color: #f7f7f9 !important;
+        background-color: rgb(var(--v-theme-background)) !important;
+        z-index: 25 !important;
+      }
+
+      .operations-tab-icon,
+      .operations-menu-icon,
+      .tab-icon {
+        color: #4f46e5 !important; // Ícono con acento elegante
+      }
+
+      .operations-tab-label,
+      .operations-menu-label,
+      .tab-label {
+        color: #0f172a !important;
+      }
+    }
+  }
+}
+
+// Adaptación responsive para pantallas móviles
+@media (max-width: 640px) {
+
+  .operations-browser-tabs,
+  .operations-tabbed-container,
+  .operations-continuous-menu,
+  .operations-header-nav-menu,
+  .operations-segmented-container {
+    overflow-x: auto !important;
+    padding: 3px 4px 0 4px !important;
+    height: 38px !important;
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+
+    .operations-tab-divider,
+    .operations-tab-separator,
+    .operations-menu-separator {
+      margin: 0 1px !important;
+      height: 13px !important;
+    }
+
+    .operations-browser-tab,
+    .operations-tab-item,
+    .operations-menu-item,
+    .operations-header-nav-item,
+    .segmented-tab-btn {
+      padding: 0 10px !important;
+      font-size: 0.78rem !important;
+      height: 29px !important;
+      gap: 5px !important;
+
+      .operations-tab-icon,
+      .operations-menu-icon,
+      .tab-icon {
+        font-size: 0.9rem !important;
+      }
+
+      &.is-active {
+        height: 36px !important;
+        margin-bottom: -1px !important;
+        padding: 0 12px !important;
+        background-color: #f7f7f9 !important;
+        background-color: rgb(var(--v-theme-background)) !important;
+
+        &::after {
+          content: '' !important;
+          position: absolute !important;
+          bottom: -2px !important;
+          left: 0 !important;
+          right: 0 !important;
+          height: 4px !important;
+          background-color: #f7f7f9 !important;
+          background-color: rgb(var(--v-theme-background)) !important;
+          z-index: 25 !important;
+        }
+      }
+    }
+  }
+}
+

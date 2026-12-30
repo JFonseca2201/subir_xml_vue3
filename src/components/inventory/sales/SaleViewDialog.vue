@@ -943,7 +943,7 @@ const convertToSale = () => {
                           </div>
                         </td>
                         <td class="font-weight-medium">
-                          {{ dist.account?.name || `Cuenta ${dist.account_id}` }}
+                          {{ dist.account?.name || dist.account?.bank_name || (dist.payment_method?.toLowerCase().includes('efectivo') ? 'Caja (Efectivo)' : 'Banco / Transferencia') }}
                         </td>
                         <td class="text-right font-weight-black text-success">
                           {{ formatCurrency(dist.amount) }}

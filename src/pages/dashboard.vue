@@ -4,6 +4,7 @@ import { useTheme } from 'vuetify'
 import { useRouter } from 'vue-router'
 import VueApexCharts from 'vue3-apexcharts'
 import { $api } from '@/utils/api'
+import StandardSkeleton from '@/components/common/StandardSkeleton.vue'
 import { useGlobalToast } from '@/composables/useGlobalToast'
 import { useMaintenanceReminders } from '@/composables/useMaintenanceReminders'
 import { getBrandNameById } from '@/data/vehicleBrands.js'
@@ -1178,11 +1179,8 @@ const tecnicosOptions = computed(() => {
       </div>
     </div>
 
-    <!-- Spinner Loader -->
-    <div v-if="loading" class="d-flex flex-column justify-center align-center py-16 my-12">
-      <VProgressCircular indeterminate color="primary" size="64" width="5" class="mb-3" />
-      <span class="text-caption font-weight-bold text-medium-emphasis">Cargando métricas ejecutivas...</span>
-    </div>
+    <!-- Skeleton Loader -->
+    <StandardSkeleton v-if="loading" variant="dashboard" :rows="6" :columns="4" :card-count="4" class="my-4" />
 
     <!-- Error State -->
     <div v-else-if="hasError" class="d-flex flex-column align-center justify-center py-12 my-12 text-center"

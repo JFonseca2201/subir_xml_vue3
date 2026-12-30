@@ -1,0 +1,1857 @@
+// ==========================================================================
+// 13. OPERATIONAL MOVEMENTS & RECENT TRANSACTIONS FEED
+// Espaciado generoso, sobrio y refinado para el flujo de caja y movimientos
+// ==========================================================================
+
+// Colores y Tipografía Semántica de Operaciones
+.text-emerald {
+  color: #059669 !important;
+}
+
+.text-rose {
+  color: #e11d48 !important;
+}
+
+.text-indigo {
+  color: #4f46e5 !important;
+}
+
+.bg-slate-50 {
+  background-color: #f8fafc;
+}
+
+// KPI Metric Cards
+.kpi-metric-card {
+  background: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.04) !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08) !important;
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+  }
+
+  &.kpi-income::before {
+    background: linear-gradient(90deg, #10b981, #059669);
+  }
+
+  &.kpi-expense::before {
+    background: linear-gradient(90deg, #f43f5e, #e11d48);
+  }
+
+  &.kpi-balance::before {
+    background: linear-gradient(90deg, #4f46e5, #3b82f6);
+  }
+
+  &.kpi-workorders::before {
+    background: linear-gradient(90deg, #8b5cf6, #6366f1);
+  }
+}
+
+.kpi-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.kpi-value {
+  font-size: 1.45rem;
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.kpi-icon-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &.kpi-icon-income {
+    background-color: #ecfdf5;
+    color: #059669;
+  }
+
+  &.kpi-icon-expense {
+    background-color: #fff1f2;
+    color: #e11d48;
+  }
+
+  &.kpi-icon-balance {
+    background-color: #eff6ff;
+    color: #3b82f6;
+  }
+
+  &.kpi-icon-ot {
+    background-color: #f5f3ff;
+    color: #7c3aed;
+  }
+}
+
+.ot-badge-mini {
+  padding: 2px 7px;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+
+  &.ot-badge-progress {
+    background-color: #fffbeb;
+    color: #b45309;
+    border: 1px solid #fde68a;
+  }
+
+  &.ot-badge-ready {
+    background-color: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+  }
+}
+
+// Icon Boxes & Badges
+.section-icon-box {
+  width: 42px;
+  height: 42px;
+  background-color: #eef2ff;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ot-widget-icon {
+  width: 32px;
+  height: 32px;
+  background-color: #eef2ff;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.account-widget-icon {
+  width: 32px;
+  height: 32px;
+  background-color: #ecfeff;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.badge-count {
+  padding: 2.5px 9px !important;
+  background-color: #f1f5f9 !important;
+  color: #475569 !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 9999px !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+}
+
+// Encabezado de la tarjeta principal de movimientos: Distribución amplia y equilibrada
+.operations-card-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+
+  // Botón Generar PDF: Elegante, sobrio y con acento profesional
+  .header-pdf-btn {
+    background-color: #10b981 !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    font-size: 0.82rem !important;
+    letter-spacing: 0.01em !important;
+    box-shadow: 0 1px 3px rgba(16, 185, 129, 0.15) !important;
+    transition: all 0.15s ease !important;
+
+    &:hover {
+      background-color: #059669 !important;
+      box-shadow: 0 3px 8px rgba(16, 185, 129, 0.25) !important;
+    }
+  }
+
+  // Botón Actualizar: Sutil y limpio
+  .header-refresh-btn {
+    background-color: #f8fafc !important;
+    color: #475569 !important;
+    border: 1px solid #e2e8f0 !important;
+    transition: all 0.15s ease !important;
+
+    &:hover {
+      background-color: #f1f5f9 !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+  }
+}
+
+// Filtros y Búsqueda de Movimientos
+.movement-filter-pills {
+  background-color: #f1f5f9;
+  padding: 4px;
+  border-radius: 10px;
+  gap: 3px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+
+@media (max-width: 599.98px) {
+  .movement-filter-pills {
+    width: 100% !important;
+    display: flex !important;
+
+    .filter-pill-btn {
+      flex: 1 1 0 !important;
+      justify-content: center !important;
+      padding: 6px 4px !important;
+      font-size: 0.75rem !important;
+    }
+  }
+}
+
+.filter-pill-btn {
+  border: none;
+  background: transparent;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+
+  &:hover:not(.active) {
+    color: #1e293b;
+    background-color: rgba(255, 255, 255, 0.7);
+  }
+
+  &.active {
+    background-color: #ffffff;
+    color: #0f172a;
+    font-weight: 700;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+
+  .pill-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+
+    &.dot-income {
+      background-color: #10b981;
+    }
+
+    &.dot-expense {
+      background-color: #ef4444;
+    }
+
+    &.dot-transfer {
+      background-color: #3b82f6;
+    }
+  }
+}
+
+.movement-search-input {
+  min-width: 0;
+  width: 100%;
+
+  .search-field :deep(.v-field),
+  .search-field .v-field {
+    background-color: #ffffff !important;
+    border-radius: 8px !important;
+    font-size: 0.85rem;
+  }
+}
+
+// Contenedor para la lista de movimientos sin scroll anidado
+.movements-scroll-container {
+  background-color: #f8fafc !important;
+}
+
+// Tarjeta unificada por día
+.operations-day-card {
+  background-color: var(--bg-surface, #ffffff) !important;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity, 0.12)) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  margin-bottom: 16px !important;
+  overflow: hidden !important;
+
+  &:last-child {
+    margin-bottom: 0 !important;
+  }
+}
+
+// Cabecera de fecha: integrada como cabecera superior de la tarjeta del día
+.operations-date-header {
+  background-color: rgba(var(--v-theme-on-surface), 0.025) !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 10px 16px !important;
+  margin-bottom: 0 !important;
+  transition: background-color 0.2s ease !important;
+
+  .date-icon-box {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background-color: rgba(var(--v-theme-primary), 0.1);
+    color: rgb(var(--v-theme-primary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .date-title-text {
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
+    color: #334155;
+  }
+
+  // Subtotal diario
+  .day-subtotal {
+    font-size: 0.75rem !important;
+    font-weight: 700 !important;
+    padding: 3px 9px !important;
+    border-radius: 6px !important;
+    letter-spacing: 0.01em !important;
+    display: inline-flex !important;
+    align-items: center !important;
+
+    &.day-subtotal-income {
+      background-color: #ecfdf5 !important;
+      color: #047857 !important;
+      border: 1px solid #a7f3d0 !important;
+    }
+
+    &.day-subtotal-expense {
+      background-color: #fff1f2 !important;
+      color: #be123c !important;
+      border: 1px solid #fecdd3 !important;
+    }
+  }
+}
+
+// Item individual de movimiento dentro de la tarjeta del día
+.operations-movement-item {
+  background-color: var(--bg-surface, #ffffff) !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 14px 18px !important;
+  margin-bottom: 0 !important;
+  box-shadow: none !important;
+  transition: background-color 0.15s ease !important;
+
+  &:hover {
+    background-color: rgba(var(--v-theme-on-surface), 0.02) !important;
+  }
+
+  // Dirección y Avatar del movimiento (Ingreso / Egreso / Transferencia)
+  .movement-direction-avatar {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 10px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    transition: transform 0.15s ease !important;
+
+    &.avatar-income {
+      background-color: #f0fdf4 !important;
+      color: #16a34a !important;
+      border: 1px solid #dcfce7 !important;
+    }
+
+    &.avatar-expense {
+      background-color: #fef2f2 !important;
+      color: #dc2626 !important;
+      border: 1px solid #fee2e2 !important;
+    }
+
+    &.avatar-transfer {
+      background-color: #f0f9ff !important;
+      color: #0284c7 !important;
+      border: 1px solid #e0f2fe !important;
+    }
+  }
+
+  // Título y subtítulo
+  .movement-title-row {
+    margin-bottom: 4px !important;
+    line-height: 1.35 !important;
+  }
+
+  // Fila del Cliente
+  .movement-client-row {
+    color: #475569 !important;
+    font-size: 0.78rem !important;
+    line-height: 1.3 !important;
+    letter-spacing: 0.01em !important;
+    margin-bottom: 5px !important;
+
+    .v-icon {
+      color: #94a3b8 !important;
+    }
+  }
+
+  // Fila de Badges: Separada, ordenada y con chips uniformes sobrios
+  .movement-badges-row {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+
+  // Módulo origen (VENTA, COMPRA, etc.)
+  .status-pill-clean {
+    height: 24px !important;
+    padding: 2.5px 8px !important;
+    border-radius: 6px !important;
+    font-size: 0.72rem !important;
+    box-sizing: border-box !important;
+  }
+
+  // Badge de Orden de Trabajo (OT)
+  .ot-chip-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    background-color: #f5f3ff !important;
+    color: #5b21b6 !important;
+    border: 1px solid #e9d5ff !important;
+    padding: 2.5px 8px !important;
+    border-radius: 6px !important;
+    font-size: 0.72rem !important;
+    font-weight: 600 !important;
+    font-family: 'Consolas', 'Monaco', monospace !important;
+    letter-spacing: 0.02em !important;
+    height: 24px !important;
+    line-height: 1 !important;
+    box-sizing: border-box !important;
+  }
+
+  // Badge de Placa: Sobrio y elegante con borde slate suave
+  .license-plate-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 2.5px 8px !important;
+    background-color: #f8fafc !important;
+    color: #334155 !important;
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace !important;
+    font-weight: 600 !important;
+    font-size: 0.72rem !important;
+    letter-spacing: 0.04em !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    height: 24px !important;
+    line-height: 1 !important;
+    box-shadow: none !important;
+    box-sizing: border-box !important;
+  }
+
+  .vehicle-plate-large {
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace !important;
+    font-weight: 700 !important;
+    font-size: 1rem !important;
+    letter-spacing: 0.03em !important;
+    line-height: 1.25 !important;
+  }
+
+  .vehicle-model-small {
+    font-size: 0.68rem !important;
+    line-height: 1.2 !important;
+    letter-spacing: 0.02em !important;
+    opacity: 0.8 !important;
+  }
+
+  // Badges de Método de Pago / Banco
+  .payment-method-chip {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 2.5px 8px !important;
+    border-radius: 6px !important;
+    font-size: 0.72rem !important;
+    font-weight: 600 !important;
+    height: 24px !important;
+    line-height: 1 !important;
+    box-sizing: border-box !important;
+
+    &.method-badge-cash {
+      background-color: #f0fdf4 !important;
+      color: #166534 !important;
+      border: 1px solid #dcfce7 !important;
+    }
+
+    &.method-badge-pichincha {
+      background-color: #fefce8 !important;
+      color: #854d0e !important;
+      border: 1px solid #fef08a !important;
+    }
+
+    &.method-badge-guayaquil {
+      background-color: #faf5ff !important;
+      color: #7e22ce !important;
+      border: 1px solid #f3e8ff !important;
+    }
+
+    &.method-badge-transfer {
+      background-color: #eff6ff !important;
+      color: #0369a1 !important;
+      border: 1px solid #dbeafe !important;
+    }
+  }
+
+  // Hora
+  .movement-time-chip {
+    color: #64748b !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    font-size: 0.72rem !important;
+    font-weight: 500 !important;
+    padding-left: 2px !important;
+  }
+
+  // Contenedor de acciones (Botón Comprobante)
+  .movement-actions-container {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  // Columna de Monto: ancho mínimo constante para alineación vertical perfecta entre filas
+  .movement-amount-column,
+  .movement-amount-container {
+    min-width: 100px !important;
+    text-align: right !important;
+    flex-shrink: 0 !important;
+    display: inline-flex !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+  }
+
+  // Visualización del Monto
+  .amount-display {
+    font-size: 0.99rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.00em !important;
+    white-space: nowrap !important;
+    text-align: right !important;
+  }
+}
+
+// Adaptación responsive para movimientos y operaciones en móvil
+@media (max-width: 640px) {
+  .operations-date-header {
+    padding: 8px 12px !important;
+    gap: 6px !important;
+
+    .day-subtotal {
+      font-size: 0.68rem !important;
+      padding: 2px 6px !important;
+    }
+  }
+
+  .operations-movement-item {
+    padding: 10px 12px !important;
+    margin-bottom: 0 !important;
+    gap: 10px !important;
+
+    .movement-direction-avatar {
+      width: 32px !important;
+      height: 32px !important;
+      border-radius: 8px !important;
+    }
+
+    .amount-display {
+      font-size: 0.95rem !important;
+    }
+  }
+
+  .movement-filter-pills {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    overflow: hidden !important;
+    padding: 2px !important;
+    border-radius: 8px !important;
+
+    .filter-pill-btn {
+      flex: 1 1 0 !important;
+      text-align: center !important;
+      justify-content: center !important;
+      padding: 5px 2px !important;
+      font-size: 0.72rem !important;
+      white-space: nowrap !important;
+      gap: 3px !important;
+
+      .pill-dot {
+        width: 5px !important;
+        height: 5px !important;
+      }
+    }
+  }
+
+  .movement-search-input {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+}
+
+// Work Orders Widget & Filter Buttons
+.ot-filter-btn {
+  border: none;
+  background: transparent;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+
+  &.active {
+    background-color: #ffffff;
+    color: #4f46e5;
+    font-weight: 700;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  }
+}
+
+.ot-widget-scroll {
+  max-height: 380px;
+  overflow-y: auto;
+}
+
+.ot-card-item {
+  background-color: #ffffff;
+  border-color: #f1f5f9 !important;
+  transition: all 0.15s ease;
+
+  &:hover {
+    border-color: #cbd5e1 !important;
+    background-color: #f8fafc;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04);
+  }
+}
+
+.ot-number-badge {
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-weight: 800;
+  font-size: 0.78rem;
+  color: #1e293b;
+}
+
+// Status Pills Globales
+.status-pill-clean {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 3px 8px !important;
+  border-radius: 9999px !important;
+  font-size: 0.7rem !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  line-height: 1 !important;
+  letter-spacing: 0.02em !important;
+  text-transform: uppercase !important;
+
+  .status-dot {
+    width: 5px !important;
+    height: 5px !important;
+    border-radius: 50% !important;
+    flex-shrink: 0 !important;
+  }
+}
+
+.status-paid {
+  background-color: #ecfdf5 !important;
+  color: #065f46 !important;
+  border: 1px solid #a7f3d0 !important;
+
+  .status-dot {
+    background-color: #10b981 !important;
+  }
+}
+
+.status-partial {
+  background-color: #fffbeb !important;
+  color: #92400e !important;
+  border: 1px solid #fde68a !important;
+
+  .status-dot {
+    background-color: #f59e0b !important;
+  }
+}
+
+.status-transfer {
+  background-color: #eff6ff !important;
+  color: #1e40af !important;
+  border: 1px solid #bfdbfe !important;
+
+  .status-dot {
+    background-color: #3b82f6 !important;
+  }
+}
+
+.status-canceled {
+  background-color: #f1f5f9 !important;
+  color: #475569 !important;
+  border: 1px solid #cbd5e1 !important;
+
+  .status-dot {
+    background-color: #94a3b8 !important;
+  }
+}
+
+// Indicadores de Tipo de Cuenta
+.account-type-indicator {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &.acc-bank {
+    background-color: #eff6ff;
+    color: #2563eb;
+  }
+
+  &.acc-cash {
+    background-color: #ecfdf5;
+    color: #059669;
+  }
+}
+
+// Shimmer Loader (Unificado con variables del sistema)
+.shimmer-row {
+  background: var(--skeleton-row-bg) !important;
+  background-color: var(--skeleton-row-bg) !important;
+}
+
+.shimmer-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px !important;
+}
+
+.shimmer-line {
+  height: 12px;
+  border-radius: 4px !important;
+}
+
+// =======================================================
+// SALES LIST & FISCAL BADGES (CENTRALIZED)
+// =======================================================
+
+.sale-table-row,
+.payroll-table-row {
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background-color: rgba(var(--v-theme-primary), 0.02) !important;
+  }
+}
+
+.license-plate-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  background-color: #f8fafc;
+  color: #0f172a;
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+  font-weight: 800;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  border: 1.5px solid #0f172a;
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.vehicle-plate-large {
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace !important;
+  font-weight: 600 !important;
+  font-size: 1rem !important;
+  letter-spacing: 0.03em !important;
+  line-height: 1.25 !important;
+}
+
+.vehicle-model-small {
+  font-size: 0.68rem !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0.02em !important;
+  opacity: 0.8 !important;
+}
+
+.text-xxs {
+  font-size: 0.65rem !important;
+}
+
+// Números de documento
+.doc-number-active {
+  color: #64748b !important;
+  font-weight: 500 !important;
+  font-size: 0.85rem !important;
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: #1e293b !important;
+  }
+}
+
+.doc-number-canceled {
+  color: #94a3b8 !important;
+  font-weight: 500 !important;
+  font-size: 0.85rem !important;
+  text-decoration: line-through !important;
+  text-decoration-color: #ef4444 !important;
+  text-decoration-thickness: 2px !important;
+  opacity: 0.85;
+
+  &:hover {
+    color: #ef4444 !important;
+  }
+}
+
+// SRI Fiscal Status Badges
+.sri-badge-clean {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 3px 8px !important;
+  border-radius: 6px !important;
+  font-size: 0.70rem !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+
+  &:hover {
+    filter: brightness(0.95);
+  }
+
+  .sri-dot {
+    width: 5px !important;
+    height: 5px !important;
+    border-radius: 50% !important;
+    flex-shrink: 0 !important;
+    background-color: currentColor !important;
+  }
+}
+
+.sri-autorizada {
+  background-color: #f0fdf4 !important;
+  color: #166534 !important;
+  border: 1px solid #bbf7d0 !important;
+}
+
+.sri-enviada,
+.sri-firmada,
+.sri-creada {
+  background-color: #eff6ff !important;
+  color: #1e40af !important;
+  border: 1px solid #bfdbfe !important;
+}
+
+.sri-devuelta {
+  background-color: #fffbeb !important;
+  color: #92400e !important;
+  border: 1px solid #fde68a !important;
+}
+
+.sri-rechazada {
+  background-color: #fef2f2 !important;
+  color: #991b1b !important;
+  border: 1px solid #fecaca !important;
+}
+
+.status-quote {
+  background-color: #f0f9ff !important;
+  color: #0369a1 !important;
+  border: 1px solid #bae6fd !important;
+
+  .status-dot {
+    background-color: #0ea5e9 !important;
+  }
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-word;
+  line-height: 1.35;
+}
+
+.shimmer-button {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px !important;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+// =======================================================
+// COMPOSITE STATUS BADGE (UNIFIED & SEAMLESS)
+// =======================================================
+.status-composite-card {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 110px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #a7f3d0;
+  background-color: #ecfdf5;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  transition: all 0.2s ease;
+
+  .composite-payment-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+    padding: 3.5px 8px 3px 8px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    line-height: 1;
+    color: #065f46;
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: #10b981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+      flex-shrink: 0;
+    }
+  }
+
+  .composite-sri-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4.5px;
+    width: 100%;
+    padding: 2.5px 8px 3.5px 8px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    border-top: 1px solid rgba(16, 185, 129, 0.25);
+    color: #166534;
+    background-color: rgba(255, 255, 255, 0.5);
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.9);
+    }
+
+    .sri-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: #16a34a;
+      flex-shrink: 0;
+    }
+  }
+
+  // Modificadores de Pago
+  &.payment-is-pending {
+    border-color: #fecaca;
+    background-color: #fef2f2;
+
+    .composite-payment-row {
+      color: #991b1b;
+
+      .status-dot {
+        background-color: #ef4444;
+        box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+      }
+    }
+
+    .composite-sri-row {
+      border-top-color: rgba(239, 68, 68, 0.2);
+    }
+  }
+
+  &.payment-is-partial {
+    border-color: #fde68a;
+    background-color: #fffbeb;
+
+    .composite-payment-row {
+      color: #92400e;
+
+      .status-dot {
+        background-color: #f59e0b;
+        box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+      }
+    }
+
+    .composite-sri-row {
+      border-top-color: rgba(245, 158, 11, 0.2);
+    }
+  }
+
+  // Modificadores de SRI dentro del compuesto
+  .sri-sub-devuelta {
+    color: #92400e !important;
+    border-top-color: rgba(245, 158, 11, 0.3) !important;
+    background-color: rgba(254, 243, 199, 0.6) !important;
+
+    .sri-dot {
+      background-color: #f59e0b !important;
+    }
+  }
+
+  .sri-sub-rechazada {
+    color: #991b1b !important;
+    border-top-color: rgba(239, 68, 68, 0.3) !important;
+    background-color: rgba(254, 226, 226, 0.6) !important;
+
+    .sri-dot {
+      background-color: #ef4444 !important;
+    }
+  }
+
+  .sri-sub-enviada,
+  .sri-sub-firmada,
+  .sri-sub-creada {
+    color: #1e40af !important;
+    border-top-color: rgba(59, 130, 246, 0.3) !important;
+    background-color: rgba(239, 246, 255, 0.6) !important;
+
+    .sri-dot {
+      background-color: #3b82f6 !important;
+    }
+  }
+}
+
+// =======================================================
+// SRI STATUS TAG (Sleek, Left-Aligned Micro-Badge)
+// =======================================================
+.sri-status-tag {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 2.5px 7.5px !important;
+  border-radius: 6px !important;
+  font-size: 0.68rem !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0.01em !important;
+  user-select: none !important;
+  border: 1px solid transparent !important;
+  transition: all 0.18s ease-in-out !important;
+
+  .v-icon {
+    font-size: 12px !important;
+    width: 12px !important;
+    height: 12px !important;
+  }
+
+  .sri-tag-text {
+    line-height: 1;
+  }
+
+  .sri-sync-icon {
+    transition: transform 0.3s ease;
+  }
+
+  &.is-interactive {
+    cursor: pointer !important;
+
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
+
+      .sri-sync-icon {
+        transform: rotate(180deg);
+      }
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+  }
+
+  &.is-loading {
+    cursor: wait !important;
+    opacity: 0.85 !important;
+  }
+
+  // Variations by SRI status
+  &.sri-tag-autorizada {
+    background-color: #ecfdf5 !important;
+    color: #065f46 !important;
+    border-color: #a7f3d0 !important;
+
+    .v-icon {
+      color: #10b981 !important;
+    }
+  }
+
+  &.sri-tag-creada {
+    background-color: #eff6ff !important;
+    color: #1e40af !important;
+    border-color: #bfdbfe !important;
+
+    .v-icon {
+      color: #3b82f6 !important;
+    }
+
+    &.is-interactive:hover {
+      background-color: #dbeafe !important;
+      border-color: #93c5fd !important;
+    }
+  }
+
+  &.sri-tag-enviada {
+    background-color: #f0f9ff !important;
+    color: #0369a1 !important;
+    border-color: #bae6fd !important;
+
+    .v-icon {
+      color: #0ea5e9 !important;
+    }
+
+    &.is-interactive:hover {
+      background-color: #e0f2fe !important;
+      border-color: #7dd3fc !important;
+    }
+  }
+
+  &.sri-tag-firmada {
+    background-color: #f5f3ff !important;
+    color: #5b21b6 !important;
+    border-color: #ddd6fe !important;
+
+    .v-icon {
+      color: #7c3aed !important;
+    }
+
+    &.is-interactive:hover {
+      background-color: #ede9fe !important;
+      border-color: #c4b5fd !important;
+    }
+  }
+
+  &.sri-tag-devuelta {
+    background-color: #fffbeb !important;
+    color: #92400e !important;
+    border-color: #fde68a !important;
+
+    .v-icon {
+      color: #f59e0b !important;
+    }
+
+    &.is-interactive:hover {
+      background-color: #fef3c7 !important;
+      border-color: #fcd34d !important;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.18) !important;
+    }
+  }
+
+  &.sri-tag-rechazada {
+    background-color: #fef2f2 !important;
+    color: #991b1b !important;
+    border-color: #fecaca !important;
+
+    .v-icon {
+      color: #ef4444 !important;
+    }
+
+    &.is-interactive:hover {
+      background-color: #fee2e2 !important;
+      border-color: #fca5a5 !important;
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.18) !important;
+    }
+  }
+
+  // Fallback
+  &.sri-tag-grey,
+  &.sri-tag-pendiente {
+    background-color: #f8fafc !important;
+    color: #475569 !important;
+    border-color: #e2e8f0 !important;
+
+    .v-icon {
+      color: #94a3b8 !important;
+    }
+  }
+
+  // Dark and Glass themes support
+  .v-theme--dark &,
+  .v-theme--dark-glass &,
+  .v-theme--semi-dark-glass &,
+  [data-theme="dark"] &,
+  [data-theme="dark-glass"] &,
+  [data-theme="semi-dark-glass"] &,
+  html.dark & {
+    &.sri-tag-autorizada {
+      background-color: rgba(34, 197, 94, 0.16) !important;
+      color: #4ade80 !important;
+      border-color: rgba(34, 197, 94, 0.40) !important;
+
+      .v-icon,
+      .sri-tag-text {
+        color: #4ade80 !important;
+      }
+
+      &.is-interactive:hover {
+        background-color: rgba(34, 197, 94, 0.28) !important;
+        border-color: rgba(34, 197, 94, 0.60) !important;
+      }
+    }
+
+    &.sri-tag-creada {
+      background-color: rgba(59, 130, 246, 0.16) !important;
+      color: #60a5fa !important;
+      border-color: rgba(59, 130, 246, 0.40) !important;
+
+      .v-icon,
+      .sri-tag-text {
+        color: #60a5fa !important;
+      }
+
+      &.is-interactive:hover {
+        background-color: rgba(59, 130, 246, 0.28) !important;
+        border-color: rgba(59, 130, 246, 0.60) !important;
+      }
+    }
+
+    &.sri-tag-enviada {
+      background-color: rgba(14, 165, 233, 0.16) !important;
+      color: #38bdf8 !important;
+      border-color: rgba(14, 165, 233, 0.40) !important;
+
+      .v-icon,
+      .sri-tag-text {
+        color: #38bdf8 !important;
+      }
+
+      &.is-interactive:hover {
+        background-color: rgba(14, 165, 233, 0.28) !important;
+        border-color: rgba(14, 165, 233, 0.60) !important;
+      }
+    }
+
+    &.sri-tag-firmada {
+      background-color: rgba(168, 85, 247, 0.18) !important;
+      color: #c084fc !important;
+      border-color: rgba(168, 85, 247, 0.40) !important;
+
+      .v-icon,
+      .sri-tag-text {
+        color: #c084fc !important;
+      }
+
+      &.is-interactive:hover {
+        background-color: rgba(168, 85, 247, 0.28) !important;
+        border-color: rgba(168, 85, 247, 0.60) !important;
+      }
+    }
+
+    &.sri-tag-devuelta {
+      background-color: rgba(245, 158, 11, 0.18) !important;
+      color: #fbbf24 !important;
+      border-color: rgba(245, 158, 11, 0.40) !important;
+
+      .v-icon,
+      .sri-tag-text {
+        color: #fbbf24 !important;
+      }
+
+      &.is-interactive:hover {
+        background-color: rgba(245, 158, 11, 0.28) !important;
+        border-color: rgba(245, 158, 11, 0.60) !important;
+        box-shadow: 0 2px 8px rgba(245, 158, 11, 0.25) !important;
+      }
+    }
+
+    &.sri-tag-rechazada {
+      background-color: rgba(239, 68, 68, 0.18) !important;
+      color: #f87171 !important;
+      border-color: rgba(239, 68, 68, 0.40) !important;
+
+      .v-icon,
+      .sri-tag-text {
+        color: #f87171 !important;
+      }
+
+      &.is-interactive:hover {
+        background-color: rgba(239, 68, 68, 0.28) !important;
+        border-color: rgba(239, 68, 68, 0.60) !important;
+        box-shadow: 0 2px 8px rgba(239, 68, 68, 0.25) !important;
+      }
+    }
+
+    &.sri-tag-grey,
+    &.sri-tag-pendiente {
+      background-color: rgba(148, 163, 184, 0.16) !important;
+      color: #cbd5e1 !important;
+      border-color: rgba(148, 163, 184, 0.35) !important;
+
+      .v-icon,
+      .sri-tag-text {
+        color: #cbd5e1 !important;
+      }
+
+      &.is-interactive:hover {
+        background-color: rgba(148, 163, 184, 0.28) !important;
+        border-color: rgba(148, 163, 184, 0.50) !important;
+      }
+    }
+  }
+}
+
+// =======================================================
+// UNIFIED STATUS PILLS (Clean Dot Badges)
+// =======================================================
+.status-pill-clean {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 4px 10px !important;
+  border-radius: 9999px !important;
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  line-height: 1 !important;
+  letter-spacing: 0.03em !important;
+  text-transform: uppercase !important;
+
+  .status-dot {
+    width: 6px !important;
+    height: 6px !important;
+    border-radius: 50% !important;
+    flex-shrink: 0 !important;
+  }
+}
+
+.status-paid,
+.status-success {
+  background-color: #ecfdf5 !important;
+  color: #065f46 !important;
+  border: 1px solid #a7f3d0 !important;
+
+  .status-dot {
+    background-color: #10b981 !important;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2) !important;
+  }
+}
+
+.status-partial,
+.status-warning {
+  background-color: #fffbeb !important;
+  color: #92400e !important;
+  border: 1px solid #fde68a !important;
+
+  .status-dot {
+    background-color: #f59e0b !important;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2) !important;
+  }
+}
+
+.status-pending,
+.status-error {
+  background-color: #fef2f2 !important;
+  color: #991b1b !important;
+  border: 1px solid #fecaca !important;
+
+  .status-dot {
+    background-color: #ef4444 !important;
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2) !important;
+  }
+}
+
+.status-transfer,
+.status-info {
+  background-color: #eff6ff !important;
+  color: #1e40af !important;
+  border: 1px solid #bfdbfe !important;
+
+  .status-dot {
+    background-color: #3b82f6 !important;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2) !important;
+  }
+}
+
+.status-quote {
+  background-color: #f0f9ff !important;
+  color: #0369a1 !important;
+  border: 1px solid #bae6fd !important;
+
+  .status-dot {
+    background-color: #0ea5e9 !important;
+    box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.2) !important;
+  }
+}
+
+.status-canceled,
+.status-draft,
+.status-secondary {
+  background-color: #f1f5f9 !important;
+  color: #475569 !important;
+  border: 1px solid #cbd5e1 !important;
+
+  .status-dot {
+    background-color: #94a3b8 !important;
+    box-shadow: 0 0 0 2px rgba(148, 163, 184, 0.2) !important;
+  }
+}
+
+// =======================================================
+// MODERN DATA TABLES - RESPONSIVE & DESKTOP LAYOUT
+// =======================================================
+.work-orders-modern-table,
+.sales-modern-table,
+.employees-modern-table,
+.partners-modern-table,
+.client-modern-table,
+.vehicle-modern-table,
+.products-modern-table,
+.quotes-modern-table,
+.returns-modern-table,
+.invoices-modern-table,
+.users-modern-table,
+.warehouses-modern-table,
+.roles-modern-table,
+.pedidos-modern-table,
+.providers-modern-table,
+.units-modern-table,
+.conversions-modern-table,
+.categories-modern-table,
+.transfer-table,
+.negocio-table,
+.kardex-table,
+.reconciliation-table,
+.credits-table,
+.usages-table,
+.manual-purchase-table,
+.spare-parts-clean-table,
+.arqueo-summary-table,
+.custom-items-table,
+.pedido-items-table,
+.return-items-table,
+.app-data-table {
+  width: 100% !important;
+  border-collapse: collapse;
+
+  th {
+    font-size: 0.75rem !important;
+    letter-spacing: 0.04em !important;
+  }
+
+  td,
+  th {
+    vertical-align: middle;
+  }
+}
+
+// ── DESKTOP (>= 960px): Estricto encaje sin scroll horizontal ──
+@media (min-width: 960px) {
+
+  .work-orders-modern-table,
+  .sales-modern-table,
+  .employees-modern-table,
+  .partners-modern-table,
+  .client-modern-table,
+  .vehicle-modern-table,
+  .products-modern-table,
+  .quotes-modern-table,
+  .returns-modern-table,
+  .invoices-modern-table,
+  .users-modern-table,
+  .warehouses-modern-table,
+  .roles-modern-table,
+  .pedidos-modern-table,
+  .providers-modern-table,
+  .units-modern-table,
+  .conversions-modern-table,
+  .categories-modern-table,
+  .transfer-table,
+  .negocio-table,
+  .kardex-table,
+  .reconciliation-table,
+  .credits-table,
+  .manual-purchase-table,
+  .app-data-table {
+    table-layout: fixed !important;
+    width: 100% !important;
+  }
+
+  .table-card-responsive {
+    overflow-x: hidden !important;
+  }
+}
+
+// ── TABLETS Y MÓVILES (< 960px): Ancho seguro y scroll táctil suave ──
+@media (max-width: 959.98px) {
+
+  .table-card-responsive,
+  .v-table__wrapper,
+  .v-data-table__wrapper {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 12px;
+    width: 100% !important;
+
+    >table {
+      min-width: 680px;
+    }
+  }
+
+  .work-orders-modern-table,
+  .sales-modern-table,
+  .employees-modern-table,
+  .partners-modern-table,
+  .client-modern-table,
+  .vehicle-modern-table,
+  .products-modern-table,
+  .quotes-modern-table,
+  .returns-modern-table,
+  .invoices-modern-table,
+  .users-modern-table,
+  .warehouses-modern-table,
+  .roles-modern-table,
+  .pedidos-modern-table,
+  .providers-modern-table,
+  .units-modern-table,
+  .conversions-modern-table,
+  .categories-modern-table,
+  .transfer-table,
+  .negocio-table,
+  .kardex-table,
+  .reconciliation-table,
+  .credits-table,
+  .usages-table,
+  .manual-purchase-table,
+  .spare-parts-clean-table,
+  .arqueo-summary-table,
+  .custom-items-table,
+  .pedido-items-table,
+  .return-items-table,
+  .app-data-table {
+    min-width: 820px !important;
+    table-layout: auto !important;
+    width: 100% !important;
+  }
+
+  // Tarjetas de métricas adaptadas para tablet
+  .kpi-stat-card {
+    padding: 0.75rem 1rem !important;
+  }
+
+  // Padding general adaptable
+  .sales-management-page,
+  .work-orders-management-page,
+  .products-management-page,
+  .clients-management-page,
+  .vehicles-management-page,
+  .quotes-management-page,
+  .inventory-management-page {
+    padding: 0.75rem !important;
+  }
+}
+
+// ── MÓVILES COMPACTOS (< 600px) ──
+@media (max-width: 599.98px) {
+  .kpi-stat-card {
+    padding: 0.65rem 0.75rem !important;
+    gap: 0.5rem !important;
+
+    .v-avatar {
+      width: 36px !important;
+      height: 36px !important;
+      min-width: 36px !important;
+    }
+
+    .text-h6 {
+      font-size: 1.05rem !important;
+    }
+  }
+
+  .table-card-responsive,
+  .v-table__wrapper,
+  .v-data-table__wrapper {
+    >table {
+      min-width: 640px;
+    }
+  }
+
+  .work-orders-modern-table,
+  .sales-modern-table,
+  .employees-modern-table,
+  .partners-modern-table,
+  .client-modern-table,
+  .vehicle-modern-table,
+  .products-modern-table,
+  .quotes-modern-table,
+  .returns-modern-table,
+  .invoices-modern-table,
+  .users-modern-table,
+  .warehouses-modern-table,
+  .roles-modern-table,
+  .pedidos-modern-table,
+  .providers-modern-table,
+  .units-modern-table,
+  .conversions-modern-table,
+  .categories-modern-table,
+  .transfer-table,
+  .negocio-table,
+  .kardex-table,
+  .reconciliation-table,
+  .credits-table,
+  .usages-table,
+  .manual-purchase-table,
+  .spare-parts-clean-table,
+  .arqueo-summary-table,
+  .custom-items-table,
+  .pedido-items-table,
+  .return-items-table,
+  .app-data-table {
+    min-width: 780px !important;
+  }
+
+  // Prevenir que filas de acciones se desborden en celdas
+  td {
+
+    .d-flex.gap-1,
+    .d-flex.gap-2 {
+      flex-wrap: nowrap !important;
+    }
+  }
+}
+
+.sale-table-row,
+.wo-table-row,
+.employee-table-row,
+.partner-table-row {
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background-color: rgba(var(--v-theme-primary), 0.02) !important;
+  }
+}
+
+.font-mono {
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace !important;
+}
+
+.vehicle-plate-large {
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace !important;
+  font-weight: 700 !important;
+  font-size: 0.82rem !important;
+  letter-spacing: 0.03em !important;
+  line-height: 1.25 !important;
+}
+
+.vehicle-model-small {
+  font-size: 0.68rem !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0.02em !important;
+  opacity: 0.8 !important;
+}
+
+.kardex-plate-badge {
+  display: inline-block;
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #1e293b;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  padding: 1px 8px;
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.hover-underline:hover {
+  text-decoration: underline !important;
+}
+
+.doc-number-canceled {
+  color: #94a3b8 !important;
+  text-decoration: line-through !important;
+}
+
+// Alarma y fila destacada para órdenes listas / por finalizar
+.wo-row-pending-finish {
+  background-color: rgba(245, 158, 11, 0.08) !important;
+  transition: background-color 0.2s ease;
+
+  >td:first-child {
+    border-left: 4px solid #f59e0b !important;
+  }
+
+  &:hover {
+    background-color: rgba(245, 158, 11, 0.16) !important;
+  }
+}
+
+.pulse-alarm-icon {
+  animation: pulse-alarm-ring 1.8s infinite ease-in-out;
+}
+
+@keyframes pulse-alarm-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+
+  50% {
+    transform: scale(1.22);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+}
+
+.license-plate-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  background-color: #f8fafc;
+  color: #0f172a;
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+  font-weight: 800;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  border: 1.5px solid #0f172a;
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+// =======================================================
+// SIDEBAR / VERTICAL NAV SECTION HEADERS STYLING
+// =======================================================
+.layout-vertical-nav {
+  .nav-section-title {
+    margin-block-start: 1.85rem !important;
+    margin-block-end: 0.75rem !important;
+    opacity: 1 !important;
+
+    &:first-child {
+      margin-block-start: 0.85rem !important;
+    }
+
+    .title-wrapper {
+      padding-block: 0.35rem !important;
+    }
+
+    .title-text {
+      color: #ffffff !important;
+      font-size: 0.92rem !important;
+      font-weight: 900 !important;
+      letter-spacing: 0.15em !important;
+      text-transform: uppercase !important;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+      opacity: 1 !important;
+
+      &::before,
+      &::after {
+        border-block-end: 2px solid rgba(255, 255, 255, 0.55) !important;
+        content: "";
+        opacity: 0.9 !important;
+      }
+
+      &::after {
+        flex: 1 1 auto;
+      }
+
+      &::before {
+        flex: 0 1 1rem;
+      }
+    }
+  }
+
+  .nav-link,
+  .nav-group {
+    .nav-item-title {
+      font-size: 0.835rem !important;
+    }
+  }
+}
+
+// =======================================================
+// KPI STAT CARDS & INTERACTIVE TABS / FILTERS
+// =======================================================
+.kpi-stat-card {
+  transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  user-select: none;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity)) !important;
+
+  &.cursor-pointer {
+    cursor: pointer !important;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08) !important;
+      border-color: rgba(var(--v-theme-primary), 0.5) !important;
+    }
+  }
+
+  &.active-kpi-card {
+    border-color: rgb(var(--v-theme-primary)) !important;
+    box-shadow: 0 0 0 2px rgba(var(--v-theme-primary), 0.25), 0 4px 14px rgba(var(--v-theme-primary), 0.12) !important;
+    background: rgba(var(--v-theme-primary), 0.04) !important;
+  }
+
+  &.active-kpi-card-warning {
+    border-color: rgb(var(--v-theme-warning)) !important;
+    box-shadow: 0 0 0 2px rgba(var(--v-theme-warning), 0.28), 0 4px 14px rgba(var(--v-theme-warning), 0.14) !important;
+    background: rgba(var(--v-theme-warning), 0.05) !important;
+  }
+
+  &.active-kpi-card-success {
+    border-color: rgb(var(--v-theme-success)) !important;
+    box-shadow: 0 0 0 2px rgba(var(--v-theme-success), 0.28), 0 4px 14px rgba(var(--v-theme-success), 0.14) !important;
+    background: rgba(var(--v-theme-success), 0.05) !important;
+  }
+}
+

@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { $api } from '@/utils/api'
+import StandardSkeleton from '@/components/common/StandardSkeleton.vue'
 import { useGlobalToast } from '@/composables/useGlobalToast'
 
 const router = useRouter()
@@ -466,11 +467,8 @@ onMounted(() => {
 
           <VCardText class="pa-0">
             <!-- Loading -->
-            <div v-if="loadingInvoices" class="text-center py-8">
-              <VProgressCircular indeterminate color="primary" size="36" />
-              <p class="text-caption text-medium-emphasis mt-2 mb-0">
-                Cargando facturas del proveedor...
-              </p>
+            <div v-if="loadingInvoices" class="pa-4">
+              <StandardSkeleton :rows="4" :columns="5" />
             </div>
 
             <!-- Sin proveedor seleccionado -->

@@ -1,0 +1,797 @@
+// ==========================================================================
+// 1. CORE UTILITIES, HELPERS & ANIMATIONS
+// ==========================================================================
+
+// ==========================================================================
+// Sistema Unificado de Skeletons y Shimmer Loading
+// ==========================================================================
+:root,
+.v-theme--light,
+[data-theme="light"],
+[data-theme="light-glass"],
+.v-theme--light-glass,
+.v-theme--taller,
+[data-theme="taller"] {
+  --skeleton-gradient: linear-gradient(90deg, rgba(148, 163, 184, 0.16) 25%, rgba(148, 163, 184, 0.28) 50%, rgba(148, 163, 184, 0.16) 75%);
+  --skeleton-row-bg: transparent;
+}
+
+.v-theme--dark,
+[data-theme="dark"],
+.v-theme--dark-glass,
+[data-theme="dark-glass"],
+.v-theme--semi-dark-glass,
+[data-theme="semi-dark-glass"] {
+  --skeleton-gradient: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 25%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0.05) 75%);
+  --skeleton-row-bg: transparent;
+}
+
+@keyframes loading-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes shimmerAnim {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.shimmer-circle,
+.shimmer-line,
+.shimmer-avatar,
+.shimmer-chip,
+.shimmer-button,
+.shimmer-card,
+.shimmer-box,
+.shimmer-item,
+.skeleton-box,
+.skeleton-loader {
+  background: var(--skeleton-gradient) !important;
+  background-size: 200% 100% !important;
+  animation: loading-shimmer 1.5s infinite ease-in-out !important;
+  border-color: transparent !important;
+}
+
+.shimmer-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50% !important;
+  flex-shrink: 0;
+}
+
+.shimmer-avatar {
+  border-radius: 8px !important;
+  flex-shrink: 0;
+}
+
+.shimmer-line {
+  height: 12px;
+  border-radius: 4px !important;
+}
+
+.shimmer-chip {
+  width: 60px;
+  height: 20px;
+  border-radius: 12px !important;
+}
+
+.shimmer-button {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px !important;
+}
+
+.shimmer-card {
+  border-radius: 12px !important;
+}
+
+.shimmer-box {
+  border-radius: 8px !important;
+}
+
+.shimmer-row,
+.skeleton-row {
+  background: var(--skeleton-row-bg) !important;
+  background-color: var(--skeleton-row-bg) !important;
+
+  td {
+    border-bottom: 1px solid var(--border-glass, rgba(148, 163, 184, 0.12)) !important;
+  }
+}
+
+// Global General Helpers
+.gap-0 {
+  gap: 0 !important;
+}
+
+.gap-1 {
+  gap: 4px !important;
+}
+
+.gap-1\.5 {
+  gap: 6px !important;
+}
+
+.gap-2 {
+  gap: 8px !important;
+}
+
+.gap-2\.5 {
+  gap: 10px !important;
+}
+
+.gap-3 {
+  gap: 12px !important;
+}
+
+.gap-3\.5 {
+  gap: 14px !important;
+}
+
+.gap-4 {
+  gap: 16px !important;
+}
+
+.gap-5 {
+  gap: 20px !important;
+}
+
+.gap-6 {
+  gap: 24px !important;
+}
+
+.gap-x-1 {
+  column-gap: 4px !important;
+}
+
+.gap-x-2 {
+  column-gap: 8px !important;
+}
+
+.gap-x-3 {
+  column-gap: 12px !important;
+}
+
+.gap-x-4 {
+  column-gap: 16px !important;
+}
+
+.gap-y-1 {
+  row-gap: 4px !important;
+}
+
+.gap-y-2 {
+  row-gap: 8px !important;
+}
+
+.gap-y-3 {
+  row-gap: 12px !important;
+}
+
+.gap-y-4 {
+  row-gap: 16px !important;
+}
+
+.border-light,
+.border {
+  border: 1px solid #cbd5e1 !important;
+}
+
+.border-bottom-light,
+.border-b {
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+.border-t {
+  border-top: 1px solid #e2e8f0 !important;
+}
+
+.border-2 {
+  border-width: 2px !important;
+}
+
+.cursor-pointer {
+  cursor: pointer !important;
+}
+
+.opacity-40 {
+  opacity: 0.4 !important;
+}
+
+.opacity-60 {
+  opacity: 0.6 !important;
+}
+
+.font-mono {
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace !important;
+}
+
+.clickable-link {
+  cursor: pointer;
+  color: rgb(var(--v-theme-primary)) !important;
+  transition: opacity 0.2s ease;
+
+  &:hover {
+    text-decoration: underline;
+    opacity: 0.85;
+  }
+}
+
+.hover-underline {
+  transition: color 0.15s ease;
+
+  &:hover {
+    text-decoration: underline;
+    color: rgb(var(--v-theme-primary)) !important;
+  }
+}
+
+.hover-scale {
+  transition: transform 0.25s ease-in-out, box-shadow 0.25s ease-in-out;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.active-card {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12) !important;
+}
+
+.sticky-header,
+.sticky-top {
+  position: sticky;
+  top: 62px;
+  z-index: 99;
+  background-color: rgb(var(--v-theme-surface)) !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08) !important;
+  transition: all 0.2s ease;
+}
+
+.action-btn {
+  transition: all 0.2s ease;
+  border-radius: 6px !important;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.04) !important;
+  }
+}
+
+// ==========================================================================
+// 2. UNIFIED DATA TABLES & LISTING STYLES
+// ==========================================================================
+
+// Global Table Header & Row Styles for All Entity Tables
+.app-data-table,
+.account-table,
+.client-table,
+.category-table,
+.provider-table,
+.conversion-table,
+.unit-table,
+.employee-table,
+.invoice-table,
+.partner-table,
+.product-table,
+.return-table,
+.role-table,
+.sale-table,
+.order-table,
+.user-table,
+.warehouse-table,
+.vehicle-table,
+.movement-table,
+.expense-table,
+.sales-table,
+.detailed-movements-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+
+  thead {
+    background-color: #f8fafc !important;
+
+    th {
+      color: #475569 !important;
+      font-weight: 700 !important;
+      font-size: 0.72rem !important;
+      letter-spacing: 0.6px;
+      border-bottom: 1px solid #e2e8f0 !important;
+      height: 48px !important;
+      text-transform: uppercase;
+      vertical-align: middle;
+    }
+  }
+
+  tbody {
+    tr {
+      height: 52px;
+      transition: background-color 0.15s ease;
+
+      &:hover {
+        background-color: #f8fafc !important;
+      }
+    }
+  }
+}
+
+.sales-modern-table {
+  width: 100% !important;
+
+  .v-table__wrapper {
+    overflow-x: hidden !important;
+  }
+
+  table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  th,
+  td {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    box-sizing: border-box !important;
+  }
+
+  .vehicle-model-small {
+    font-size: 0.72rem;
+    line-height: 1.2;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    display: block !important;
+    width: 100% !important;
+    color: rgba(var(--v-theme-on-surface), 0.65);
+  }
+
+  .vehicle-plate-pill {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 2px 7px;
+    border-radius: 4px;
+    line-height: 1.1;
+    background: rgba(var(--v-theme-on-surface), 0.05);
+    border: 1px solid rgba(var(--v-theme-on-surface), 0.14);
+    color: rgb(var(--v-theme-on-surface));
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+
+    &.vehicle-plate-active {
+      font-weight: 700;
+    }
+
+    &.vehicle-plate-none {
+      opacity: 0.6;
+      border-style: dashed;
+    }
+  }
+
+  .doc-type-badge {
+    display: inline-block;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    padding: 1px 6px;
+    border-radius: 4px;
+    line-height: 1.2;
+
+    &.doc-type-invoice {
+      background: rgba(var(--v-theme-primary), 0.09);
+      color: rgb(var(--v-theme-primary));
+      border: 1px solid rgba(var(--v-theme-primary), 0.22);
+    }
+
+    &.doc-type-note {
+      background: rgba(var(--v-theme-success), 0.09);
+      color: rgb(var(--v-theme-success));
+      border: 1px solid rgba(var(--v-theme-success), 0.22);
+    }
+
+    &.doc-type-canceled {
+      background: rgba(var(--v-theme-on-surface), 0.06);
+      color: rgba(var(--v-theme-on-surface), 0.45);
+      border: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+    }
+  }
+
+  .ot-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 4px;
+    line-height: 1.15;
+    background: rgba(var(--v-theme-primary), 0.07);
+    color: rgb(var(--v-theme-primary));
+    border: 1px dashed rgba(var(--v-theme-primary), 0.35);
+    transition: all 0.15s ease;
+
+    &:hover {
+      background: rgba(var(--v-theme-primary), 0.15);
+      border-style: solid;
+      text-decoration: underline;
+    }
+  }
+}
+
+// Work Order Items Table & Compact Responsive Styling
+.custom-items-table {
+  width: 100% !important;
+  table-layout: auto;
+  border-collapse: collapse;
+
+  thead {
+    background-color: #f8fafc !important;
+
+    th {
+      color: #475569 !important;
+      font-weight: 700 !important;
+      font-size: 0.72rem !important;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid #e2e8f0 !important;
+      height: 40px !important;
+      text-transform: uppercase;
+      vertical-align: middle;
+      padding: 6px 8px !important;
+      white-space: nowrap !important;
+    }
+  }
+
+  tbody {
+    tr {
+      transition: background-color 0.15s ease;
+
+      &:hover {
+        background-color: #f8fafc !important;
+      }
+
+      td {
+        padding: 6px 8px !important;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f5f9;
+      }
+    }
+  }
+}
+
+.wo-item-desc-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #0f172a;
+  outline: none;
+  padding: 2px 0;
+  line-height: 1.2;
+  transition: all 0.15s ease;
+
+  &:focus {
+    border-bottom: 1.5px solid #6366f1;
+    background-color: rgba(99, 102, 241, 0.04);
+    border-radius: 4px;
+    padding-left: 4px;
+  }
+
+  &::placeholder {
+    color: #94a3b8;
+    font-weight: 400;
+  }
+}
+
+.wo-qty-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 2px;
+  border: 1px solid #e2e8f0;
+}
+
+.wo-qty-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: none;
+  background: transparent;
+  color: #475569;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  padding: 0;
+
+  &:hover:not(:disabled) {
+    background: #cbd5e1;
+    color: #0f172a;
+  }
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+}
+
+.wo-qty-val {
+  width: 26px;
+  text-align: center;
+  border: none;
+  background: transparent;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #0f172a;
+  padding: 0;
+  outline: none;
+  -moz-appearance: textfield;
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+.wo-compact-input-wrap {
+  display: inline-flex;
+  align-items: center;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 3px 5px;
+  width: 100%;
+  max-width: 82px;
+  transition: all 0.15s ease;
+
+  &:focus-within {
+    border-color: #6366f1;
+    background: #ffffff;
+    box-shadow: 0 0 0 1px #6366f1;
+  }
+}
+
+.wo-currency {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #94a3b8;
+  margin-right: 2px;
+  user-select: none;
+}
+
+.wo-compact-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-size: 0.8rem;
+  padding: 0;
+  outline: none;
+  text-align: right;
+  -moz-appearance: textfield;
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+// Individual Row Classes
+.account-row,
+.client-row,
+.partner-table-row,
+.product-table-row,
+.employee-row,
+.invoice-row,
+.user-row,
+.vehicle-row,
+.role-table-row {
+  height: 52px;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background-color: #f8fafc !important;
+  }
+}
+
+// ==========================================================================
+// 3. STATUS PILLS & BADGES DESIGN SYSTEM
+// ==========================================================================
+
+.status-pill-clean {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 4px 10px !important;
+  border-radius: 9999px !important;
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  line-height: 1 !important;
+  letter-spacing: 0.03em !important;
+  text-transform: uppercase !important;
+
+  .status-dot {
+    width: 6px !important;
+    height: 6px !important;
+    border-radius: 50% !important;
+    flex-shrink: 0 !important;
+  }
+
+  .status-method {
+    font-weight: 400 !important;
+    font-size: 0.72rem !important;
+    opacity: 0.8 !important;
+  }
+}
+
+.status-paid,
+.status-income {
+  background-color: #ecfdf5 !important;
+  color: #065f46 !important;
+  border: 1px solid #a7f3d0 !important;
+
+  .status-dot {
+    background-color: #10b981 !important;
+  }
+}
+
+.status-pending,
+.status-expense {
+  background-color: #fef2f2 !important;
+  color: #991b1b !important;
+  border: 1px solid #fecaca !important;
+
+  .status-dot {
+    background-color: #ef4444 !important;
+  }
+}
+
+.status-partial {
+  background-color: #fffbeb !important;
+  color: #92400e !important;
+  border: 1px solid #fde68a !important;
+
+  .status-dot {
+    background-color: #f59e0b !important;
+  }
+}
+
+.status-transfer {
+  background-color: #eff6ff !important;
+  color: #1e40af !important;
+  border: 1px solid #bfdbfe !important;
+
+  .status-dot {
+    background-color: #3b82f6 !important;
+  }
+}
+
+.status-quote {
+  background-color: #f0f9ff !important;
+  color: #0369a1 !important;
+  border: 1px solid #bae6fd !important;
+
+  .status-dot {
+    background-color: #0ea5e9 !important;
+  }
+}
+
+.status-canceled {
+  background-color: #f1f5f9 !important;
+  color: #475569 !important;
+  border: 1px solid #cbd5e1 !important;
+
+  .status-dot {
+    background-color: #94a3b8 !important;
+  }
+}
+
+.status-other {
+  background-color: #f8fafc !important;
+  color: #475569 !important;
+  border: 1px solid #e2e8f0 !important;
+
+  .status-dot {
+    background-color: #64748b !important;
+  }
+}
+
+// Document Type Badges
+.doc-type-badge-mini {
+  display: inline-flex !important;
+  align-items: center !important;
+  font-size: 0.68rem !important;
+  font-weight: 700 !important;
+  padding: 2px 7px !important;
+  border-radius: 4px !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  line-height: 1.2 !important;
+
+  &.doc-factura {
+    background-color: #eff6ff !important;
+    color: #1d4ed8 !important;
+    border: 1px solid #bfdbfe !important;
+  }
+
+  &.doc-nota_venta {
+    background-color: #faf5ff !important;
+    color: #7e22ce !important;
+    border: 1px solid #e9d5ff !important;
+  }
+
+  &.doc-cotizacion {
+    background-color: #fff7ed !important;
+    color: #c2410c !important;
+    border: 1px solid #fed7aa !important;
+  }
+}
+
+.kardex-plate-badge {
+  display: inline-flex;
+  align-items: center;
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  background-color: #f8fafc;
+  color: #1e293b;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 6px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+
+  &--lg {
+    font-size: 1.15rem;
+    font-weight: 900;
+    padding: 4px 14px;
+    background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+    color: #0f172a;
+    border: 2px solid #0f172a;
+    border-radius: 8px;
+    letter-spacing: 0.12em;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+  }
+}
+
+.vehicle-plate-large {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.vehicle-model-small {
+  font-size: 0.7rem;
+  line-height: 1.15;
+}
+

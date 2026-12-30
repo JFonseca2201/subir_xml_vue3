@@ -14,6 +14,7 @@ import ProductStockDialog from '@/components/inventory/product/ProductStockDialo
 import SriInvoiceProgressDialog from '@/components/inventory/sales/SriInvoiceProgressDialog.vue'
 import WorkOrderImportDialog from '@/components/inventory/sales/WorkOrderImportDialog.vue'
 import SaleInvoiceConfirmDialog from '@/components/inventory/sales/SaleInvoiceConfirmDialog.vue'
+import SaleNoteConfirmDialog from '@/components/inventory/sales/SaleNoteConfirmDialog.vue'
 import VSearch from '@/components/common/VSearch.vue'
 import { useFormDraft } from '@/composables/useFormDraft'
 import { useTaxConfig } from '@/composables/useTaxConfig'
@@ -41,6 +42,7 @@ const isProcessing = computed(() => isSubmitting.value || isSavingDraft.value ||
 const showValidationError = ref(false)
 const validationErrorMessage = ref('')
 const isConfirmInvoiceDialogVisible = ref(false)
+const isConfirmSaleNoteDialogVisible = ref(false)
 const isSriProgressDialogVisible = ref(false)
 const sriSalePayload = ref({})
 const sriAmbiente = ref(localStorage.getItem('sri_ambiente') || '1')
@@ -1360,9 +1362,16 @@ const submitForm = async () => {
   if (sale.value.document_type === 'invoice') {
     showNotification('Revise los datos de la factura antes de la emisión SRI', 'info')
     isConfirmInvoiceDialogVisible.value = true
+  } else if (sale.value.document_type === 'sale_note') {
+    isConfirmSaleNoteDialogVisible.value = true
   } else {
     await executeSaleSubmission()
   }
+}
+
+const confirmSaleNoteSubmission = async () => {
+  isConfirmSaleNoteDialogVisible.value = false
+  await executeSaleSubmission()
 }
 
 // Disparador de emisión con modal interactivo de progreso SRI
@@ -3196,6 +3205,11 @@ onActivated(async () => {
       :vehicle="selectedVehicle" :sale="sale" :payment-distributions="paymentDistributions" :accounts="accounts"
       :total="total" :advances="importedWorkOrderAdvances" :advance-amount="importedWorkOrderTotalAdvances"
       :sri-environment="sriAmbiente" :is-submitting="isSubmitting" @confirm="triggerInvoiceEmission" />
+
+    <SaleNoteConfirmDialog v-model:is-dialog-visible="isConfirmSaleNoteDialogVisible" :client="selectedClient"
+      :vehicle="selectedVehicle" :sale="sale" :payment-distributions="paymentDistributions" :accounts="accounts"
+      :total="total" :advance-amount="importedWorkOrderTotalAdvances" :is-submitting="isSubmitting"
+      @confirm="confirmSaleNoteSubmission" />
 
     <!-- Modal de Progreso y Autorización SRI Animado -->
     <SriInvoiceProgressDialog v-model:is-dialog-visible="isSriProgressDialogVisible" :sale-payload="sriSalePayload"

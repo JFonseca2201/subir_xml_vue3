@@ -230,14 +230,8 @@ onMounted(() => {
       </div>
 
       <div class="d-flex align-center justify-end gap-2 flex-wrap ms-auto crud-header-actions">
-        <VBtn
-          color="info"
-          variant="tonal"
-          prepend-icon="ri-book-open-line"
-          class="font-weight-bold"
-          size="default"
-          @click="isEquivalenceDialogOpen = true"
-        >
+        <VBtn color="info" variant="tonal" prepend-icon="ri-book-open-line" class="font-weight-bold" size="default"
+          @click="isEquivalenceDialogOpen = true">
           Diccionario de Equivalencias
         </VBtn>
 
@@ -300,16 +294,12 @@ onMounted(() => {
     </VCard>
 
     <!-- BLOQUE DIFERENCIADO: SUGERENCIAS COMPATIBLES (DICCIONARIO DE EQUIVALENCIAS) -->
-    <VCard
-      v-if="!loading && hasCompatibleSuggestions"
+    <VCard v-if="!loading && hasCompatibleSuggestions"
       class="mb-6 rounded-xl elevation-0 overflow-hidden compatible-suggestions-card"
-      style="border: 1.5px solid rgba(var(--v-theme-info), 0.35); background: linear-gradient(180deg, rgba(var(--v-theme-info), 0.05) 0%, rgba(var(--v-theme-surface), 1) 120px);"
-    >
+      style="border: 1.5px solid rgba(var(--v-theme-info), 0.35); background: linear-gradient(180deg, rgba(var(--v-theme-info), 0.05) 0%, rgba(var(--v-theme-surface), 1) 120px);">
       <!-- Cabecera del bloque de sugerencias -->
-      <div
-        class="pa-4 px-5 d-flex align-center justify-space-between flex-wrap gap-3 border-b"
-        style="border-color: rgba(var(--v-theme-info), 0.18) !important;"
-      >
+      <div class="pa-4 px-5 d-flex align-center justify-space-between flex-wrap gap-3 border-b"
+        style="border-color: rgba(var(--v-theme-info), 0.18) !important;">
         <div class="d-flex align-center gap-3">
           <VAvatar size="38" color="info" variant="tonal" rounded="lg">
             <VIcon icon="ri-exchange-line" size="22" />
@@ -322,29 +312,22 @@ onMounted(() => {
               <VChip size="x-small" color="info" variant="flat" class="font-weight-bold">
                 {{ compatibleEquivalences.length }} regla{{ compatibleEquivalences.length === 1 ? '' : 's' }}
               </VChip>
-              <VChip
-                v-if="compatibleSpareParts.length > 0"
-                size="x-small"
-                color="success"
-                variant="tonal"
-                class="font-weight-bold"
-              >
-                {{ compatibleSpareParts.length }} vehículo{{ compatibleSpareParts.length === 1 ? '' : 's' }} con precios en catálogo
+              <VChip v-if="compatibleSpareParts.length > 0" size="x-small" color="success" variant="tonal"
+                class="font-weight-bold">
+                {{ compatibleSpareParts.length }} vehículo{{ compatibleSpareParts.length === 1 ? '' : 's' }} con precios
+                en catálogo
               </VChip>
             </div>
             <p class="text-caption text-medium-emphasis mb-0">
-              Equivalencias bidireccionales detectadas para <strong>"{{ searchQuery }}"</strong> y repuestos registrados de modelos hermanos.
+              Equivalencias bidireccionales detectadas para <strong>"{{ searchQuery }}"</strong> y repuestos registrados
+              de modelos hermanos.
             </p>
           </div>
         </div>
 
-        <VBtn
-          size="small"
-          variant="text"
-          color="info"
+        <VBtn size="small" variant="text" color="info"
           :prepend-icon="isSuggestionsExpanded ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'"
-          @click="isSuggestionsExpanded = !isSuggestionsExpanded"
-        >
+          @click="isSuggestionsExpanded = !isSuggestionsExpanded">
           {{ isSuggestionsExpanded ? 'Ocultar' : 'Ver Sugerencias' }}
         </VBtn>
       </div>
@@ -359,12 +342,7 @@ onMounted(() => {
             </div>
 
             <VRow dense>
-              <VCol
-                v-for="eq in compatibleEquivalences"
-                :key="'eq-' + eq.id"
-                cols="12"
-                md="6"
-              >
+              <VCol v-for="eq in compatibleEquivalences" :key="'eq-' + eq.id" cols="12" md="6">
                 <div class="pa-3.5 rounded-xl border bg-surface h-100 d-flex flex-column justify-space-between">
                   <div>
                     <div class="d-flex align-start justify-space-between gap-2 mb-2">
@@ -373,53 +351,37 @@ onMounted(() => {
                           {{ eq.source_model }}
                         </div>
                         <div class="d-flex align-center gap-1.5 text-body-2 font-weight-bold text-info mt-0.5">
-                          <VIcon
-                            :icon="eq.is_bidirectional ? 'ri-arrow-left-right-line' : 'ri-arrow-right-line'"
-                            size="15"
-                          />
+                          <VIcon :icon="eq.is_bidirectional ? 'ri-arrow-left-right-line' : 'ri-arrow-right-line'"
+                            size="15" />
                           <span>{{ eq.compatible_model }}</span>
                         </div>
                       </div>
 
-                      <VChip
-                        size="x-small"
-                        :color="getFitTypeColor(eq.fit_type)"
-                        variant="tonal"
-                        class="font-weight-bold flex-shrink-0"
-                      >
+                      <VChip size="x-small" :color="getFitTypeColor(eq.fit_type)" variant="tonal"
+                        class="font-weight-bold flex-shrink-0">
                         {{ eq.fit_type }}
                       </VChip>
                     </div>
 
                     <div class="d-flex flex-wrap align-center gap-1.5 mb-2">
-                      <VChip v-if="eq.position" size="x-small" color="secondary" variant="tonal" prepend-icon="ri-focus-2-line">
+                      <VChip v-if="eq.position" size="x-small" color="secondary" variant="tonal"
+                        prepend-icon="ri-focus-2-line">
                         {{ eq.position }}
                       </VChip>
-                      <VChip
-                        v-if="eq.reference_codes"
-                        size="x-small"
-                        color="primary"
-                        variant="outlined"
-                        prepend-icon="ri-barcode-line"
-                        class="font-family-mono"
-                      >
+                      <VChip v-if="eq.reference_codes" size="x-small" color="primary" variant="outlined"
+                        prepend-icon="ri-barcode-line" class="font-family-mono">
                         {{ eq.reference_codes }}
                       </VChip>
                     </div>
 
-                    <p
-                      v-if="eq.technical_detail"
-                      class="text-caption text-high-emphasis mb-2"
-                      style="line-height: 1.45;"
-                    >
+                    <p v-if="eq.technical_detail" class="text-caption text-high-emphasis mb-2"
+                      style="line-height: 1.45;">
                       {{ eq.technical_detail }}
                     </p>
                   </div>
 
-                  <div
-                    v-if="eq.source_certainty"
-                    class="pt-2 border-t text-caption text-medium-emphasis d-flex align-center justify-space-between gap-2"
-                  >
+                  <div v-if="eq.source_certainty"
+                    class="pt-2 border-t text-caption text-medium-emphasis d-flex align-center justify-space-between gap-2">
                     <span class="d-flex align-center gap-1">
                       <VIcon icon="ri-shield-check-line" size="13" color="info" />
                       {{ eq.source_certainty }}
@@ -439,19 +401,15 @@ onMounted(() => {
             </div>
 
             <div class="d-flex flex-column gap-3">
-              <VCard
-                v-for="compat in compatibleSpareParts"
-                :key="'compat-req-' + compat.id"
-                variant="outlined"
+              <VCard v-for="compat in compatibleSpareParts" :key="'compat-req-' + compat.id" variant="outlined"
                 class="rounded-xl overflow-hidden bg-surface"
-                style="border-color: rgba(var(--v-theme-success), 0.35) !important;"
-              >
+                style="border-color: rgba(var(--v-theme-success), 0.35) !important;">
                 <div
                   class="pa-3 px-4 border-b d-flex flex-column flex-sm-row align-sm-center justify-space-between gap-2"
-                  style="background-color: rgba(var(--v-theme-success), 0.04);"
-                >
+                  style="background-color: rgba(var(--v-theme-success), 0.04);">
                   <div class="d-flex align-center flex-wrap gap-2">
-                    <VChip size="x-small" color="success" variant="flat" prepend-icon="ri-sparkling-line" class="font-weight-bold">
+                    <VChip size="x-small" color="success" variant="flat" prepend-icon="ri-sparkling-line"
+                      class="font-weight-bold">
                       Compatible
                     </VChip>
                     <span class="brand-badge text-caption font-weight-bold text-uppercase">
@@ -467,24 +425,14 @@ onMounted(() => {
                     <div v-if="compat.traction" class="status-pill-clean status-info">
                       <span>{{ compat.traction }}</span>
                     </div>
-                    <VChip
-                      v-for="(reason, rIdx) in (compat.matched_equivalences || []).slice(0, 2)"
-                      :key="rIdx"
-                      size="x-small"
-                      :color="getFitTypeColor(reason.fit_type)"
-                      variant="tonal"
-                    >
+                    <VChip v-for="(reason, rIdx) in (compat.matched_equivalences || []).slice(0, 2)" :key="rIdx"
+                      size="x-small" :color="getFitTypeColor(reason.fit_type)" variant="tonal">
                       {{ reason.fit_type }}{{ reason.position ? ' • ' + reason.position : '' }}
                     </VChip>
                   </div>
 
-                  <VBtn
-                    size="x-small"
-                    color="info"
-                    variant="tonal"
-                    prepend-icon="ri-file-list-3-line"
-                    @click="openDetail(compat)"
-                  >
+                  <VBtn size="x-small" color="info" variant="tonal" prepend-icon="ri-file-list-3-line"
+                    @click="openDetail(compat)">
                     Ver Ficha
                   </VBtn>
                 </div>
@@ -540,13 +488,14 @@ onMounted(() => {
         <VIcon icon="ri-search-eye-line" size="40" />
       </VAvatar>
       <h3 class="text-h5 font-weight-bold text-high-emphasis mb-2">
-        {{ hasCompatibleSuggestions ? 'No hay registros directos para esta búsqueda' : 'No se encontraron vehículos ni repuestos' }}
+        {{ hasCompatibleSuggestions ? 'No hay registros directos para esta búsqueda'
+          : 'No se encontraron vehículos ni repuestos' }}
       </h3>
       <p class="text-body-1 text-medium-emphasis mb-5 mx-auto" style="max-width: 560px;">
         {{
           hasCompatibleSuggestions
-            ? 'No encontramos registros directos con ese nombre exacto, pero arriba tienes sugerencias compatibles del Diccionario de Equivalencias.'
-            : 'No hay registros que coincidan con los filtros aplicados. Puedes restablecer los filtros para ver todo el catálogo o registrar una nueva búsqueda.'
+            ? 'No encontramos registros directos con ese nombre exacto'
+            : 'No hay registros que coincidan con los filtros aplicados'
         }}
       </p>
       <div class="d-flex justify-center gap-3">
@@ -620,21 +569,26 @@ onMounted(() => {
                   <VIcon icon="ri-earth-line" size="12" />
                   <span>{{ item.origin_country }}</span>
                 </div>
+
+                <!-- Contador de repuestos -->
+                <VChip size="x-small" color="primary" variant="tonal" class="font-weight-bold flex-shrink-0">
+                  {{ (item.items || []).length }} {{ (item.items || []).length === 1 ? 'repuesto' : 'repuestos' }}
+                </VChip>
               </div>
 
               <!-- Bloque de Acciones Rápidas (Organizado y sin distorsión) -->
               <div class="vehicle-header-actions d-flex align-center justify-end flex-nowrap gap-2 flex-shrink-0">
-                <VBtn size="small" color="info" variant="tonal" prepend-icon="ri-file-list-3-line"
-                  class="font-weight-medium px-2.5 flex-shrink-0" title="Ver Ficha Técnica Completa"
+                <VBtn size="small" color="primary" variant="tonal" prepend-icon="ri-file-list-3-line"
+                  class="font-weight-semibold px-3 flex-shrink-0 rounded-lg" title="Ver Ficha Técnica Completa"
                   @click="openDetail(item)">
                   Ficha
                 </VBtn>
 
-                <VBtn size="small" color="warning" variant="tonal" icon="ri-edit-line" class="flex-shrink-0"
+                <VBtn size="small" color="warning" variant="tonal" icon="ri-edit-line" class="flex-shrink-0 rounded-lg"
                   title="Editar Registro" @click="openEdit(item)" />
 
-                <VBtn size="small" color="error" variant="tonal" icon="ri-delete-bin-line" class="flex-shrink-0"
-                  title="Eliminar Vehículo" @click="openDelete(item)" />
+                <VBtn size="small" color="error" variant="tonal" icon="ri-delete-bin-line"
+                  class="flex-shrink-0 rounded-lg" title="Eliminar Vehículo" @click="openDelete(item)" />
               </div>
             </div>
           </div>
@@ -688,22 +642,22 @@ onMounted(() => {
               <VTable class="spare-parts-clean-table">
                 <thead>
                   <tr class="table-sub-header">
-                    <th class="text-center font-weight-bold" style="width: 50px;">
+                    <th class="text-center font-weight-bold px-3" style="width: 56px;">
                       #
                     </th>
                     <th class="text-left font-weight-bold">
                       Repuesto / Detalle Técnico
                     </th>
-                    <th class="text-left font-weight-bold" style="width: 150px;">
+                    <th class="text-left font-weight-bold" style="width: 210px;">
                       Marca
                     </th>
-                    <th class="text-left font-weight-bold" style="width: 160px;">
+                    <th class="text-left font-weight-bold" style="width: 190px;">
                       Categoría
                     </th>
                     <th class="text-right font-weight-bold" style="width: 120px;">
                       P. Compra
                     </th>
-                    <th class="text-right font-weight-bold" style="width: 130px;">
+                    <th class="text-right font-weight-bold pe-5" style="width: 130px;">
                       PVP
                     </th>
                   </tr>
@@ -713,29 +667,29 @@ onMounted(() => {
                     'row-highlighted': isMatchingCategory(subItem.category)
                   }">
                     <!-- Número -->
-                    <td class="text-center">
+                    <td class="text-center px-3 py-3">
                       <span class="index-pill font-weight-bold text-medium-emphasis">
                         {{ idx + 1 }}
                       </span>
                     </td>
 
                     <!-- Detalle -->
-                    <td>
-                      <div class="text-body-1 font-weight-bold text-uppercase text-high-emphasis">
+                    <td class="py-3">
+                      <div class="text-body-2 font-weight-bold text-uppercase text-high-emphasis">
                         {{ subItem.spare_parts_detail }}
                       </div>
                     </td>
 
                     <!-- Marca del repuesto -->
-                    <td>
-                      <span class="text-body-2 font-weight-medium text-high-emphasis">
-                        {{ subItem.spare_part_brand }}
+                    <td class="py-3">
+                      <span class="text-body-2 font-weight-medium text-high-emphasis text-no-wrap">
+                        {{ subItem.spare_part_brand || 'Genérica' }}
                       </span>
                     </td>
 
                     <!-- Categoría (Estilo status-pill-clean con punto) -->
-                    <td>
-                      <div class="status-pill-clean"
+                    <td class="py-3">
+                      <div class="status-pill-clean text-no-wrap"
                         :class="isMatchingCategory(subItem.category) ? 'status-paid' : 'status-info'">
                         <span class="status-dot" />
                         <span>{{ subItem.category }}</span>
@@ -743,17 +697,17 @@ onMounted(() => {
                     </td>
 
                     <!-- Costo Compra -->
-                    <td class="text-right">
-                      <span class="text-body-2 text-medium-emphasis font-family-mono">
+                    <td class="text-right py-3">
+                      <span class="text-body-2 text-medium-emphasis font-family-mono text-no-wrap">
                         ${{ parseFloat(subItem.purchase_price || 0).toFixed(2) }}
                       </span>
                     </td>
 
                     <!-- Precio Venta (PVP) -->
-                    <td class="text-right">
-                      <div class="text-h6 font-weight-bold text-success">
+                    <td class="text-right py-3 pe-5">
+                      <span class="text-subtitle-1 font-weight-black font-family-mono text-success text-no-wrap">
                         ${{ parseFloat(subItem.public_price || 0).toFixed(2) }}
-                      </div>
+                      </span>
                     </td>
                   </tr>
 
@@ -769,18 +723,18 @@ onMounted(() => {
           </VCardText>
 
           <!-- Pie de la tarjeta: Creador -->
-          <div
-            class="pa-3 px-5 bg-grey-lighten-5 border-t d-flex align-center justify-space-between text-caption text-medium-emphasis">
+          <!-- <div class="py-2.5 px-5 border-t d-flex align-center justify-space-between text-caption text-medium-emphasis"
+            style="background: rgba(var(--v-theme-on-surface), 0.02);">
             <div class="d-flex align-center gap-1.5">
-              <VIcon icon="ri-user-smile-line" size="14" />
+              <VIcon icon="ri-user-3-line" size="14" />
               <span>Registrado por: <strong class="text-high-emphasis">{{ item.user ? (item.user.name + ' ' +
                 (item.user.surname || '')) : 'Sistema' }}</strong></span>
             </div>
 
-            <div v-if="item.created_at" class="text-disabled">
-              Fecha: {{ new Date(item.created_at).toLocaleDateString() }}
+            <div v-if="item.created_at" class="text-disabled font-family-mono">
+              {{ new Date(item.created_at).toLocaleDateString('es-EC') }}
             </div>
-          </div>
+          </div> -->
         </VCard>
       </template>
 
@@ -808,9 +762,7 @@ onMounted(() => {
     <InfoRepuestoDeleteDialog v-model:isDialogVisible="isDeleteDialogOpen" :request-selected="requestToDelete"
       @delete-success="handleDeleteSuccess" />
 
-    <VehicleEquivalenceManagerDialog
-      v-model:isDialogVisible="isEquivalenceDialogOpen"
-      @updated="handleEquivalencesUpdated"
-    />
+    <VehicleEquivalenceManagerDialog v-model:isDialogVisible="isEquivalenceDialogOpen"
+      @updated="handleEquivalencesUpdated" />
   </div>
 </template>

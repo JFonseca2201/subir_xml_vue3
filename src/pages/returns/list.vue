@@ -6,6 +6,7 @@ import { formatShortSequenceNumber } from '@/utils/documentFormatters'
 import { useGlobalToast } from '@/composables/useGlobalToast'
 import { useLoaderStore } from '@/stores/loader'
 import DateRangePicker from '@/components/common/DateRangePicker.vue'
+import StandardSkeleton from '@/components/common/StandardSkeleton.vue'
 
 const router = useRouter()
 const { showNotification } = useGlobalToast()
@@ -630,11 +631,8 @@ onActivated(() => {
         </div>
 
         <VCardText class="pa-4">
-          <div v-if="viewLoading" class="text-center py-6">
-            <VProgressCircular indeterminate color="primary" size="40" />
-            <div class="mt-2 text-medium-emphasis">
-              Cargando detalles...
-            </div>
+          <div v-if="viewLoading" class="py-2">
+            <StandardSkeleton :rows="4" :columns="3" />
           </div>
           <div v-else-if="selectedReturn">
             <VRow class="mb-4">

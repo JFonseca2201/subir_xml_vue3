@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { $api } from '@/utils/api'
+import StandardSkeleton from '@/components/common/StandardSkeleton.vue'
 import DateRangePicker from '@/components/common/DateRangePicker.vue'
 
 const loading = ref(false)
@@ -164,16 +165,12 @@ onMounted(() => {
         <!-- Loading State -->
         <div
           v-if="loading"
-          class="d-flex justify-center pa-12"
+          class="pa-4"
         >
-          <VProgressCircular
-            indeterminate
-            color="primary"
-            size="48"
+          <StandardSkeleton
+            :rows="6"
+            :columns="5"
           />
-          <p class="text-medium-emphasis mt-3">
-            Cargando reporte...
-          </p>
         </div>
 
         <!-- Tabla de Datos -->

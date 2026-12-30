@@ -10,6 +10,7 @@ import WorkOrderTimelineDialog from '@/components/dialogs/WorkOrderTimelineDialo
 import WorkOrderAdvanceDialog from '@/components/dialogs/WorkOrderAdvanceDialog.vue'
 import AttachReceiptsDialog from '@/components/common/AttachReceiptsDialog.vue'
 import DateRangePicker from '@/components/common/DateRangePicker.vue'
+import StandardSkeleton from '@/components/common/StandardSkeleton.vue'
 import { useLoaderStore } from '@/stores/loader'
 import { usePermissions } from '@/composables/usePermissions'
 
@@ -1512,10 +1513,9 @@ watch(() => route.query.search, newSearch => {
         </div>
         <VCardText class="pa-0 position-relative" style="height: 720px; overflow: hidden;">
           <div v-if="isPdfLoading"
-            class="d-flex flex-column align-center justify-center position-absolute inset-0 bg-surface"
+            class="pa-6 position-absolute bg-surface"
             style="inset: 0; z-index: 2;">
-            <VProgressCircular indeterminate color="primary" size="42" width="3" class="mb-3" />
-            <span class="text-body-2 text-medium-emphasis">Cargando vista previa del PDF...</span>
+            <StandardSkeleton :rows="10" :columns="2" />
           </div>
           <iframe v-if="pdfPreviewUrl" :src="pdfPreviewUrl" width="100%" height="100%" style="border: none;"
             @load="isPdfLoading = false" />

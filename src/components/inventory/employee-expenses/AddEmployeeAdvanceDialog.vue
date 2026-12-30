@@ -108,13 +108,11 @@ const loadEmployees = async () => {
 
 const loadAccounts = async () => {
   try {
-    console.log('Cargando cuentas...')
-
     const response = await $api('accounts')
 
     // Asegurar que las cuentas tengan propiedad 'name' limpia e incluyan el banco
     accounts.value = (response || []).map(account => {
-      const rawName = account.name || account.account_name || account.description || `Cuenta ${account.id}`
+      const rawName = account.name || account.account_name || account.description || (account.type === 'cash' ? 'Caja (Efectivo)' : 'Banco / Transferencia')
 
       const cleanedName = rawName
         .replace(/\(EFECTIVO\)/gi, '')
