@@ -3371,3 +3371,23 @@ td .d-flex .v-btn.v-btn--variant-tonal.v-btn--icon:not(.btn-attach-comprobante),
   color: rgba(var(--v-theme-on-surface), var(--v-high-emphasis-opacity, 0.87));
   white-space: nowrap;
 }
+
+// Alto contraste para códigos de comprobante en temas oscuros y glass oscuros
+.v-theme--dark,
+html[data-theme="dark"],
+html[data-theme="dark-glass"],
+html[data-theme="cyber-glass"] {
+  .service-doc-label:not(.is-canceled) {
+    background-color: rgba(129, 140, 248, 0.18);
+    color: #c7d2fe;
+    border-color: rgba(129, 140, 248, 0.38);
+  }
+
+  .service-doc-code:not(.is-canceled) {
+    color: #a5b4fc;
+
+    &:hover {
+      color: #e0e7ff;
+    }
+  }
+}

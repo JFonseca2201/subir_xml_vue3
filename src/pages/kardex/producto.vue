@@ -17,7 +17,15 @@ const selectedRange = ref('anio_actual')
 const startDate = ref('')
 const endDate = ref('')
 const currentPage = ref(1)
-const perPage = ref(20)
+const perPage = ref(15)
+const kardexProductTopRef = ref(null)
+
+const onProductPageChange = page => {
+  currentPage.value = page
+  const el = kardexProductTopRef.value
+  const targetTop = el ? Math.max(0, window.scrollY + el.getBoundingClientRect().top - 88) : 0
+  window.scrollTo({ top: targetTop <= 280 ? 0 : targetTop, behavior: 'smooth' })
+}
 
 // Datos
 const kardexData = ref({
@@ -352,6 +360,9 @@ definePage({ meta: { permission: 'kardex' } })
       </VCardText>
     </VCard>
 
+    <!-- Ancla superior del listado -->
+    <div ref="kardexProductTopRef" />
+
     <!-- Tabla agrupada por mes -->
     <StandardSkeleton
       v-if="isTableLoading"
@@ -636,16 +647,16 @@ definePage({ meta: { permission: 'kardex' } })
 
     <!-- Paginación -->
     <VCard
-      v-if="!isTableLoading && totalItems > 0"
+      v-if="totalItems > 0"
       class="mt-4 rounded-lg border-light border elevation-0 pa-4 bg-surface"
     >
       <div class="d-flex flex-column flex-sm-row align-center justify-space-between gap-3 w-100 text-center text-sm-start">
         <div class="text-body-2 text-medium-emphasis">
-          Mostrando <strong class="text-high-emphasis">{{ Math.min(currentPage * perPage, totalItems) - (currentPage - 1) * perPage }}</strong> de
+          Mostrando <strong class="text-high-emphasis">{{ totalItems > 0 ? `${(currentPage - 1) * perPage + 1}–${Math.min(currentPage * perPage, totalItems)}` : 0 }}</strong> de
           <strong class="text-high-emphasis">{{ totalItems }}</strong> registros
         </div>
         <VPagination
-          v-model="currentPage"
+          :model-value="currentPage"
           :length="totalPages"
           :disabled="isTableLoading"
           rounded="circle"
@@ -654,6 +665,7 @@ definePage({ meta: { permission: 'kardex' } })
           :total-visible="$vuetify.display.xs ? 4 : 7"
           :size="$vuetify.display.xs ? 'small' : 'default'"
           class="my-0"
+          @update:model-value="onProductPageChange"
         />
       </div>
     </VCard>

@@ -1,7 +1,8 @@
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, nextTick } from 'vue'
 import { $api, getApiBaseUrl } from '@/utils/api'
 import { useGlobalToast } from '@/composables/useGlobalToast'
+import { formatShortSequenceNumber } from '@/utils/documentFormatters'
 import DateRangePicker from '@/components/common/DateRangePicker.vue'
 
 const { showNotification } = useGlobalToast()
@@ -188,10 +189,62 @@ const clearFilters = () => {
 
 const totalPages = computed(() => kardexData.value.pagination?.total_pages || 1)
 const totalItems = computed(() => kardexData.value.pagination?.total || 0)
+const kardexTopRef = ref(null)
 
-const onPageChange = page => {
+const scrollToKardexTop = (behavior = 'smooth') => {
+  const el = kardexTopRef.value
+  const targetTop = el ? Math.max(0, window.scrollY + el.getBoundingClientRect().top - 88) : 0
+  const finalTop = targetTop <= 280 ? 0 : targetTop
+
+  window.scrollTo({ top: finalTop, behavior })
+  document.documentElement.scrollTop = behavior === 'auto' ? finalTop : document.documentElement.scrollTop
+}
+
+const onPageChange = async page => {
   currentPage.value = page
-  loadKardex('filter')
+  scrollToKardexTop('smooth')
+  await loadKardex('page')
+  await nextTick()
+  window.requestAnimationFrame(() => {
+    scrollToKardexTop('smooth')
+  })
+}
+
+// Formatear número de comprobante (compacto 00+num para ventas; completo para facturas proveedor/otros)
+const formatComprobanteNumber = comp => {
+  if (!comp || !comp.numero) return '—'
+  if (comp.sale_id) {
+    return formatShortSequenceNumber(comp.numero, comp.sale_id, 'S/N')
+  }
+
+  return String(comp.numero)
+}
+
+const hasComprobantePdf = comp => {
+  return !!(comp && (comp.sale_id || comp.invoice_id || comp.movement_id))
+}
+
+const openComprobantePdf = comp => {
+  if (!comp) return
+  const token = localStorage.getItem('token') || localStorage.getItem('accessToken') || ''
+  const apiBaseUrl = getApiBaseUrl().replace(/\/$/, '')
+  let url = ''
+
+  if (comp.sale_id) {
+    url = `${apiBaseUrl}/sales/${comp.sale_id}/pdf?token=${encodeURIComponent(token)}`
+  } else if (comp.invoice_id) {
+    url = `${apiBaseUrl}/invoices/${comp.invoice_id}/pdf?token=${encodeURIComponent(token)}`
+  } else if (comp.movement_id) {
+    url = `${apiBaseUrl}/financial-movements/${comp.movement_id}/pdf?token=${encodeURIComponent(token)}`
+  }
+
+  if (!url) return
+  const win = window.open(url, '_blank')
+  if (win) {
+    win.focus()
+  } else {
+    showNotification('Permite las ventanas emergentes para visualizar el comprobante', 'warning')
+  }
 }
 
 // Formatear fecha para mostrar
@@ -496,8 +549,8 @@ definePage({ meta: { permission: 'kardex' } })
           >
             <VTextField
               v-model="search"
-              label="Buscar por descripción o artículo"
-              placeholder="Texto, nombre o SKU de artículo"
+              label="Buscar por descripción, artículo o comprobante"
+              placeholder="Texto, nombre, SKU o N° comprobante"
               prepend-inner-icon="ri-search-line"
               density="comfortable"
               variant="outlined"
@@ -599,6 +652,9 @@ definePage({ meta: { permission: 'kardex' } })
       </VCardText>
     </VCard>
 
+    <!-- Ancla superior del listado para scroll suave al cambiar de página -->
+    <div ref="kardexTopRef" />
+
     <!-- Skeleton Loader para Kardex -->
     <div
       v-if="isTableLoading"
@@ -644,6 +700,9 @@ definePage({ meta: { permission: 'kardex' } })
                   FECHA
                 </th>
                 <th class="text-left font-weight-bold">
+                  COMPROBANTE
+                </th>
+                <th class="text-left font-weight-bold">
                   CONCEPTO
                 </th>
                 <th class="text-left font-weight-bold">
@@ -668,6 +727,10 @@ definePage({ meta: { permission: 'kardex' } })
               >
                 <td class="py-3">
                   <div class="shimmer-line w-60" />
+                </td>
+                <td class="py-3">
+                  <div class="shimmer-line mb-1" style="width: 58px; height: 13px;" />
+                  <div class="shimmer-line" style="width: 82px; height: 14px;" />
                 </td>
                 <td class="py-3">
                   <div class="shimmer-line w-75" />
@@ -796,11 +859,40 @@ definePage({ meta: { permission: 'kardex' } })
             :key="movimiento.id"
             class="mobile-kardex-card"
           >
-            <!-- Fila Superior: Fecha y Concepto -->
-            <div class="d-flex align-center justify-space-between pb-2 border-b mb-2">
-              <span class="text-caption font-weight-medium text-medium-emphasis">
-                {{ movimiento.fecha_formateada }}
-              </span>
+            <!-- Fila Superior: Fecha, Comprobante y Concepto -->
+            <div class="d-flex align-center justify-space-between flex-wrap gap-2 pb-2 border-b mb-2">
+              <div class="d-flex align-center gap-2 flex-wrap">
+                <span class="text-caption font-weight-medium text-medium-emphasis">
+                  {{ movimiento.fecha_formateada }}
+                </span>
+                <template v-if="movimiento.comprobante">
+                  <span class="service-doc-label">
+                    {{ movimiento.comprobante.tipo }}
+                  </span>
+                  <span
+                    class="service-doc-code"
+                    title="Ver comprobante PDF"
+                    @click="openComprobantePdf(movimiento.comprobante)"
+                  >
+                    {{ formatComprobanteNumber(movimiento.comprobante) }}
+                  </span>
+                  <VBtn
+                    v-if="hasComprobantePdf(movimiento.comprobante)"
+                    icon
+                    size="x-small"
+                    color="error"
+                    variant="tonal"
+                    class="rounded-lg"
+                    title="Ver / Descargar Comprobante PDF"
+                    @click.stop="openComprobantePdf(movimiento.comprobante)"
+                  >
+                    <VIcon
+                      icon="ri-file-pdf-2-line"
+                      size="15"
+                    />
+                  </VBtn>
+                </template>
+              </div>
               <div
                 class="status-pill-clean"
                 :class="getConceptoPillClass(movimiento.concepto_tipo)"
@@ -887,10 +979,13 @@ definePage({ meta: { permission: 'kardex' } })
             >
               <thead>
                 <tr>
-                  <th class="text-left font-weight-bold">
+                  <th class="text-left font-weight-bold" style="width: 105px; white-space: nowrap;">
                     FECHA
                   </th>
-                  <th class="text-left font-weight-bold">
+                  <th class="text-left font-weight-bold" style="width: 195px; white-space: nowrap;">
+                    COMPROBANTE
+                  </th>
+                  <th class="text-left font-weight-bold" style="width: 155px; white-space: nowrap;">
                     CONCEPTO
                   </th>
                   <th class="text-left font-weight-bold">
@@ -899,13 +994,14 @@ definePage({ meta: { permission: 'kardex' } })
                   <th
                     v-if="group.isProduct"
                     class="text-center font-weight-bold"
+                    style="width: 100px; white-space: nowrap;"
                   >
                     CANTIDAD
                   </th>
-                  <th class="text-right font-weight-bold">
+                  <th class="text-right font-weight-bold" style="width: 120px; white-space: nowrap;">
                     ENTRADA (+)
                   </th>
-                  <th class="text-right font-weight-bold">
+                  <th class="text-right font-weight-bold" style="width: 120px; white-space: nowrap;">
                     SALIDA (-)
                   </th>
                 </tr>
@@ -915,7 +1011,74 @@ definePage({ meta: { permission: 'kardex' } })
                   v-for="movimiento in group.items"
                   :key="movimiento.id"
                 >
-                  <td>{{ movimiento.fecha_formateada }}</td>
+                  <td style="white-space: nowrap;">{{ movimiento.fecha_formateada }}</td>
+
+                  <!-- COMPROBANTE -->
+                  <td class="py-2.5" style="white-space: nowrap;">
+                    <div
+                      v-if="movimiento.comprobante"
+                      class="d-flex align-center gap-2"
+                    >
+                      <VBtn
+                        v-if="hasComprobantePdf(movimiento.comprobante)"
+                        icon
+                        size="x-small"
+                        color="error"
+                        variant="tonal"
+                        class="rounded-lg flex-shrink-0"
+                        @click.stop="openComprobantePdf(movimiento.comprobante)"
+                      >
+                        <VIcon
+                          icon="ri-file-pdf-2-line"
+                          size="16"
+                        />
+                        <VTooltip
+                          activator="parent"
+                          location="top"
+                        >
+                          Ver / Descargar Comprobante PDF
+                        </VTooltip>
+                      </VBtn>
+                      <div class="service-doc-cell">
+                        <span class="service-doc-label">
+                          {{ movimiento.comprobante.tipo }}
+                        </span>
+                        <div
+                          v-if="hasComprobantePdf(movimiento.comprobante)"
+                          class="service-doc-code"
+                          title="Clic para ver comprobante PDF"
+                          @click="openComprobantePdf(movimiento.comprobante)"
+                        >
+                          {{ formatComprobanteNumber(movimiento.comprobante) }}
+                        </div>
+                        <span
+                          v-else
+                          class="service-doc-code-muted"
+                        >
+                          {{ formatComprobanteNumber(movimiento.comprobante) }}
+                        </span>
+                        <span
+                          v-if="movimiento.comprobante.work_order_number"
+                          class="text-caption text-medium-emphasis font-mono"
+                          style="font-size: 0.7rem;"
+                        >
+                          OT: {{ formatShortSequenceNumber(movimiento.comprobante.work_order_number, null, '-') }}
+                        </span>
+                        <span
+                          v-else-if="movimiento.comprobante.voucher"
+                          class="text-caption text-medium-emphasis font-mono"
+                          style="font-size: 0.7rem;"
+                        >
+                          Comp: {{ movimiento.comprobante.voucher }}
+                        </span>
+                      </div>
+                    </div>
+                    <span
+                      v-else
+                      class="text-disabled text-caption"
+                    >—</span>
+                  </td>
+
                   <td>
                     <div
                       class="status-pill-clean"
@@ -1015,12 +1178,12 @@ definePage({ meta: { permission: 'kardex' } })
 
     <!-- Paginación -->
     <VCard
-      v-if="!isTableLoading && totalItems > 0"
+      v-if="totalItems > 0"
       class="mt-4 rounded-lg border-light border elevation-0 pa-4 bg-surface"
     >
       <div class="d-flex flex-column flex-sm-row align-center justify-space-between gap-3 w-100 text-center text-sm-start">
         <div class="text-body-2 text-medium-emphasis">
-          Mostrando <strong class="text-high-emphasis">{{ (kardexData.movimientos || []).length }}</strong> de
+          Mostrando <strong class="text-high-emphasis">{{ totalItems > 0 ? `${(currentPage - 1) * perPage + 1}–${Math.min(currentPage * perPage, totalItems)}` : 0 }}</strong> de
           <strong class="text-high-emphasis">{{ totalItems }}</strong> movimientos
         </div>
         <VPagination
